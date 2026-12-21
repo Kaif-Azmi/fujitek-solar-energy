@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { Maximize2, MoveHorizontal, Pause, Play, Rotate3D, X } from "lucide-react";
-import { capacities, pcuModels, pcuName, type Capacity } from "./solar3d/pcuModels";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { Maximize2, MoveHorizontal, Pause, Play, X } from "lucide-react";
+import { capacities, loadPcuPhotos, pcuModels, pcuName, ROTATION_IDLE_MS, type Capacity } from "./solar3d/pcuModels";
 import type { PcuViewer } from "./solar3d/pcuViewer";
 import { useTranslation } from "./i18n-provider";
 import "./pcu.css";
@@ -24,13 +24,15 @@ export function PcuRange() {
 
 interface Props {
   capacity: Capacity;
-  onInteract?: () => void;
+  onReady?: () => void;
+  onInteract?: (held?: boolean) => void;
   enlarged?: boolean;
   initialYaw?: number;
   onClose?: () => void;
+  pausePreference?: RefObject<boolean>;
 }
 
-export default function PcuShowcase({ capacity, onInteract, enlarged, initialYaw, onClose }: Props) {
+export default function PcuShowcase({ capacity, onReady, onInteract, enlarged, initialYaw, onClose, pausePreference }: Props) {
   const { locale } = useTranslation();
   const name = pcuName(capacity);
   const base = "/images/" + pcuModels[capacity].base;
@@ -38,6 +40,10 @@ export default function PcuShowcase({ capacity, onInteract, enlarged, initialYaw
   const canvas = useRef<HTMLCanvasElement>(null);
   const viewer = useRef<PcuViewer | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const resumeTimer = useRef<number | undefined>(undefined);
+  const dragging = useRef(false);
+  const localPause = useRef(false);
+  const pausedByUser = pausePreference ?? localPause;
   const [status, setStatus] = useState<"loading" | "ready" | "photo">("loading");
   const [moving, setMoving] = useState(false);
   const [rear, setRear] = useState(Math.cos(initialYaw ?? 0) < 0);
@@ -48,29 +54,43 @@ export default function PcuShowcase({ capacity, onInteract, enlarged, initialYaw
   const enlarge = enlarged ? (hi ? "बंद करें" : "Close large view") : (hi ? "बड़ा करें" : "Enlarge model");
   const ready = status === "ready";
 
+  // The enlarged view and the inline model share the user's pause choice,
+  // but only the visible viewer should restart after an interaction.
+  const resumeAfterIdle = useCallback(() => {
+    window.clearTimeout(resumeTimer.current);
+    if (!viewer.current || pausedByUser.current || dragging.current || dialog.current?.open) return;
+    resumeTimer.current = window.setTimeout(() => {
+      resumeTimer.current = undefined;
+      if (!viewer.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      viewer.current.play(true, false);
+      setMoving(true);
+    }, ROTATION_IDLE_MS);
+  }, [pausedByUser]);
+
+  useEffect(() => {
+    if (status !== "loading") onReady?.();
+  }, [status, onReady]);
+
   useEffect(() => {
     const element = canvas.current!;
     let cancelled = false;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function adapt() {
-      const animate = !motion.matches && !enlarged;
+      window.clearTimeout(resumeTimer.current);
+      const animate = !motion.matches && !enlarged && !pausedByUser.current && !dragging.current && !dialog.current?.open;
       viewer.current?.play(animate, motion.matches);
       setMoving(animate);
+      if (enlarged && !motion.matches) resumeAfterIdle();
     }
     const observer = new IntersectionObserver(async ([entry]) => {
       if (cancelled || !entry.isIntersecting) return;
       observer.disconnect();
       try {
-        const sources = ["front.png", "back.webp"].map(src => {
-          const image = new window.Image();
-          image.src = base + src;
-          return image;
-        });
-        const [{ createPcuViewer }] = await Promise.all([
-          import("./solar3d/pcuViewer"), ...sources.map(image => image.decode()),
+        const [{ createPcuViewer }, photos] = await Promise.all([
+          import("./solar3d/pcuViewer"), loadPcuPhotos(capacity),
         ]);
         if (cancelled) return;
-        viewer.current = createPcuViewer(element, sources[0], sources[1], capacity, initialYaw);
+        viewer.current = createPcuViewer(element, photos, initialYaw);
         adapt();
         if (!enlarged && motion.matches) viewer.current.face(false);
         motion.addEventListener("change", adapt);
@@ -82,22 +102,19 @@ export default function PcuShowcase({ capacity, onInteract, enlarged, initialYaw
     observer.observe(element);
     return () => {
       cancelled = true;
+      window.clearTimeout(resumeTimer.current);
       observer.disconnect();
       motion.removeEventListener("change", adapt);
       viewer.current?.dispose();
       viewer.current = null;
     };
-  }, [base, capacity, enlarged, initialYaw]);
+  }, [capacity, enlarged, initialYaw, pausedByUser, resumeAfterIdle]);
 
-  function interact() {
-    onInteract?.();
+  function interact(held = false) {
+    onInteract?.(held);
     setMoving(false);
-  }
-
-  function showFace(back: boolean) {
-    interact();
-    setRear(back);
-    viewer.current?.face(back);
+    if (held) window.clearTimeout(resumeTimer.current);
+    else resumeAfterIdle();
   }
 
   return (
@@ -108,43 +125,50 @@ export default function PcuShowcase({ capacity, onInteract, enlarged, initialYaw
         onKeyDown={event => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
-          interact();
+          interact(dragging.current);
           viewer.current?.turn(event.key === "ArrowLeft" ? -1 : 1);
         }}
         onPointerDown={event => {
-          if (event.button !== 0 || !event.isPrimary) return;
-          interact();
-          viewer.current?.down(event.nativeEvent);
+          if (event.button !== 0 || !event.isPrimary || !viewer.current) return;
+          dragging.current = true;
+          interact(true);
+          viewer.current.down(event.nativeEvent);
         }}
         onPointerMove={event => viewer.current?.move(event.nativeEvent)}
-        onLostPointerCapture={() => viewer.current?.up()} />
-      {!ready && <Image className="pcu-photo" src={base + (rear ? "back.webp" : "front.png")} alt={name}
-        fill unoptimized />}
+        onLostPointerCapture={() => {
+          dragging.current = false;
+          viewer.current?.up();
+          interact();
+        }} />
+      {status === "photo" && (
+        <button type="button" className="pcu-photo" onClick={() => { interact(); setRear(value => !value); }}
+          aria-label={hi ? "दूसरी तरफ़ देखें" : "Show other side"}>
+          <Image src={base + (rear ? "back.webp" : "front.png")} alt={name} fill unoptimized />
+        </button>
+      )}
+      {status === "loading" && <Image className="pcu-preview" src={base + "front.png"} alt={name} fill unoptimized />}
       {ready && <button type="button" className="pcu-motion" title={play} aria-label={play}
         onClick={() => {
           onInteract?.();
+          window.clearTimeout(resumeTimer.current);
+          pausedByUser.current = moving;
           viewer.current?.play(!moving, false);
           setMoving(!moving);
         }}>{moving ? <Pause size={17} /> : <Play size={17} />}</button>}
       <button type="button" className="pcu-size" title={enlarge} aria-label={enlarge}
         onClick={() => {
           if (enlarged) return onClose?.();
-          interact();
+          interact(true);
           viewer.current?.play(false, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
           setExpandedAngle(viewer.current?.angle() ?? (rear ? Math.PI : 0));
           setOpen(true);
           dialog.current?.showModal();
         }}>{enlarged ? <X size={19} /> : <Maximize2 size={17} />}</button>
-      <button type="button" className="pcu-front" onClick={() => showFace(false)}>
-        <Rotate3D size={17} />{hi ? "सामने" : "Front"}
-      </button>
-      <button type="button" className="pcu-back" onClick={() => showFace(true)}>
-        <Rotate3D size={17} />{hi ? "पीछे" : "Rear"}
-      </button>
       {ready && <span className="pcu-hint"><MoveHorizontal size={15} />{drag}</span>}
       {!enlarged && <dialog ref={dialog} className="pcu-dialog" aria-label={name}
-        onClose={() => setOpen(false)}>
-        {open && <PcuShowcase capacity={capacity} enlarged initialYaw={expandedAngle} onClose={() => dialog.current?.close()} />}
+        onClose={() => { setOpen(false); interact(); }}>
+        {open && <PcuShowcase capacity={capacity} enlarged initialYaw={expandedAngle}
+          pausePreference={pausedByUser} onClose={() => dialog.current?.close()} />}
       </dialog>}
     </div>
   );

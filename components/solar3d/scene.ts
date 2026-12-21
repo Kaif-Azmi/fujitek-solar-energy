@@ -1,10 +1,11 @@
 import { studioMap } from "./studio";
-import { DirectionalLight, Group, HemisphereLight, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, WebGLRenderer } from "three";
-import { charger, inverter } from "./equipment";
+import { DirectionalLight, Group, HemisphereLight, MathUtils, NeutralToneMapping, NoToneMapping, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { inverter } from "./equipment";
+import { charger } from "./charger";
 import { panel } from "./panel";
 import { release } from "./parts";
-
-const builders = [inverter, charger, panel];
+import { cabinetLights, turnSpeed } from "./cabinet";
+import { pcuModels, ROTATION_IDLE_MS, type PcuPhotos } from "./pcuModels";
 
 export interface View {
   model: number;
@@ -14,28 +15,37 @@ export interface View {
   reduced: boolean;
 }
 
-export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTMLImageElement) {
+export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTMLImageElement, photos: PcuPhotos) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   const scene = new Scene();
   const environment = studioMap();
   scene.environment = environment;
-  scene.environmentIntensity = .67;
-  renderer.toneMapping = NeutralToneMapping;
   const camera = new PerspectiveCamera(20, 1, .1, 40);
   camera.position.z = 15;
   const pivot = new Group();
-  scene.add(pivot, new HemisphereLight(0xe3f3ff, 0x9db5da, 1.12));
+  const studio = cabinetLights();
+  const guide = new Group();
+  scene.add(pivot, studio, guide);
+  guide.add(new HemisphereLight(0xe3f3ff, 0x9db5da, 1.12));
   function light(color: number, intensity: number, x: number, y: number, z: number) {
     const source = new DirectionalLight(color, intensity);
     source.position.set(x, y, z);
-    scene.add(source);
+    guide.add(source);
   }
   light(0xfff7ed, 1.89, -4, 6, 5);
   light(0xc6deff, .81, 6, 3, 2);
   light(0xe5fcff, 1.25, 1, 4, -6);
 
   let view = initial;
-  let device = builders[view.model](logo);
+  function build() {
+    const isPcu = view.model === 0;
+    studio.visible = isPcu;
+    guide.visible = !isPcu;
+    scene.environmentIntensity = isPcu ? .5 : .67;
+    renderer.toneMapping = isPcu ? NoToneMapping : NeutralToneMapping;
+    return isPcu ? inverter(photos) : view.model === 1 ? charger(logo, schedule) : panel(logo);
+  }
+  let device = build();
   pivot.add(device.root);
   let yaw = 0, pitch = 0, yawGoal = 0, pitchGoal = 0, spread = Number(view.expanded);
   let elapsed = 0, phase = 0, aspect = 1;
@@ -45,10 +55,17 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
   let offset = 0;
 
   let touring = true;
+  let resumeTimer: number | undefined;
   function orient() {
-    const [angle, tilt] = [[-.59, .254], [-.48, .18], [-.36, .62]][view.model];
-    yawGoal = angle - (view.expanded && view.model === 1 ? .57 : 0);
-    pitchGoal = tilt + (view.expanded && view.model === 0 ? .16 : 0);
+    const compact = photos.capacity === 1;
+    yawGoal = [-.61, -.46, -.34][view.model];
+    pitchGoal = [.25, .18, 1.02][view.model];
+    if (view.model === 1 && view.expanded) yawGoal = -.86;
+    if (view.model === 2 && view.expanded) pitchGoal = .64;
+    if (view.model === 0 && view.expanded) {
+      yawGoal = compact ? -.44 : -.72;
+      pitchGoal = compact ? .12 : .19;
+    }
   }
   orient();
   yaw = yawGoal;
@@ -57,7 +74,8 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
   function draw(now: number) {
     frame = 0;
     if (!visible || disposed || document.hidden) return;
-    const playing = !view.paused && !view.reduced && !dragging;
+    const resting = !touring;
+    const playing = !view.paused && !view.reduced && !dragging && !resting;
     if (playing && last && now - last < 30) {
       frame = requestAnimationFrame(draw);
       return;
@@ -67,26 +85,33 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
     if (playing) {
       elapsed += dt;
       phase += dt * .49;
+      if (view.model === 0 && !view.expanded && touring) {
+        yawGoal += dt * turnSpeed(yawGoal);
+        pitchGoal = (photos.capacity === 1 ? .27 : .21) - .047 * Math.sin(yawGoal * 2);
+      }
     }
     const step = view.reduced || dragging ? 1 : 1 - Math.exp(-dt * 8);
     spread += (Number(view.expanded) - spread) * step;
     yaw += (yawGoal - yaw) * step;
     pitch += (pitchGoal - pitch) * step;
-    offset = touring && !view.expanded && view.model !== 2
-      ? (1 - Math.cos(phase)) * (view.model === 0 ? .59 : .48)
-      : Math.sin(phase) * .18;
-    pivot.rotation.set(pitch, yaw + offset, 0, "XYZ");
-    pivot.position.y = .045 * Math.sin(phase * 2);
+    offset = !touring || (view.model === 0 && !view.expanded) ? 0
+      : !view.expanded && view.model === 1 ? (1 - Math.cos(phase)) * .46
+      : Math.sin(phase) * (view.expanded ? .08 : .22);
+    // Rotate the tilted panel about the vertical axis to reveal the junction box.
+    pivot.rotation.set(pitch, yaw + offset, 0, view.model === 2 ? "YXZ" : "XYZ");
+    pivot.position.y = view.model === 0 ? .05 : .045 * Math.sin(phase * 2);
     device.animate(spread, elapsed, view.layer);
 
     // Keep a consistent scale while turning. Leave headroom for the separated parts.
+    const { portraitWidth, viewHeight } = pcuModels[photos.capacity];
+    const compact = photos.capacity === 1;
+    const openWidth = compact ? 6 : photos.capacity === 3.5 ? 7.28 : 8.54;
+    const pcuWidth = MathUtils.lerp(portraitWidth, openWidth, spread);
     const width = aspect < 1.2
-      ? [5.12 + spread * .72, 4.22 + spread * 1.22, 5.4][view.model]
-      : [5.95, 5.22, 5.88][view.model];
-    const height = [3.94 + spread * 1.89, 3.55 + spread * .95, 3.67 + spread * .84][view.model];
-    const tiltRoom = pitch < 0 && view.model === 0
-      ? -pitch * (1.8 + spread)
-      : Math.max(0, Math.abs(pitch) - .36) * 1.8;
+      ? [pcuWidth, 4.34 + spread * 4.45, 5.42 + spread * .69][view.model]
+      : [pcuWidth * 1.19, 5.19 + spread * 5.18, 5.91 + spread * 1.02][view.model];
+    const height = [MathUtils.lerp(viewHeight, compact ? 6.35 : 5.54, spread), 3.86 + spread * 1.48, 3.44 + spread * .88][view.model];
+    const tiltRoom = view.model === 2 ? 0 : Math.max(0, Math.abs(pitch) - .28) * (3 + spread * 2);
     const half = Math.max(width / aspect, height + tiltRoom) / 2;
     camera.aspect = aspect;
     camera.fov = 2 * Math.atan(half / camera.position.z) * 180 / Math.PI;
@@ -124,10 +149,19 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
   resize.observe(canvas);
 
   function stopSweep() {
+    window.clearTimeout(resumeTimer);
     touring = false;
     yaw += offset;
     yawGoal += offset;
     phase = offset = 0;
+  }
+  function resumeTour() {
+    if (dragging) return;
+    window.clearTimeout(resumeTimer);
+    resumeTimer = window.setTimeout(() => {
+      touring = true;
+      schedule();
+    }, ROTATION_IDLE_MS);
   }
   function down(event: PointerEvent) {
     if (!event.isPrimary || event.button !== 0) return;
@@ -151,6 +185,7 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
   }
   function up() {
     dragging = false;
+    resumeTour();
     schedule();
   }
   canvas.addEventListener("pointerdown", down);
@@ -159,14 +194,15 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
   canvas.addEventListener("webglcontextrestored", schedule);
 
   return {
-    update(next: View) {
-      const changedModel = next.model !== view.model;
+    update(next: View, nextPhotos: PcuPhotos) {
+      const changedModel = next.model !== view.model || (next.model === 0 && photos.capacity !== nextPhotos.capacity);
       const changedView = next.expanded !== view.expanded;
+      photos = nextPhotos;
       view = next;
       if (changedModel) {
         pivot.remove(device.root);
         release(device.root);
-        device = builders[view.model](logo);
+        device = build();
         pivot.add(device.root);
         spread = Number(view.expanded);
       }
@@ -176,7 +212,7 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
         orient();
         if (changedModel) {
           pitch = pitchGoal;
-          yaw = yawGoal - .55;
+          yaw = yawGoal - (view.model === 0 ? .22 : .55);
         } else {
           yawGoal += Math.round((yaw - yawGoal) / (2 * Math.PI)) * 2 * Math.PI;
         }
@@ -186,10 +222,12 @@ export function createViewer(canvas: HTMLCanvasElement, initial: View, logo: HTM
     turn(direction: number) {
       stopSweep();
       yawGoal += direction * Math.PI / 4;
+      resumeTour();
       schedule();
     },
     dispose() {
       disposed = true;
+      window.clearTimeout(resumeTimer);
       cancelAnimationFrame(frame);
       observer.disconnect();
       resize.disconnect();

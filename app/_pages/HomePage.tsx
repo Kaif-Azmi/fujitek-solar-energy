@@ -10,6 +10,7 @@ import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { withLocalePath, type Locale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n-server";
 import type { Testimonial } from "@/lib/types/testimonial";
+import "@/app/home-sections.css";
 
 export const revalidate = 300;
 
@@ -108,45 +109,51 @@ export default async function HomePage({ locale }: { locale: Locale }) {
     { question: t("home.faq.item6Question"), answer: t("home.faq.item6Answer") },
   ];
 
-  const testimonials: Testimonial[] = [
+  const testimonials: (Testimonial & { language: Locale })[] = [
     {
       name: "Amit Kapoor",
-      role: "Operations Manager",
+      language: "en",
+      role: locale === "hi" ? "संचालन प्रबंधक" : "Operations Manager",
       quote:
         "Fujitek delivered right on schedule — communication was clear, and the end result felt genuinely well thought out.",
       imgSrc: "/images/avatars/avatar_male_1.webp",
     },
     {
       name: "Priya Reddy",
-      role: "Business Analyst",
+      language: "en",
+      role: locale === "hi" ? "व्यवसाय विश्लेषक" : "Business Analyst",
       quote:
         "Quality and support stayed consistent throughout. It was easy for our team to move forward with confidence.",
       imgSrc: "/images/avatars/avatar_female_1.webp",
     },
     {
       name: "Vikram Singh",
-      role: "Program Lead",
+      language: "en",
+      role: locale === "hi" ? "कार्यक्रम प्रमुख" : "Program Lead",
       quote:
         "From planning to rollout, the team stayed proactive, quick, and reliable.",
       imgSrc: "/images/avatars/avatar_male_2.webp",
     },
     {
       name: "Kaif",
-      role: "Facilities Supervisor",
+      language: "hi",
+      role: locale === "hi" ? "सुविधा पर्यवेक्षक" : "Facilities Supervisor",
       quote:
         "काम बहुत सहज रहा और सहायता टीम हमेशा उपलब्ध रही।",
       imgSrc: "/images/avatars/avatar_male_3.webp",
     },
     {
       name: "Divyansh Pratap Singh",
-      role: "Project Coordinator",
+      language: "hi",
+      role: locale === "hi" ? "परियोजना समन्वयक" : "Project Coordinator",
       quote:
         "गुणवत्ता और समयसीमा दोनों संतोषजनक रहीं, काम समय पर पूरा हुआ।",
       imgSrc: "/images/avatars/avatar_male_4.webp",
     },
     {
       name: "Suman Singh",
-      role: "Partner Manager",
+      language: "hi",
+      role: locale === "hi" ? "साझेदारी प्रबंधक" : "Partner Manager",
       quote:
         "उपलब्धता और मार्गदर्शन से हमें ग्राहक साइटों पर जल्दी सहायता देने में मदद मिली।",
       imgSrc: "/images/avatars/avatar_female_2.webp",
@@ -161,9 +168,6 @@ export default async function HomePage({ locale }: { locale: Locale }) {
           titleLine1: t("home.hero.titleLine1"),
           titleLine2: t("home.hero.titleLine2"),
           carouselLabel: t("home.hero.carouselLabel"),
-          previousSlide: t("home.hero.previousSlide"),
-          nextSlide: t("home.hero.nextSlide"),
-          goToSlide: t("home.hero.goToSlide"),
         }}
       />
 
@@ -226,7 +230,10 @@ export default async function HomePage({ locale }: { locale: Locale }) {
       </ScrollReveal>
 
       <ScrollReveal delay={0.08}>
-        <TestimonialSlider testimonials={testimonials} />
+        <TestimonialSlider testimonials={[
+          ...testimonials.filter(story => story.language === locale),
+          ...testimonials.filter(story => story.language !== locale),
+        ]} />
       </ScrollReveal>
 
       <ScrollReveal delay={0.14}>

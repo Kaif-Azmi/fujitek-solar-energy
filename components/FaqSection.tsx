@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button, FaqAccordion, SectionHeader } from "./ui";
-import { Headphones } from "lucide-react";
+import Image from "next/image";
+import { CalendarDays, Clock3 } from "lucide-react";
 
 interface FaqItem {
   question: string;
@@ -75,22 +76,21 @@ export default function FaqSection({
   supportCopy = DEFAULT_SUPPORT_COPY,
 }: FaqSectionProps) {
   return (
-    <section className="landing-faq py-section">
-      <div className="energy-container grid items-start gap-9 lg:grid-cols-[1.65fr_1fr] lg:gap-16">
-        <div>
-          <SectionHeader badge={badgeLabel} title={heading} description={description} className="mb-8" />
-          <FaqAccordion items={items} />
-        </div>
-        <aside className="rounded-2xl p-7 sm:p-9 lg:self-center">
-          <Headphones size={32} aria-hidden className="text-primary" />
-          <h3 className="mt-6 text-2xl font-semibold tracking-tight">{supportCopy.title}</h3>
-          <p className="mt-3 leading-relaxed text-secondary">{supportCopy.description}</p>
-          <Button asChild variant="exploreInverse" className="mt-6">
+    <section className="landing-faq">
+      <div className="energy-container">
+        <SectionHeader badge={badgeLabel} title={heading} description={description} />
+        <FaqAccordion items={items} className="home-questions" />
+        <aside>
+          <Image src="/images/solar-contact.png" width={210} height={115} alt="" sizes="(max-width: 767px) 31vw, 160px" />
+          <h3>{supportCopy.title}</h3>
+          <p>{supportCopy.description}</p>
+          <Button asChild variant="exploreInverse">
             <Link href={supportCopy.ctaHref}>{supportCopy.ctaLabel}</Link>
           </Button>
-          <p className="mt-6 border-t pt-4 text-sm leading-6">
-            {supportCopy.scheduleOne}<br />{supportCopy.scheduleTwo}
-          </p>
+          <div>
+            <span><CalendarDays size={16} aria-hidden />{supportCopy.scheduleOne}</span>
+            <span><Clock3 size={16} aria-hidden />{supportCopy.scheduleTwo}</span>
+          </div>
         </aside>
       </div>
     </section>

@@ -21,7 +21,6 @@
 .pcu-range button:hover { background:#e8f4ff; }
 .pcu-range button[aria-pressed=true] { background:var(--brand); color:white; }
 .pcu-stage[data-capacity="1"]::before { inset:61% 9% 17%; }
-.pcu-stage[data-capacity="1"] > :is(.pcu-front,.pcu-back) { top:auto; bottom:0; }
 .product-detail > div > .pcu-stage[data-capacity="1"] > .pcu-size { top:3%; bottom:auto; right:22%; }
 @media (max-aspect-ratio:1/1) {
   .pcu-dialog > .pcu-stage[data-capacity="1"]::before { top:calc(50% + 10vw); height:18vw; }
@@ -47,8 +46,13 @@
   border-radius:22px;
 }
 .pcu-stage > canvas:active { cursor:grabbing; }
-.pcu-stage > .pcu-photo { object-fit:contain; mix-blend-mode:multiply; pointer-events:none; }
-.pcu-stage > button {
+.pcu-preview, .pcu-photo img { object-fit:contain; mix-blend-mode:multiply; }
+.pcu-stage > .pcu-preview { pointer-events:none; }
+.pcu-stage > button.pcu-photo { position:absolute; cursor:pointer;
+  inset:0; width:100%; height:100%; background:transparent; border:0; border-radius:0; box-shadow:none;
+  mix-blend-mode:multiply;
+}
+.pcu-stage > button:not(.pcu-photo) {
   position:absolute;
   display:flex;
   align-items:center;
@@ -63,20 +67,10 @@
   box-shadow:0 6px 18px #0b315a19,0 1px 4px #17457712;
   cursor:pointer;
 }
-.pcu-stage > .pcu-front, .pcu-stage > .pcu-back {
-  top:43%;
-  border-radius:13px;
-  padding:0 14px;
-  font-size:14px;
-  font-weight:600;
-  color:var(--midnight);
-}
-.pcu-front svg, .pcu-back svg { color:var(--brand); }
-.pcu-back svg { transform:scaleX(-1); }
-.pcu-stage > button:is(:hover,:focus-visible) { color:white; background:#0c2b61; }
+.pcu-stage > button:not(.pcu-photo):is(:hover,:focus-visible) { color:white; background:#0c2b61; }
 .pcu-stage > button:is(:hover,:focus-visible) svg { color:white; }
-.pcu-front, .pcu-motion { left:2%; }
-.pcu-back, .pcu-size { right:2%; }
+.pcu-motion { left:2%; }
+.pcu-size { right:2%; }
 .pcu-motion, .pcu-size { top:3%; }
 .pcu-stage > .pcu-hint {
   position:absolute; bottom:0; left:50%; transform:translateX(-50%);
@@ -95,16 +89,9 @@ html:has(.pcu-dialog[open]) { overflow:hidden; }
 .product-detail:has(.pcu-stage) > div { padding-top:6px; }
 .product-detail > div > .pcu-stage > .pcu-size { top:auto; bottom:2%; }
 @container (max-width:460px) {
-  .pcu-stage > .pcu-front, .pcu-stage > .pcu-back {
-    padding-inline:9px; font-size:12px; border-radius:10px;
-  }
   .pcu-stage > .pcu-hint { font-size:12px; }
 }
-@container (max-width:395px) {
-  .pcu-front svg, .pcu-back svg { display:none; }
-}
 @media (max-aspect-ratio: 1/1) {
-  .pcu-dialog > .pcu-stage > :is(.pcu-front,.pcu-back) { top:auto; bottom:1%; }
   .pcu-dialog > .pcu-stage > .pcu-hint { bottom:calc(1% + 12px); }
   .pcu-dialog > .pcu-stage > .pcu-size { top:3%; }
   .pcu-dialog > .pcu-stage > canvas { top:2.5%; }

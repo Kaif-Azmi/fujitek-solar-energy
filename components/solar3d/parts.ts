@@ -59,6 +59,28 @@ export function decal(parent: Group, w: number, h: number, x: number, y: number,
   return face;
 }
 
+export function productBadge(parent: Group, logo: HTMLImageElement, title: string,
+  w: number, x: number, y: number, z: number) {
+  return decal(parent, w, w * .146, x, y, z, (ctx, width, height) => {
+    ctx.fillStyle = "#f6f8fa";
+    ctx.beginPath();
+    ctx.roundRect(0, 0, width, height, 9);
+    ctx.fill();
+    ctx.fillStyle = "#164e92";
+    if (logo.naturalWidth) ctx.drawImage(logo, 380, 508, 3060, 800, 14, 11, 194, 51);
+    else {
+      ctx.font = "bold 28px Arial";
+      ctx.fillText("Fujitek Solar", 14, 48);
+    }
+    ctx.fillStyle = "#b7c4d0";
+    ctx.fillRect(223, 14, 2, height - 28);
+    ctx.fillStyle = "#1a314a";
+    ctx.font = "bold 21px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(title, 366, 45, 259);
+  });
+}
+
 // Bake the small stationary fittings together, leaving moving groups independent.
 export function batch(parent: Group) {
   const sets = new Map<Material, Mesh[]>();

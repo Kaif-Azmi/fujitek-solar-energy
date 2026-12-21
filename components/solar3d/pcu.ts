@@ -56,7 +56,7 @@ function face(root: Group, photo: Texture, rear: boolean) {
       }
     }
     patch([441,632,584,676], .001, dome(.013), 18, 8);
-    return;
+    return side;
   }
 
   // Four strips leave a physical opening for the breaker and terminal bay.
@@ -91,6 +91,7 @@ function face(root: Group, photo: Texture, rear: boolean) {
       box(guard, finish("#475568"), .025, .005, .004, s * .365, t * .354, .013).rotation.z = s;
     }
   }
+  return side;
 }
 
 function bevel(rise: number): Profile {
@@ -125,8 +126,8 @@ export function pcu(front: Texture, back: Texture) {
       disk(root, rubber, .093, .099, s * .918, -height/2 - .045, edge * .675).rotation.x = 0;
     }
   }
-  face(root, front, false);
+  const frontPanel = face(root, front, false);
   face(root, back, true);
   batch(root);
-  return root;
+  return { root, frontPanel, width, height, depth };
 }

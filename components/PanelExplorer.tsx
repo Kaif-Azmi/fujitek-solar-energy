@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Viewer, View } from "./solar3d/scene";
-import { Box, Layers, Maximize2, Minimize2, MoveHorizontal, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { Box, ChevronDown, Layers, Maximize2, Minimize2, MoveHorizontal, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { capacities, loadPcuPhotos, pcuName, type Capacity, type PcuPhotos } from "./solar3d/pcuModels";
 import { useTranslation } from "./i18n-provider";
 
 const layers = {
@@ -22,14 +23,14 @@ const layers = {
 const equipment = {
   en: [
     ["Inverter", "Solar inverter", "The inverter converts DC power from solar panels or a battery into AC power for appliances.",
-      "The circuit board converts power. The metal fins and fan help carry heat away."],
+      "Illustrative view of the power board, heat sink and cooling fan. Internal layouts vary by model."],
     ["Charger", "Solar charge controller", "The controller regulates the power flowing from the solar panels to the battery.",
       "The control board manages charging. The terminals connect the panels, battery and DC load."],
     ["Panel", "Solar panel", "The solar cells convert sunlight into DC power. Open the panel to explore its layers."],
   ],
   hi: [
     ["इन्वर्टर", "सोलर इन्वर्टर", "इन्वर्टर पैनल या बैटरी से मिलने वाली डीसी बिजली को घरेलू उपकरणों के लिए एसी में बदलता है।",
-      "सर्किट बोर्ड बिजली को बदलता है। धातु की प्लेटें और पंखा गर्मी बाहर निकालते हैं।"],
+      "यह पावर बोर्ड, हीट सिंक और पंखे का उदाहरण है। अलग-अलग मॉडल में इनकी बनावट अलग हो सकती है।"],
     ["चार्जर", "सोलर चार्ज कंट्रोलर", "चार्ज कंट्रोलर पैनल से बैटरी में जाने वाली बिजली को नियंत्रित करता है।",
       "सर्किट बोर्ड चार्जिंग नियंत्रित करता है। टर्मिनल पैनल, बैटरी और डीसी उपकरण को जोड़ते हैं।"],
     ["पैनल", "सोलर पैनल", "सोलर सेल धूप को डीसी बिजली में बदलते हैं। अलग-अलग परतों को देखने के लिए पैनल खोलें।"],
@@ -44,6 +45,9 @@ export default function PanelExplorer() {
   const [view, setView] = useState(initial);
   const [status, setStatus] = useState<"loading" | "ready" | "static">("loading");
   const [large, setLarge] = useState(false);
+  const [capacity, setCapacity] = useState<Capacity>(3.5);
+  const [photos, setPhotos] = useState<PcuPhotos | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const figure = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const viewer = useRef<Viewer | null>(null);
@@ -51,6 +55,7 @@ export default function PanelExplorer() {
   const ready = status === "ready";
   const items = equipment[locale];
   const current = items[model];
+  const loadingModel = photos && photos.capacity !== capacity;
   const pauseLabel = paused ? (hi ? "एनीमेशन चलाएँ" : "Play animation") : (hi ? "एनीमेशन रोकें" : "Pause animation");
   const inspect = expanded ? (hi ? "जोड़ें" : "Assemble") : (hi ? "अंदर देखें" : "See inside");
   const sizeLabel = large ? (hi ? "छोटा करें" : "Close large view") : (hi ? "बड़ा करें" : "Enlarge model");
@@ -68,9 +73,12 @@ export default function PanelExplorer() {
       try {
         const logo = new window.Image();
         logo.src = "/images/logos/fujitek-solar-energy-logo.svg";
-        const [{ createViewer }] = await Promise.all([import("./solar3d/scene"), logo.decode().catch(() => null)]);
+        const [{ createViewer }, first] = await Promise.all([
+          import("./solar3d/scene"), loadPcuPhotos(3.5), logo.decode().catch(() => null),
+        ]);
         if (cancelled) return;
-        viewer.current = createViewer(element, { ...initial, reduced: media.matches, paused: media.matches }, logo);
+        viewer.current = createViewer(element, { ...initial, reduced: media.matches, paused: media.matches }, logo, first);
+        setPhotos(first);
         change();
         setStatus("ready");
       } catch {
@@ -87,7 +95,23 @@ export default function PanelExplorer() {
     };
   }, []);
 
-  useEffect(() => { viewer.current?.update(view); }, [view]);
+  // Keep the previous cabinet visible while the newly selected photos decode.
+  useEffect(() => {
+    if (!photos || photos.capacity === capacity) return;
+    let cancelled = false;
+    loadPcuPhotos(capacity).then(next => {
+      if (!cancelled) setPhotos(next);
+    }).catch(() => {
+      if (cancelled) return;
+      setCapacity(photos.capacity);
+      setLoadError(true);
+    });
+    return () => { cancelled = true; };
+  }, [capacity, photos]);
+
+  useEffect(() => {
+    if (photos) viewer.current?.update(view, photos);
+  }, [view, photos]);
 
   useEffect(() => {
     if (!large) return;
@@ -116,8 +140,16 @@ export default function PanelExplorer() {
     <figure id="solar-explorer" ref={figure} className={large ? "panel-explorer is-large" : "panel-explorer"}
       role={large ? "dialog" : undefined} aria-modal={large || undefined} aria-label={hi ? "सोलर उपकरण" : "Solar equipment"}>
       <figcaption>
-        <Box size={20} aria-hidden />
-        <span>{current[1]}</span>
+        {model === 0 && ready ? (
+          <label className="inverter-capacity">
+            <Box size={18} aria-hidden />
+            <select value={capacity} aria-label={hi ? "इन्वर्टर क्षमता" : "Inverter capacity"}
+              onChange={event => { setLoadError(false); setCapacity(Number(event.target.value) as Capacity); }}>
+              {capacities.map(value => <option key={value} value={value}>Fujitek {value} kVA</option>)}
+            </select>
+            <ChevronDown size={16} aria-hidden />
+          </label>
+        ) : <><Box size={20} aria-hidden /><span>{current[1]}</span></>}
         {ready && <>
           <button type="button" className="inspect-model" onClick={() => setView({ ...view, expanded: !expanded })}>
             <Layers size={16} aria-hidden />{inspect}
@@ -133,7 +165,7 @@ export default function PanelExplorer() {
         </>}
       </figcaption>
       <div className="panel-space">
-        <canvas ref={canvas} aria-label={current[1]} role="img" />
+        <canvas ref={canvas} aria-label={model === 0 && photos ? pcuName(photos.capacity) : current[1]} role="img" />
         {!ready && (
           <span className="range-art" aria-hidden>
             <Image src={model === 1 ? "/images/charging-equipment.png" : "/images/solar-components.png"}
@@ -148,11 +180,15 @@ export default function PanelExplorer() {
             onClick={() => viewer.current?.turn(1)}><RotateCw size={18} aria-hidden /></button>
         </>}
       </div>
-      {ready && <div className="panel-hint"><MoveHorizontal size={16} aria-hidden />{hint}</div>}
+      {ready && <div className="panel-hint" role="status">
+        {model === 0 && loadingModel ? (hi ? "मॉडल लोड हो रहा है…" : "Loading model…")
+          : model === 0 && loadError ? (hi ? "मॉडल लोड नहीं हुआ" : "Model unavailable")
+          : <><MoveHorizontal size={16} aria-hidden />{hint}</>}
+      </div>}
       <div className="model-options">
         {items.map(([name], i) => (
           <button key={name} type="button" aria-pressed={model === i}
-            onClick={() => { if (model !== i) setView({ ...view, model: i, expanded: i === 2 && ready }); }}>{name}</button>
+            onClick={() => { if (model !== i) setView({ ...view, model: i, expanded: false }); }}>{name}</button>
         ))}
       </div>
       {expanded && model === 2 && (

@@ -1,29 +1,23 @@
 import {
-  DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Scene, Texture, WebGLRenderer,
+  MathUtils, PerspectiveCamera, Scene, WebGLRenderer,
 } from "three";
-import { pcuModels, type Capacity } from "./pcuModels";
-import { photoCabinet } from "./photoCabinet";
-import { pcu } from "./pcu";
+import { pcuModels, type PcuPhotos } from "./pcuModels";
+import { cabinet, cabinetLights, turnSpeed } from "./cabinet";
 import { release } from "./parts";
 import { studioMap } from "./studio";
 
-export function createPcuViewer(canvas: HTMLCanvasElement, front: HTMLImageElement, back: HTMLImageElement, capacity: Capacity, initialYaw?: number) {
+export function createPcuViewer(canvas: HTMLCanvasElement, photos: PcuPhotos, initialYaw?: number) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   const scene = new Scene();
   const camera = new PerspectiveCamera(20, 1, .1, 40);
   camera.position.z = 13;
-  const model = capacity === 3.5
-    ? pcu(new Texture(front), new Texture(back))
-    : photoCabinet(capacity, new Texture(front), new Texture(back));
+  const { capacity } = photos;
+  const { root: model } = cabinet(photos);
   const { viewHeight, portraitWidth } = pcuModels[capacity];
   const studio = studioMap();
   scene.environment = studio;
   scene.environmentIntensity = .5;
-  const key = new DirectionalLight(0xfffcfa, 1.63);
-  key.position.set(-4, 5, 7);
-  const rim = new DirectionalLight(0xd3edff, 1.8);
-  rim.position.set(3, 4, -4);
-  scene.add(model, key, rim, new HemisphereLight(0xffffff, 0xc7d4ef, 1.32));
+  scene.add(model, cabinetLights());
 
   let yaw = initialYaw ?? -.61, pitch = initialYaw === undefined ? .25 : .08, endYaw = yaw, endPitch = pitch;
   let auto = false, immediate = false, visible = false;
@@ -41,8 +35,7 @@ export function createPcuViewer(canvas: HTMLCanvasElement, front: HTMLImageEleme
     const dt = last ? Math.min(.064, (now-last)/1000) : 1/60;
     last = now;
     if (auto) {
-      // Linger on the photographed faces and turn past the narrower sides.
-      endYaw += dt * (.245 + 1.58 * Math.sin(endYaw) ** 4);
+      endYaw += dt * turnSpeed(endYaw);
       endPitch = (capacity === 1 ? .27 : .21) - .047 * Math.sin(endYaw * 2);
     }
     const step = immediate || pointer !== null ? 1 : 1 - Math.exp(-dt * 7);

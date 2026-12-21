@@ -21,22 +21,22 @@ export default function ServicesPreview({
   return (
     <section className="service-list" aria-label={ariaLabel}>
       <div className="energy-container">
-        <header>
+        <header className="home-section-head">
           <div>
             <p className="energy-kicker">{badgeLabel}</p>
             <h2>{heading}</h2>
             <p>{description}</p>
           </div>
-          <Link href={ctaHref} className="energy-button">{ctaLabel}<ArrowUpRight size={18} /></Link>
+          <Link href={ctaHref} className="energy-button">{ctaLabel}<ArrowUpRight size={18} aria-hidden /></Link>
         </header>
         <div className="service-grid">
           {services.map((service, i) => {
             const Icon = icons[i % icons.length];
             return (
               <Link key={service.title} href={`${ctaHref}#${sections[i]}`}>
-                <Icon size={23} aria-hidden />
+                <span><Icon size={22} aria-hidden /></span>
                 <div><h3>{service.title}</h3><p>{service.description}</p></div>
-                <ArrowUpRight size={19} />
+                <ArrowUpRight size={18} aria-hidden />
               </Link>
             );
           })}

@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Card, CardContent, CardTitle } from "@/components/ui";
 import SectionHeader from "@/components/ui/section-header";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, House, PlugZap } from "lucide-react";
+
+const icons = [House, Building2, PlugZap];
 
 interface Project {
   title: string;
@@ -44,51 +45,29 @@ export default function ProjectsPreview({
   ctaLabel = PROJECTS_PREVIEW_DEFAULTS.ctaLabel,
 }: ProjectsPreviewProps) {
   return (
-    <section className="project-gallery relative w-full overflow-hidden py-section" aria-label={ariaLabel}>
+    <section className="project-gallery" aria-label={ariaLabel}>
       <div className="energy-container">
-        <header className="mb-5">
-          <SectionHeader
-            badge={badgeLabel}
-            title={heading}
-            description={description}
-          />
+        <header className="home-section-head">
+          <SectionHeader badge={badgeLabel} title={heading} description={description} />
+          <Link href={ctaHref} className="home-text-link">{ctaLabel}<ArrowRight size={18} aria-hidden /></Link>
         </header>
-
-        <div className="grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-4 overflow-x-auto py-3 md:grid-flow-row md:grid-cols-3 md:gap-5 md:overflow-visible [&>*]:snap-start">
-          {projects.map((project, index) => (
-            <article key={`${project.title}-${index}`}>
-              <Card className="h-full overflow-hidden">
-                <Link
-                  href={ctaHref}
-                  aria-label={`${project.title}: ${ctaLabel}`}
-                  className="absolute inset-0 z-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                />
-
-                <CardContent className="relative flex h-full flex-col p-5">
-                  <div className="relative -mx-5 -mt-5 mb-5 overflow-hidden border border-border/60 bg-muted/30">
-                    <div className="relative aspect-[16/10] w-full">
-                      <Image
-                        src={project.imageSrc}
-                        alt={project.imageAlt ?? `${project.title} installation`}
-                        fill
-                        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 360px"
-                        quality={72}
-                        placeholder="blur"
-                        blurDataURL={PROJECT_IMAGE_BLUR_DATA_URL}
-                        className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
-                      />
-                    </div>
-                  </div>
-                  <CardTitle className="mb-2 text-lg">{project.title}</CardTitle>
-                  <p className="flex-1 text-sm leading-relaxed text-secondary">
-                    {project.description}
-                  </p>
-
-                  <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-primary">{ctaLabel}<ArrowUpRight size={17} aria-hidden /></p>
-                </CardContent>
-              </Card>
-            </article>
-          ))}
+        <div className="application-grid">
+          {projects.map((project, index) => {
+            const Icon = icons[index % icons.length];
+            return (
+              <Link key={project.title} href={ctaHref} aria-label={`${project.title} — ${ctaLabel}`}>
+                <Image src={project.imageSrc} alt={project.imageAlt ?? project.title} fill
+                  sizes="(max-width: 767px) 94vw, (max-width: 1386px) 30vw, 394px"
+                  quality={80} placeholder="blur" blurDataURL={PROJECT_IMAGE_BLUR_DATA_URL} />
+                <span className="application-arrow"><ArrowUpRight size={19} aria-hidden /></span>
+                <div>
+                  <Icon size={24} aria-hidden />
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

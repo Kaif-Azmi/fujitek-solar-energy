@@ -25,7 +25,9 @@ type ProductsPreviewProps = {
 
 export function showProduct(id: string) {
   const dialog = document.getElementById(id);
-  if (dialog instanceof HTMLDialogElement) dialog.showModal();
+  if (!(dialog instanceof HTMLDialogElement)) return;
+  dialog.showModal();
+  return dialog;
 }
 
 function ProductArt({ index }: { index: number }) {

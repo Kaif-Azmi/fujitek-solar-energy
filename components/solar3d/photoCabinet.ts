@@ -41,7 +41,7 @@ const cabinets: Record<Variant, Cabinet> = {
   },
 };
 
-function project([x0,y0,x1,y1,x2,y2,x3,y3]: Quad) {
+export function project([x0,y0,x1,y1,x2,y2,x3,y3]: Quad) {
   const dx = x0 - x1 + x2 - x3, dy = y0 - y1 + y2 - y3;
   const det = (x1-x2)*(y3-y2) - (x3-x2)*(y1-y2);
   const g = (dx*(y3-y2) - dy*(x3-x2)) / det;
@@ -209,6 +209,6 @@ export function photoCabinet(rating: Variant, front: Texture, back: Texture) {
     largeRear(tail,rear);
   }
   batch(root);
-  return root;
+  return { root, frontPanel: nose, width: w, height: h, depth: d };
 }
 

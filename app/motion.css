@@ -41,7 +41,7 @@
   [data-chat-entry], .mobile-pricing, .energy-site [role=status], .energy-site [role=alert] {
     animation:lift-in .26s ease-out;
   }
-  .guide-view, .banner-slide img, .catalog-card, #blog-toc-nav, .admin-site [role=alert] { animation:fade-in .23s ease-out; }
+  .banner-slide img, .catalog-card, #blog-toc-nav, .admin-site [role=alert] { animation:fade-in .23s ease-out; }
   :is(.energy-site,.site-bar,.admin-site) :is(button, a, input, select, textarea) {
     transition-property:background-color, color, border-color, box-shadow, opacity, scale, translate;
     transition-duration:.18s;
@@ -52,7 +52,9 @@
   :is(.energy-site,.site-bar,.admin-site) :is(button:enabled,.energy-button,.energy-outline):active {
     scale:.975;
   }
-  .dawn-pages button::after { transition:background-color .18s, width .18s; }
+  .dawn-frame { transition:opacity .44s ease, translate .52s cubic-bezier(.2,.72,.25,1); }
+  .dawn-frame[data-phase=pending] { transition:none; }
+  .dawn-content h1, .dawn-summary > span:last-child { animation:lift-in .44s ease-out; }
   .advisor-launcher { transition:scale .18s; }
   .review-track { scroll-behavior:smooth; }
   @media (hover:hover) and (pointer:fine) {
@@ -63,10 +65,10 @@
     .advisor-launcher:hover { scale:1.045; }
     .catalog-card img { transition:scale .28s ease-out; }
     .catalog-card:has(.model-open:hover) img { scale:1.035; }
-    .catalog-card, .project-gallery article > div, .blog-card {
+    .catalog-card, .blog-card {
       transition:translate .22s ease-out, border-color .22s, box-shadow .22s;
     }
-    .catalog-card:hover, .project-gallery article:hover > div, .blog-card:hover {
+    .catalog-card:hover, .blog-card:hover {
       translate:0 -3px;
       border-color:#a3c5fc;
       box-shadow:0 10px 24px #183f7910;
