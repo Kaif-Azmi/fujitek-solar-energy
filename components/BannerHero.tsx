@@ -1,21 +1,14 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { useTranslation } from "@/components/i18n-provider";
 import Image from 'next/image';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { getOptimizedCloudinaryUrl } from '@/lib/image';
-
-interface Banner {
-  _id?: string;
-  id?: string;
-  title: string;
-  subtitle?: string;
-  ctaText?: string;
-  ctaLink?: string;
-  imageUrl?: string;
-  status: string;
-}
+import { ArrowLeft, ArrowRight, Pause, Play, Sun, PanelsTopLeft, Zap, PlugZap, Factory, Truck, Handshake, Headset } from 'lucide-react';
+import { showProduct } from "./ProductsPreview";
+import { pcuModels, pcuName } from "./solar3d/pcuModels";
+import PcuShowcase from "./PcuShowcase";
+import OverviewVideo from "./MarketingVideoSection";
 
 type BannerHeroUiText = {
   badge: string;
@@ -28,9 +21,10 @@ type BannerHeroUiText = {
 };
 
 interface BannerHeroProps {
-  initialBanners?: Banner[];
   uiText?: BannerHeroUiText;
 }
+
+const HERO_SIZES = "(max-width: 800px) 96vw, (max-width: 1400px) 49vw, 630px";
 
 const DEFAULT_UI_TEXT: BannerHeroUiText = {
   badge: 'Fujitek Solar Energy',
@@ -42,9 +36,6 @@ const DEFAULT_UI_TEXT: BannerHeroUiText = {
   goToSlide: 'Go to slide {index}',
 };
 
-const HERO_BLUR_DATA_URL =
-  "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2YxZjVmOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2U2ZWZmNyIvPjwvbGluZWFyR3JhZGllbnQ+PHJlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+";
-
 function buildSlideLabel(template: string, index: number) {
   return template.includes('{index}')
     ? template.replace('{index}', String(index))
@@ -52,37 +43,45 @@ function buildSlideLabel(template: string, index: number) {
 }
 
 export default function BannerHero({
-  initialBanners = [],
   uiText = DEFAULT_UI_TEXT,
 }: BannerHeroProps) {
-  const [banners] = useState<Banner[]>(initialBanners);
+  const { locale, t } = useTranslation();
+  // Retain the original PCU as the first product after the interactive home.
+  const pcuBanners = ([3.5, 2.5, 5, 1] as const).map(capacity => {
+    const { voltage } = pcuModels[capacity];
+    return {
+      capacity,
+      title: pcuName(capacity),
+      subtitle: locale === "hi"
+        ? `फ़ुजिटेक के ${voltage} V सोलर पीसीयू को घुमाकर इसका कंट्रोल पैनल और पीछे के कनेक्शन देखें।`
+        : `Rotate the Fujitek ${voltage} V solar power conditioning unit to explore the controls and rear connections.`,
+    };
+  });
+  const banners = [
+    { capacity: undefined, title: uiText.badge, subtitle: t("home.hero.intro") },
+    ...pcuBanners,
+  ];
+  const count = banners.length;
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [playing, setPlaying] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
   const touchEndXRef = useRef<number | null>(null);
   const touchEndYRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (banners.length <= 1 || isPaused) return;
-
-    intervalRef.current = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % banners.length);
-    }, 6000);
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [banners, isPaused]);
-
-  if (!banners.length) return null;
+    if (!playing || count <= 1) return;
+    const timer = setInterval(() => setCurrentIndex(i => (i + 1) % count), 8000);
+    return () => clearInterval(timer);
+  }, [playing, count]);
 
   const goToPrev = () => {
+    setPlaying(false);
     setCurrentIndex((prev) => (prev - 1 + banners.length) % banners.length);
   };
 
   const goToNext = () => {
+    setPlaying(false);
     setCurrentIndex((prev) => (prev + 1) % banners.length);
   };
 
@@ -128,147 +127,78 @@ export default function BannerHero({
     touchEndYRef.current = null;
   };
 
-  const banner = banners[currentIndex];
+  const banner = banners[currentIndex] ?? banners[0];
+  const pcu = banner.capacity;
+  const hotSpots = [
+    { name: t("home.products.item1Title"), id: "range-panels", icon: PanelsTopLeft, position: "roof" },
+    { name: t("home.hero.inverter"), id: "range-inverters", icon: Zap, position: "power" },
+    { name: t("home.hero.charger"), id: "range-chargers", icon: PlugZap, position: "ev" },
+  ];
+  const benefits = [
+    [Factory, t("home.hero.factory"), t("home.hero.factoryDetail"), `/${locale}/about`],
+    [Truck, t("home.hero.delivery"), t("home.hero.deliveryDetail"), `/${locale}/services#process`],
+    [Handshake, t("home.hero.oem"), t("home.hero.oemDetail"), `/${locale}/services#oem-bulk-supply`],
+    [Headset, t("home.hero.support"), t("home.hero.supportDetail"), `/${locale}/contact`],
+  ] as const;
 
   return (
-    <section
-      className="relative w-full overflow-hidden"
-      aria-roledescription="carousel"
-      aria-label={uiText.carouselLabel}
-    >
-      <div
-        className="relative min-h-[60vh] sm:min-h-[75vh] lg:min-h-[85vh] w-full touch-pan-y"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      >
-        {banner.imageUrl && (
-          <>
-            <div className="absolute inset-0 lg:hidden">
-              <div className="relative h-full w-full overflow-hidden">
-                <Image
-                  src={getOptimizedCloudinaryUrl(banner.imageUrl, {
-                    width: 1200,
-                    quality: 60,
-                    crop: 'fill',
-                  })}
-                  alt={banner.title}
-                  fill
-                  priority
-                  fetchPriority="high"
-                  sizes="(min-width: 1024px) 0px, 100vw"
-                  decoding="async"
-                  placeholder="blur"
-                  blurDataURL={HERO_BLUR_DATA_URL}
-                  className="object-cover object-[70%_center]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
-              </div>
-            </div>
-
-            <div className="absolute inset-0 hidden items-center justify-center lg:flex lg:p-[10px]">
-              <div className="relative inline-block overflow-hidden rounded-2xl">
-                <Image
-                  src={getOptimizedCloudinaryUrl(banner.imageUrl, {
-                    width: 1400,
-                    quality: 60,
-                    crop: 'fit',
-                  })}
-                  alt={banner.title}
-                  width={1920}
-                  height={1080}
-                  priority
-                  fetchPriority="high"
-                  sizes="(min-width: 1024px) 85vw, 100vw"
-                  decoding="async"
-                  placeholder="blur"
-                  blurDataURL={HERO_BLUR_DATA_URL}
-                  className="h-[85vh] w-auto max-w-full object-contain"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-transparent" />
-              </div>
-            </div>
-          </>
-        )}
-
-        <div className="relative z-10 mx-auto flex min-h-[60vh] sm:min-h-[75vh] lg:min-h-[85vh] max-w-7xl items-center px-6 lg:px-12">
-          <div className="max-w-2xl text-white text-center sm:text-left">
-            <span className="mb-6 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide backdrop-blur-sm ring-1 ring-white/25">
-              {uiText.badge}
-            </span>
-
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight">
-              <span className="block text-white">{uiText.titleLine1}</span>
-              <span className="block font-bold text-accent">{uiText.titleLine2}</span>
-            </h2>
-
-            {banner.subtitle && (
-              <p className="mt-6 text-lg leading-relaxed text-white">
-                {banner.subtitle}
-              </p>
-            )}
-
-            {banner.ctaText && (
-              <div className="mt-8 sm:mt-12">
-                <Link href={banner.ctaLink || '/contact'}>
-                  <Button variant="explore" size="lg">
-                    {banner.ctaText}
-                  </Button>
-                </Link>
-              </div>
-            )}
+    <section className="dawn-hero">
+      <div aria-hidden className="solar-horizon" />
+      <div className="dawn-stage energy-container">
+        <div className="dawn-content">
+          <div className="energy-kicker"><Sun size={17} aria-hidden />{uiText.badge}</div>
+          <h1>{pcu ? `${pcu} kVA` : uiText.titleLine1} <span>{pcu ? "MPPT PCU" : uiText.titleLine2}</span></h1>
+          <p>{banner.subtitle}</p>
+          <div className="dawn-links">
+            <Link className="energy-button" href={pcu ? `/${locale}/contact` : "#product-range"}>
+              {pcu ? t("productsPage.card.getQuote") : t("home.whyChoose.primaryCta")}<ArrowRight size={18} />
+            </Link>
+            <OverviewVideo onOpen={() => setPlaying(false)} />
           </div>
         </div>
-
-        {banners.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={goToPrev}
-              className="absolute left-6 sm:left-8 top-1/2 -translate-y-1/2 hidden h-4 w-4 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md ring-1 ring-white/20 transition hover:bg-black/70 focus:outline-none focus:ring-2 focus:ring-accent sm:flex sm:h-11 sm:w-11 after:absolute after:-inset-1 after:content-['']"
-              aria-label={uiText.previousSlide}
-            >
-              ‹
+        <div className="dawn-visual" role="region" aria-roledescription="carousel" aria-label={uiText.carouselLabel}
+          onFocusCapture={event => { if (event.target.matches(":focus-visible")) setPlaying(false); }}
+          onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+          {pcu ? (
+            <PcuShowcase key={pcu} capacity={pcu} onInteract={() => setPlaying(false)} />
+          ) : (
+            <div className="dawn-view home-model">
+              <Image src="/images/solar-home.png" alt={t("home.hero.model")}
+                fill loading="eager" fetchPriority="high" sizes={HERO_SIZES} />
+              {hotSpots.map(({name, id, position, icon: Icon}) => (
+                <button type="button" key={position} className={`model-pin pin-${position}`}
+                  aria-controls={id} aria-haspopup="dialog" onClick={() => { setPlaying(false); showProduct(id); }}>
+                  <Icon size={16} />{name}
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="sr-only" aria-live={playing ? "off" : "polite"}>{banner.title}</span>
+          <div className="dawn-controls">
+            <button aria-label={uiText.previousSlide} onClick={goToPrev}><ArrowLeft size={17} /></button>
+            <div className="dawn-pages">
+              {banners.map((slide, i) => (
+                <button key={i} aria-current={i === currentIndex}
+                  title={slide.title} aria-label={buildSlideLabel(uiText.goToSlide, i + 1) + " · " + slide.title} onClick={() => { setPlaying(false); setCurrentIndex(i); }} />
+              ))}
+            </div>
+            <button aria-label={uiText.nextSlide} onClick={goToNext}><ArrowRight size={17} /></button>
+            <button aria-pressed={playing} aria-label={playing ? t('home.hero.pause') : t('home.hero.play')} onClick={() => setPlaying(active => !active)}>
+              {playing ? <Pause size={14} /> : <Play size={14} />}
             </button>
-
-            <button
-              type="button"
-              onClick={goToNext}
-              className="absolute right-6 sm:right-8 top-1/2 -translate-y-1/2 hidden h-4 w-4 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md ring-1 ring-white/20 transition hover:bg-black/70 focus:outline-none focus:ring-2 focus:ring-accent sm:flex sm:h-11 sm:w-11 after:absolute after:-inset-1 after:content-['']"
-              aria-label={uiText.nextSlide}
-            >
-              ›
-            </button>
-          </>
-        )}
-      </div>
-
-      {banners.length > 1 && (
-        <div className="absolute bottom-6 sm:bottom-10 left-1/2 z-20 flex -translate-x-1/2 gap-3.5">
-          {banners.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setCurrentIndex(i)}
-              aria-label={buildSlideLabel(uiText.goToSlide, i + 1)}
-              className={`relative flex min-h-[1.25rem] min-w-[1.25rem] touch-manipulation items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/80 ${
-                i === currentIndex
-                  ? 'border-white/35 bg-white/18 shadow-[0_14px_30px_rgba(8,23,43,0.24)]'
-                  : 'border-white/18 bg-black/30 hover:border-white/28 hover:bg-black/40'
-              }`}
-            >
-              <span
-                aria-hidden
-                className={`rounded-full transition-all duration-300 ${
-                  i === currentIndex ? 'h-1 w-4 bg-white' : 'h-3 w-3 bg-white/82'
-                }`}
-              />
-            </button>
-          ))}
+          </div>
         </div>
-      )}
+      </div>
+      <ul className="benefit-row energy-container">
+        {benefits.map(([Icon, label, detail, href]) => (
+          <li key={label}>
+            <Link href={href}>
+              <span><Icon size={23} strokeWidth={1.85} /></span>
+              <div><strong>{label}</strong><small>{detail}</small></div>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

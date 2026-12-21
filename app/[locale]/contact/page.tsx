@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { getServiceInquiry } from "@/app/services/content";
+import { ObjectId } from "mongodb";
+import { getDb } from "@/lib/mongodb";
 import { notFound } from "next/navigation";
-import ContactPageClient from "@/app/contact/ContactPageClient";
+import ContactPageView from "@/app/contact/ContactPageView";
 import { buildLocalizedMetadata, isLocale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n-server";
 
@@ -22,12 +25,33 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
   });
 }
 
-export default async function LocalizedContactPage({ params }: LocalizedPageProps) {
+export default async function LocalizedContactPage({ params, searchParams }: LocalizedPageProps & {
+  searchParams: Promise<{ product?: string | string[]; service?: string | string[] }>;
+}) {
   const { locale } = await params;
 
   if (!isLocale(locale)) {
     notFound();
   }
 
-  return <ContactPageClient />;
+  const { product, service } = await searchParams;
+  if (typeof product === "string" && ObjectId.isValid(product)) {
+    const db = await getDb();
+    const model = await db.collection("admin_products").findOne(
+      { _id: new ObjectId(product), status: "active" },
+      { projection: { name: 1, category: 1 } },
+    );
+    if (model) {
+      const t = await getTranslator(locale);
+      return <ContactPageView locale={locale} key={product} category={model.category}
+        message={t("productsPage.card.inquiry", { name: model.name })} />;
+    }
+  }
+
+  if (typeof service === "string") {
+    const inquiry = getServiceInquiry(locale, service);
+    if (inquiry) return <ContactPageView locale={locale} key={service} {...inquiry} />;
+  }
+
+  return <ContactPageView locale={locale} />;
 }

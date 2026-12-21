@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +39,7 @@ export default function FaqAccordion({
   };
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div className={cn("space-y-3", className)}>
       {items.map((item, index) => {
         const isOpen = openIndexes.includes(index);
         const panelId = `faq-panel-${index}`;
@@ -48,15 +49,15 @@ export default function FaqAccordion({
           <article
             key={item.question}
             className={cn(
-              "rounded-xl border border-border bg-background p-5 shadow-soft transition-colors",
-              isOpen ? "border-primary" : "",
+              "rounded-xl border border-border bg-white transition-colors hover:border-blue-300",
+              isOpen ? "border-blue-300 bg-blue-50/40" : "",
               itemClassName,
             )}
           >
             <button
               id={triggerId}
               type="button"
-              className="flex w-full items-start justify-between gap-4 text-left"
+              className="flex w-full items-start justify-between gap-4 rounded-xl p-5 text-left"
               onClick={() => toggleItem(index)}
               aria-expanded={isOpen}
               aria-controls={panelId}
@@ -64,28 +65,21 @@ export default function FaqAccordion({
               <span className="text-base font-semibold leading-7 text-foreground">
                 {item.question}
               </span>
-              <span
-                className={cn(
-                  "mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-secondary transition-colors",
-                  isOpen ? "border-primary bg-primary text-white" : "",
-                )}
-                aria-hidden
-              >
-                <span className="text-sm font-semibold">{isOpen ? "-" : "+"}</span>
-              </span>
+              <ChevronDown aria-hidden className={cn("mt-1 size-5 shrink-0 text-primary transition-transform", isOpen && "rotate-180")} />
             </button>
 
             <div
               id={panelId}
               role="region"
+              aria-hidden={!isOpen}
               aria-labelledby={triggerId}
               className={cn(
-                "grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out",
-                isOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-60",
+                "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
               )}
             >
               <div className="overflow-hidden">
-                <p className="text-sm leading-7 text-secondary">
+                <p className="px-5 pb-5 text-[15px] leading-7 text-secondary">
                   {item.answer}
                 </p>
               </div>

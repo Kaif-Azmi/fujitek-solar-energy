@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
 import Button from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type ExpandableContentProps = {
+  contentId: string;
   summary: string;
   children: React.ReactNode;
   className?: string;
@@ -37,6 +39,7 @@ function splitSummaryIntoParagraphs(text: string) {
 }
 
 export default function ExpandableContent({
+  contentId,
   summary,
   children,
   className,
@@ -44,7 +47,7 @@ export default function ExpandableContent({
   collapseLabel = "Show less",
 }: ExpandableContentProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const contentId = useId();
+
 
   return (
     <div className={cn("mt-4", className)}>
@@ -58,8 +61,9 @@ export default function ExpandableContent({
 
       <div
         id={contentId}
+        aria-hidden={!isExpanded}
         className={cn(
-          "grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out",
+          "grid transition-[grid-template-rows,opacity,margin] duration-200 ease-out",
           isExpanded ? "mt-4 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-90",
         )}
       >
@@ -68,7 +72,6 @@ export default function ExpandableContent({
         </div>
       </div>
 
-      {!isExpanded ? <div className="-mt-10 h-10 bg-gradient-to-t from-background to-transparent" aria-hidden /> : null}
 
       <Button
         type="button"
@@ -76,15 +79,10 @@ export default function ExpandableContent({
         aria-controls={contentId}
         onClick={() => setIsExpanded((prev) => !prev)}
         variant="secondary"
-        className="mt-2 w-full gap-2 rounded-full sm:w-auto"
+        className="mt-4 gap-2 bg-white text-primary"
       >
         {isExpanded ? collapseLabel : expandLabel}
-        <span
-          aria-hidden
-          className={cn("text-xs font-semibold transition-transform", isExpanded ? "rotate-180" : "")}
-        >
-          v
-        </span>
+        <ChevronDown size={16} aria-hidden className={cn("transition-transform", isExpanded && "rotate-180")} />
       </Button>
     </div>
   );

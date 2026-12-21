@@ -29,7 +29,7 @@ export default function SectionHeader({
       {badge ? (
         <span
           className={cn(
-            "inline-flex items-center rounded-full bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-primary",
+            "energy-kicker text-xs font-semibold uppercase tracking-[0.12em] text-primary",
             badgeClassName,
           )}
         >
@@ -37,7 +37,7 @@ export default function SectionHeader({
         </span>
       ) : null}
 
-      <h2 className={cn("mt-4 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl", titleClassName)}>
+      <h2 className={cn("mt-4 text-3xl font-semibold leading-tight tracking-[-.035em] text-foreground sm:text-4xl", titleClassName)}>
         {title}
       </h2>
 

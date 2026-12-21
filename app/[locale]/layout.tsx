@@ -1,8 +1,10 @@
+import RevealObserver from "@/components/RevealObserver";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import "../energy.css";
+import "../navigation.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AIAssistantLazy from "@/components/AIAssistantLazy";
 import { I18nProvider } from "@/components/i18n-provider";
 import { buildLocalizedMetadata, isLocale, locales, type Locale } from "@/lib/i18n";
 import { getMessages, getTranslator } from "@/lib/i18n-server";
@@ -50,9 +52,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <I18nProvider locale={locale} messages={messages}>
       <Header />
-      <main>{children}</main>
+      <RevealObserver />
+      <main className="energy-site">{children}</main>
       <Footer locale={locale} />
-      <AIAssistantLazy />
     </I18nProvider>
   );
 }

@@ -16,6 +16,7 @@ type LeadItem = {
   state?: string;
   city?: string;
   email?: string;
+  company?: string;
   monthlyBill?: number;
   propertyTypeSelection?: string;
   serviceInterested?: string;
@@ -302,6 +303,7 @@ export default function LeadsPage() {
                     <tr key={lead.id} className="odd:bg-slate-50/60">
                       <td className="border-b border-slate-100 px-3 py-2">
                         <p className="font-medium text-slate-900">{lead.name}</p>
+                        {lead.company && <p className="max-w-60 break-words text-xs text-slate-600">{lead.company}</p>}
                         {lead.email ? <p className="text-xs text-slate-500">{lead.email}</p> : null}
                       </td>
                       <td className="border-b border-slate-100 px-3 py-2 text-slate-700">{lead.phone}</td>

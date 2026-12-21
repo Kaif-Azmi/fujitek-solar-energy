@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { calculateLeadScore } from "@/lib/lead-scoring";
+import { looksLikeEmail, normalizePhone } from "@/lib/contact";
 import { getDb } from "@/lib/mongodb";
 import { ensureMongoIndexes } from "@/lib/mongodb-indexes";
 import { checkPublicRateLimit } from "@/lib/public-rate-limit";
@@ -10,6 +11,7 @@ export const runtime = "nodejs";
 type ContactRequestBody = {
   name?: unknown;
   email?: unknown;
+  company?: unknown;
   phone?: unknown;
   location?: unknown;
   propertyType?: unknown;
@@ -28,6 +30,7 @@ type ContactLeadDoc = {
   state?: string;
   city?: string;
   email?: string;
+  company?: string;
   propertyTypeSelection?: string;
   serviceInterested?: string;
   preferredContactTime?: string;
@@ -62,21 +65,6 @@ function getClientIp(request: NextRequest): string {
 
 function toTrimmedString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
-}
-
-function normalizePhone(phone: string): string | null {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 10) {
-    return digits;
-  }
-  if (digits.length === 12 && digits.startsWith("91")) {
-    return digits.slice(2);
-  }
-  return null;
-}
-
-function looksLikeEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function mapPropertyTypeToLeadType(
@@ -114,6 +102,7 @@ export async function POST(request: NextRequest) {
     }
 
     const name = toTrimmedString(body.name);
+    const company = toTrimmedString(body.company);
     const email = toTrimmedString(body.email);
     const rawPhone = toTrimmedString(body.phone);
     const location = toTrimmedString(body.location);
@@ -164,6 +153,7 @@ export async function POST(request: NextRequest) {
           state: location,
           city: location,
           email,
+          ...(company ? { company } : {}),
           propertyTypeSelection: propertyType || undefined,
           serviceInterested: service || undefined,
           preferredContactTime: contactTime || undefined,
@@ -180,7 +170,6 @@ export async function POST(request: NextRequest) {
           score: scoreResult.score,
           category: scoreResult.category,
           status: "new",
-          interactionCount: 0,
           createdAt: now,
         },
       },

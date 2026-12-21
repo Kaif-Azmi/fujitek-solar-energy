@@ -1,110 +1,62 @@
 import Link from "next/link";
 import Image from "next/image";
-import { defaultLocale, type Locale } from "@/lib/i18n";
+import { ArrowRight, Expand, Zap } from "lucide-react";
+import { useTranslation } from "./i18n-provider";
 
-export interface ProductCardProps {
+export type Product = {
+  id: string;
   name: string;
   category: "Panel" | "Inverter" | "Battery" | "EV Charger";
   price: number;
   imageUrl: string;
-  locale?: Locale;
-  contactHref?: string;
-  labels?: ProductCardLabels;
+};
+
+// The catalog has no separate specifications. Only show values stated in the model name.
+export function describeProduct(product: Product, categoryLabel: string, locale: string) {
+  const voltage = product.name.match(/\b(\d+(?:\.\d+)?)\s*V\b/i);
+  const rating = product.name.match(/\b(\d+(?:\.\d+)?)\s*(kVA|VA|kW|W|Ah|kWh)\b/i);
+  return {
+    ...product,
+    categoryLabel,
+    voltage: voltage ? `${voltage[1]} V` : "",
+    rating: rating ? `${rating[1]} ${rating[2]}` : "",
+    tech: product.name.match(/\b(MPPT|PWM)\b/i)?.[0] ?? "",
+    displayPrice: `₹${product.price.toLocaleString(locale === "hi" ? "hi-IN" : "en-IN")}`,
+  };
 }
 
-const DEFAULT_CATEGORY_LABELS: Record<ProductCardProps["category"], string> = {
-  Panel: "Solar Panels",
-  Inverter: "Inverters",
-  Battery: "Batteries",
-  "EV Charger": "EV Chargers",
-};
+export type Model = ReturnType<typeof describeProduct>;
 
-type ProductCardLabels = {
-  categoryPanel: string;
-  categoryInverter: string;
-  categoryBattery: string;
-  categoryEvCharger: string;
-  installationReady: string;
-  getQuote: string;
-};
-
-const DEFAULT_LABELS: ProductCardLabels = {
-  categoryPanel: "Solar Panels",
-  categoryInverter: "Inverters",
-  categoryBattery: "Batteries",
-  categoryEvCharger: "EV Chargers",
-  installationReady: "Installation-ready hardware",
-  getQuote: "Get Quote",
-};
-
-export default function ProductCard({
-  name,
-  category,
-  price,
-  imageUrl,
-  locale = defaultLocale,
-  contactHref = "/contact",
-  labels = DEFAULT_LABELS,
-}: ProductCardProps) {
-  const categoryLabels: Record<ProductCardProps["category"], string> = {
-    Panel: labels.categoryPanel,
-    Inverter: labels.categoryInverter,
-    Battery: labels.categoryBattery,
-    "EV Charger": labels.categoryEvCharger,
-  };
-
-  const numberLocale = locale === "hi" ? "hi-IN" : "en-IN";
-
+export function QuoteLink({ model }: { model: Model }) {
+  const { locale, t } = useTranslation();
+  const label = t("productsPage.card.getQuote");
   return (
-    <article className="group h-full">
-      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-background shadow-[0_6px_20px_rgba(15,23,42,0.06)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/25 hover:shadow-[0_20px_40px_rgba(15,23,42,0.12)] sm:rounded-3xl">
-        <div className="relative border-b border-border/60 bg-gradient-to-b from-primary/[0.08] to-background">
-          <div className="absolute right-2 top-2 z-20 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-primary sm:right-3 sm:top-3 sm:px-3 sm:text-[10px] sm:tracking-[0.16em]">
-            {categoryLabels[category] ?? DEFAULT_CATEGORY_LABELS[category]}
-          </div>
+    <Link className="energy-button" href={`/${locale}/contact?product=${model.id}`}
+      prefetch={false} aria-label={`${label} — ${model.name}`}>
+      {label} <ArrowRight size={16} aria-hidden />
+    </Link>
+  );
+}
 
-          <div className="relative aspect-square w-full overflow-hidden">
-            <Image
-              src={imageUrl}
-              alt={name}
-              width={1024}
-              height={1024}
-              quality={72}
-              sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1024px) calc(50vw - 2.5rem), 360px"
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-1 flex-col px-4 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-7">
-          <h3 className="line-clamp-2 min-h-[3rem] text-base font-semibold leading-snug text-foreground sm:min-h-[3.5rem] sm:text-lg">
-            {name}
-          </h3>
-
-          <div className="mt-3 flex items-center gap-1.5 text-foreground sm:mt-4 sm:gap-2">
-            <span className="text-primary sm:text-lg" aria-hidden>
-              ₹
-            </span>
-            <p className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl">
-              {price.toLocaleString(numberLocale)}
-            </p>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-3 border-t border-border/70 pt-4 sm:mt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-secondary">{labels.installationReady}</p>
-            <Link
-              href={contactHref}
-              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/15"
-            >
-              {labels.getQuote}
-              <span className="text-xs font-semibold" aria-hidden>
-                {">"}
-              </span>
-            </Link>
-          </div>
-        </div>
+export default function ProductCard({ model, onOpen }: { model: Model; onOpen: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <article className="catalog-card">
+      <div className="model-art">
+        <span><Zap size={14} aria-hidden />{model.voltage || model.categoryLabel}</span>
+        <Expand size={17} aria-hidden />
+        <Image src={model.imageUrl} alt="" width={960} height={960} quality={72}
+          sizes="(max-width: 1023px) 44vw, 290px" />
+      </div>
+      <h3>
+        <button className="model-open" type="button" onClick={onOpen} aria-haspopup="dialog"
+          aria-label={`${t("productsPage.card.details")} — ${model.name}`}>
+          {model.name}
+        </button>
+      </h3>
+      <div className="model-actions">
+        <strong>{model.displayPrice}</strong>
+        <QuoteLink model={model} />
       </div>
     </article>
   );

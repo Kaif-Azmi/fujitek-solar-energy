@@ -1,0 +1,115 @@
+.pcu-stage {
+  position:relative;
+  container-type:inline-size;
+  width:100%;
+  aspect-ratio:4/3;
+  isolation:isolate;
+  color:var(--midnight);
+}
+.pcu-range {
+  width:min(94%,380px);
+  margin:0 auto 16px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:3px;
+  padding:4px;
+  border:1px solid #c9ddee;
+  border-radius:16px;
+  background:#ffffffba;
+}
+.pcu-range button { min-height:40px; border-radius:12px; font-size:clamp(12px,3.5vw,14px); font-weight:600; }
+.pcu-range button:hover { background:#e8f4ff; }
+.pcu-range button[aria-pressed=true] { background:var(--brand); color:white; }
+.pcu-stage[data-capacity="1"]::before { inset:61% 9% 17%; }
+.pcu-stage[data-capacity="1"] > :is(.pcu-front,.pcu-back) { top:auto; bottom:0; }
+.product-detail > div > .pcu-stage[data-capacity="1"] > .pcu-size { top:3%; bottom:auto; right:22%; }
+@media (max-aspect-ratio:1/1) {
+  .pcu-dialog > .pcu-stage[data-capacity="1"]::before { top:calc(50% + 10vw); height:18vw; }
+}
+.pcu-stage::before {
+  content:"";
+  position:absolute;
+  inset:79% 15% 5%;
+  border-radius:50%;
+  background:radial-gradient(ellipse,#1d3d5780 2%,#22588342 36%,transparent 70%);
+  border:1px solid #fff9;
+  box-shadow:inset 0 0 16px #fff7,0 0 0 6px #ffffff21;
+  pointer-events:none;
+}
+.pcu-stage > canvas {
+  position:absolute;
+  inset:0 0 5%;
+  width:100%;
+  height:95%;
+  cursor:grab;
+  touch-action:pan-y pinch-zoom;
+  user-select:none;
+  border-radius:22px;
+}
+.pcu-stage > canvas:active { cursor:grabbing; }
+.pcu-stage > .pcu-photo { object-fit:contain; mix-blend-mode:multiply; pointer-events:none; }
+.pcu-stage > button {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:44px;
+  min-height:44px;
+  border-radius:50%;
+  background:#fffffffa;
+  border:1px solid #d9e7f6;
+  color:var(--brand);
+  box-shadow:0 6px 18px #0b315a19,0 1px 4px #17457712;
+  cursor:pointer;
+}
+.pcu-stage > .pcu-front, .pcu-stage > .pcu-back {
+  top:43%;
+  border-radius:13px;
+  padding:0 14px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--midnight);
+}
+.pcu-front svg, .pcu-back svg { color:var(--brand); }
+.pcu-back svg { transform:scaleX(-1); }
+.pcu-stage > button:is(:hover,:focus-visible) { color:white; background:#0c2b61; }
+.pcu-stage > button:is(:hover,:focus-visible) svg { color:white; }
+.pcu-front, .pcu-motion { left:2%; }
+.pcu-back, .pcu-size { right:2%; }
+.pcu-motion, .pcu-size { top:3%; }
+.pcu-stage > .pcu-hint {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:6px; font-size:13px; font-weight:550;
+  color:#24476b; white-space:nowrap; pointer-events:none;
+}
+.pcu-dialog {
+  width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; padding:0;
+  background:radial-gradient(ellipse at center,#ffffff,#d7ecff 72%,#c1dff8);
+}
+.pcu-dialog[open] { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; }
+.pcu-dialog > .pcu-stage { width:min(100%,135dvh); min-width:0; height:96dvh; aspect-ratio:auto; }
+.pcu-dialog .pcu-stage::before { top:min(79%,calc(47% + 46vw)); height:min(15%,20vw); }
+html:has(.pcu-dialog[open]) { overflow:hidden; }
+.product-detail > div > .pcu-stage { width:94%; margin:0 auto 16px; }
+.product-detail:has(.pcu-stage) > div { padding-top:6px; }
+.product-detail > div > .pcu-stage > .pcu-size { top:auto; bottom:2%; }
+@container (max-width:460px) {
+  .pcu-stage > .pcu-front, .pcu-stage > .pcu-back {
+    padding-inline:9px; font-size:12px; border-radius:10px;
+  }
+  .pcu-stage > .pcu-hint { font-size:12px; }
+}
+@container (max-width:395px) {
+  .pcu-front svg, .pcu-back svg { display:none; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .pcu-dialog > .pcu-stage > :is(.pcu-front,.pcu-back) { top:auto; bottom:1%; }
+  .pcu-dialog > .pcu-stage > .pcu-hint { bottom:calc(1% + 12px); }
+  .pcu-dialog > .pcu-stage > .pcu-size { top:3%; }
+  .pcu-dialog > .pcu-stage > canvas { top:2.5%; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pcu-stage[data-mode=ready] > canvas { animation:fade-in .38s ease-out; }
+  .pcu-stage > button { animation:lift-in .35s ease-out backwards; }
+}

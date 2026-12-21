@@ -1,123 +1,118 @@
-import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
-import FeatureGrid from "@/components/services/FeatureGrid";
-import HighlightCard from "@/components/services/HighlightCard";
-import ExpandableContent from "@/components/services/ExpandableContent";
-import type { ExpandableDetails, FeatureItem, HighlightItem } from "@/components/services/types";
+"use client";
 
-type ServiceSectionProps = {
-  id: string;
-  title: string;
-  mainDescription: string;
-  featureTitle: string;
-  features: FeatureItem[];
-  highlightTitle: string;
-  highlightDescription?: string;
-  highlightItems: HighlightItem[];
-  detailParagraphs?: string[];
-  expandableDetails?: ExpandableDetails;
-  reverse?: boolean;
-  background?: "white" | "muted" | "gradient";
-  ctaSlot?: ReactNode;
-  footerSlot?: ReactNode;
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState, type KeyboardEvent } from "react";
+import {
+  ArrowDown, ArrowRight, BatteryCharging, Boxes, Check, PlugZap, SolarPanel, Zap,
+} from "lucide-react";
+import type { Service, ServicesContent } from "@/app/services/content";
+import type { Locale } from "@/lib/i18n";
+
+type Props = Pick<ServicesContent, "services" | "labels"> & { locale: Locale };
+
+const equipment = {
+  "solar-inverters": { icon: Zap, art: [1] },
+  "solar-panels": { icon: SolarPanel, art: [0] },
+  "ev-chargers": { icon: PlugZap, art: [0] },
+  "charge-controllers": { icon: BatteryCharging, art: [1] },
+  "oem-bulk-supply": { icon: Boxes, art: [0, 2, 1] },
 };
 
-const backgroundMap: Record<NonNullable<ServiceSectionProps["background"]>, string> = {
-  white: "bg-background",
-  muted: "bg-surface",
-  gradient: "bg-[linear-gradient(180deg,var(--bg-page)_0%,var(--bg-subtle)_100%)]",
-};
-
-function splitIntoReadableParagraphs(text: string) {
-  const normalized = text.trim();
-  if (!normalized) {
-    return [];
-  }
-  const sentences = normalized.split(/(?<=[.?!])\s+/).filter(Boolean);
-  if (sentences.length <= 2) {
-    return [normalized];
-  }
-
-  const firstChunk: string[] = [];
-  const secondChunk: string[] = [];
-  let firstWords = 0;
-
-  sentences.forEach((sentence) => {
-    const wordCount = sentence.split(/\s+/).filter(Boolean).length;
-    if (firstWords < 65 || secondChunk.length === 0) {
-      firstChunk.push(sentence);
-      firstWords += wordCount;
-    } else {
-      secondChunk.push(sentence);
-    }
-  });
-
-  const chunks = [firstChunk.join(" ").trim(), secondChunk.join(" ").trim()].filter(Boolean);
-  return chunks.length > 0 ? chunks : [normalized];
+function ServiceArt({ id }: { id: Service["id"] }) {
+  const charging = id === "ev-chargers" || id === "charge-controllers";
+  return (
+    <div className="supply-art" aria-hidden>
+      {equipment[id].art.map(index => (
+        <span className="range-art" key={index}>
+          <Image src={charging ? "/images/charging-equipment.png" : "/images/solar-components.png"}
+            width={charging ? 1774 : 1254} height={charging ? 887 : 1254} alt=""
+            sizes="(max-width: 700px) 110vw, 740px"
+            style={{ left: index % 2 ? "-100%" : 0, top: index > 1 ? "-100%" : 0 }} />
+        </span>
+      ))}
+    </div>
+  );
 }
 
-export default function ServiceSection({
-  id,
-  title,
-  mainDescription,
-  featureTitle,
-  features,
-  highlightTitle,
-  highlightDescription,
-  highlightItems,
-  detailParagraphs = [],
-  expandableDetails,
-  reverse = false,
-  background = "white",
-  ctaSlot,
-  footerSlot,
-}: ServiceSectionProps) {
+export default function ServiceSection({ services, labels, locale }: Props) {
+  const [active, setActive] = useState(services[0].id);
+
+  useEffect(() => {
+    function readHash() {
+      const match = services.find(service => service.id === window.location.hash.slice(1));
+      if (match) setActive(match.id);
+    }
+    readHash();
+    window.addEventListener("hashchange", readHash);
+    return () => window.removeEventListener("hashchange", readHash);
+  }, [services]);
+
+  function selectService(id: Service["id"]) {
+    setActive(id);
+    window.history.replaceState(null, "", `#${id}`);
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      document.getElementById(id)?.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
+  }
+
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const count = services.length;
+    const keys: Record<string, number> = {
+      Home: 0,
+      End: count - 1,
+      ArrowRight: (index + 1) % count,
+      ArrowLeft: (index + count - 1) % count,
+    };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    const next = services[keys[event.key]];
+    selectService(next.id);
+    document.getElementById(next.id)?.focus({ preventScroll: true });
+  }
+
   return (
-    <section id={id} className={cn("scroll-mt-32 border-t border-border/60", backgroundMap[background])}>
-      <div className="mx-auto max-w-6xl px-6 py-14 sm:py-18">
-        <div className={cn("grid gap-6 sm:gap-10 lg:grid-cols-2 lg:items-start", reverse ? "lg:[&>*:first-child]:order-2" : "")}>
-          <div className="rounded-2xl border border-border/70 bg-background p-5 sm:p-8">
-            <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
-            {expandableDetails ? (
-              <ExpandableContent summary={expandableDetails.summary} className="mt-1">
-                {expandableDetails.paragraphs.map((paragraph) => (
-                  <p key={paragraph.slice(0, 48)}>{paragraph}</p>
-                ))}
-              </ExpandableContent>
-            ) : (
-              <div className="mt-5 space-y-4">
-                {splitIntoReadableParagraphs(mainDescription).map((paragraph) => (
-                  <p key={paragraph.slice(0, 48)} className="max-w-3xl text-base leading-8 text-secondary">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="lg:sticky lg:top-28">
-            <HighlightCard title={highlightTitle} description={highlightDescription} items={highlightItems} />
+    <section className="supply-explorer" aria-label={labels.services}>
+      <div className="supply-tabs" role="tablist" aria-label={labels.services}>
+        {services.map(({ id, label }, index) => {
+          const Icon = equipment[id].icon;
+          return (
+            <button key={id} id={id} type="button" role="tab" aria-selected={active === id}
+              aria-controls={`panel-${id}`} tabIndex={active === id ? 0 : -1}
+              onClick={() => selectService(id)} onKeyDown={event => moveFocus(event, index)}>
+              <Icon size={21} aria-hidden />{label}
+            </button>
+          );
+        })}
+      </div>
+      {services.map(({ id, title, description, features }) => (
+        <div key={id} id={`panel-${id}`} className="supply-panel" role="tabpanel"
+          aria-labelledby={id} hidden={active !== id}>
+          <ServiceArt id={id} />
+          <div className="supply-copy">
+            <h2>{title}</h2>
+            <p>{description}</p>
+            <ul>
+              {features.map(feature => (
+                <li key={feature}><Check size={18} aria-hidden />{feature}</li>
+              ))}
+            </ul>
+            <div className="supply-actions">
+              <Link className="energy-button" href={`/${locale}/contact?service=${id}`} prefetch={false}>
+                {labels.quote} <ArrowRight size={17} aria-hidden />
+              </Link>
+              {id === "oem-bulk-supply" ? (
+                <Link href={`/${locale}/contact?service=dealer`}>{labels.dealer} <ArrowRight size={16} aria-hidden /></Link>
+              ) : (
+                <a href="#process">{labels.process} <ArrowDown size={16} aria-hidden /></a>
+              )}
+            </div>
           </div>
         </div>
-
-        <FeatureGrid title={featureTitle} items={features} />
-
-        {!expandableDetails
-          ? detailParagraphs.map((paragraph, index) => (
-              <article
-                key={paragraph.slice(0, 50)}
-                className={cn(
-                  "mt-5 rounded-xl border border-border/70 px-5 py-5",
-                  index % 2 === 0 ? "bg-background" : "bg-surface",
-                )}
-              >
-                <p className="max-w-4xl text-base leading-8 text-secondary">{paragraph}</p>
-              </article>
-            ))
-          : null}
-
-        {footerSlot ? <div className="mt-6 max-w-4xl">{footerSlot}</div> : null}
-        {ctaSlot ? <div className="mt-10">{ctaSlot}</div> : null}
-      </div>
+      ))}
     </section>
   );
 }

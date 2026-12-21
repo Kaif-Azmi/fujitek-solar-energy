@@ -18,6 +18,7 @@ type BlogQueryOptions = {
   page?: number;
   limit?: number;
   category?: string;
+  oldest?: boolean;
   tag?: string;
   search?: string;
 };
@@ -154,10 +155,16 @@ function getPublishedFilter(options: BlogQueryOptions = {}) {
   }
 
   if (options.search?.trim()) {
-    filter.title = { $regex: escapeRegex(options.search.trim()), $options: "i" };
+    const match = { $regex: escapeRegex(options.search.trim()), $options: "i" };
+    filter.$or = [{ title: match }, { excerpt: match }, { category: match }, { tags: match }];
   }
 
   return filter;
+}
+
+export async function getPublishedBlogCategories() {
+  await ensureBlogModelReady();
+  return BlogModel.distinct("category", getPublishedFilter());
 }
 
 export async function getPublishedBlogPage(options: BlogQueryOptions = {}) {
@@ -171,8 +178,9 @@ export async function getPublishedBlogPage(options: BlogQueryOptions = {}) {
   const currentPage = Math.min(requestedPage, totalPages);
   const skip = (currentPage - 1) * limit;
 
+  const direction = options.oldest ? 1 : -1;
   const items = await BlogModel.find(filter)
-    .sort({ publishedAt: -1, createdAt: -1 })
+    .sort({ publishedAt: direction, createdAt: direction, _id: direction })
     .skip(skip)
     .limit(limit)
     .lean<BlogLean[]>();
@@ -419,10 +427,11 @@ export async function deleteAdminBlog(id: string) {
   return result.deletedCount > 0;
 }
 
-export function formatBlogDate(dateInput: string) {
-  return new Intl.DateTimeFormat("en-IN", {
+export function formatBlogDate(dateInput: string, locale = "en") {
+  return new Intl.DateTimeFormat(locale + "-IN", {
+    timeZone: "Asia/Kolkata",
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
   }).format(new Date(dateInput));
 }

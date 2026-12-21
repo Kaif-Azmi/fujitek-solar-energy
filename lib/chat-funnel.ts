@@ -1,19 +1,7 @@
 import { extractLeadDetails } from "@/lib/lead-extractor";
 import type { SolarProjectionResult } from "@/lib/solar-calculator";
-
-export enum ConversationStage {
-  INTENT_GATE = "intent_gate",
-  BILL_CAPTURE = "bill_capture",
-  STATE_CAPTURE = "state_capture",
-  SEGMENT_CAPTURE = "segment_capture",
-  OWNERSHIP_CAPTURE = "ownership_capture",
-  TIMELINE_CAPTURE = "timeline_capture",
-  RESULT_PRESENTATION = "result_presentation",
-  CONTACT_NAME_CAPTURE = "contact_name_capture",
-  CONTACT_PHONE_CAPTURE = "contact_phone_capture",
-  CONTACT_CONFIRMATION = "contact_confirmation",
-  COMPLETED = "completed",
-}
+import { ConversationStage, stateNames } from "@/lib/advisor";
+export { ConversationStage };
 
 export type CustomerSegment = "residential" | "commercial";
 export type OwnershipStatus = "owned" | "rented";
@@ -58,7 +46,7 @@ export type StagePrompt = {
 };
 
 const BILL_CANDIDATE_REGEX =
-  /(?:₹?\s?\d{3,6}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?\s*k\b|\d+(?:\.\d+)?\s*(?:rs|rupees)\b)/gi;
+  /\d+(?:\.\d+)?(?:\s*k\b)?/gi;
 const CURRENCY_OR_WORD_REGEX = /₹|,|\b(?:rs|rupees)\b/gi;
 const BILL_MIN = 500;
 const BILL_MAX = 200_000;
@@ -75,44 +63,7 @@ const CONFIRM_REGEX = /\b(yes|confirm|proceed|go ahead|ok)\b/i;
 const EDIT_REGEX = /\b(no|edit|change|update)\b/i;
 const NAME_REGEX = /^[a-z][a-z\s'.-]{1,60}$/i;
 
-const CANONICAL_STATES = [
-  "Andhra Pradesh",
-  "Arunachal Pradesh",
-  "Assam",
-  "Bihar",
-  "Chhattisgarh",
-  "Goa",
-  "Gujarat",
-  "Haryana",
-  "Himachal Pradesh",
-  "Jharkhand",
-  "Karnataka",
-  "Kerala",
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Manipur",
-  "Meghalaya",
-  "Mizoram",
-  "Nagaland",
-  "Odisha",
-  "Punjab",
-  "Rajasthan",
-  "Sikkim",
-  "Tamil Nadu",
-  "Telangana",
-  "Tripura",
-  "Uttar Pradesh",
-  "Uttarakhand",
-  "West Bengal",
-  "Andaman and Nicobar Islands",
-  "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi",
-  "Jammu and Kashmir",
-  "Ladakh",
-  "Lakshadweep",
-  "Puducherry",
-] as const;
+const CANONICAL_STATES = Object.keys(stateNames);
 
 const STATE_ALIAS_TO_CANONICAL: Readonly<Record<string, string>> = {
   "andhra pradesh": "Andhra Pradesh",
@@ -164,7 +115,7 @@ function toTitleCase(input: string): string {
 }
 
 function parseMonthlyBill(message: string): number | undefined {
-  const normalized = message.trim().toLowerCase();
+  const normalized = message.trim().toLowerCase().replace(/(\d),(?=\d)/g, "$1");
   if (!normalized) return undefined;
 
   const parseAndValidate = (rawCandidate: string): number | undefined => {
@@ -211,6 +162,8 @@ function parseState(message: string): string | undefined {
   if (phraseMatch) return phraseMatch;
 
   const compact = message.trim();
+  const hindi = Object.entries(stateNames).find(([, name]) => compact === name);
+  if (hindi) return hindi[0];
   if (compact.split(/\s+/).length <= 3) {
     const compactMatch = normalizeStateCandidate(compact);
     if (compactMatch) return compactMatch;
@@ -226,21 +179,21 @@ function parseState(message: string): string | undefined {
 }
 
 function parseSegment(message: string): CustomerSegment | undefined {
-  if (SEGMENT_COMMERCIAL_REGEX.test(message)) return "commercial";
-  if (SEGMENT_RESIDENTIAL_REGEX.test(message)) return "residential";
+  if (SEGMENT_COMMERCIAL_REGEX.test(message) || /व्यवसाय|व्यापार|दुकान|कमर्शियल|कारखाना/.test(message)) return "commercial";
+  if (SEGMENT_RESIDENTIAL_REGEX.test(message) || /घर|आवासीय/.test(message)) return "residential";
   return undefined;
 }
 
 function parseOwnership(message: string): OwnershipStatus | undefined {
-  if (OWNED_PROPERTY_REGEX.test(message)) return "owned";
-  if (RENTED_PROPERTY_REGEX.test(message)) return "rented";
+  if (OWNED_PROPERTY_REGEX.test(message) || /अपना|खुद का|मेरा/.test(message)) return "owned";
+  if (RENTED_PROPERTY_REGEX.test(message) || /किरा[यए]/.test(message)) return "rented";
   return undefined;
 }
 
 function parseTimeline(message: string): InstallTimeline | undefined {
-  if (TIMELINE_IMMEDIATE_REGEX.test(message)) return "immediate";
-  if (TIMELINE_3MONTHS_REGEX.test(message)) return "3months";
-  if (TIMELINE_EXPLORING_REGEX.test(message)) return "exploring";
+  if (TIMELINE_IMMEDIATE_REGEX.test(message) || /^(अभी|तुरंत)$/u.test(message)) return "immediate";
+  if (TIMELINE_3MONTHS_REGEX.test(message) || /(?:3|तीन)\s*महीने/.test(message)) return "3months";
+  if (TIMELINE_EXPLORING_REGEX.test(message) || /जानकारी|सोच रहा/.test(message)) return "exploring";
   return undefined;
 }
 

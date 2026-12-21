@@ -1,700 +1,307 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { PublicIcon } from "@/components/ui/icons";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, CheckCircle2, MessageSquarePlus, Plus, RotateCcw, Sun, X } from "lucide-react";
+import { ConversationStage as Stage } from "@/lib/advisor";
+import type { SolarProjectionResult } from "@/lib/solar-calculator";
+import { useTranslation } from "./i18n-provider";
+import {
+  CallbackForm, ExpertLinks, Projection, StatePicker, Topics, Welcome, type Contact, type Topic,
+} from "./AdvisorCards";
+import "./advisor.css";
 
-type LeadStage = "initial" | "qualification" | "calculation" | "capture";
+type Reply = {
+  stage: Stage;
+  type: "ai_response" | "scheme_info" | "lead_captured";
+  data?: string;
+} | { stage: Stage; type: "calculation"; data: SolarProjectionResult };
 
-type ProjectionData = {
-  systemSizeKW: number;
-  estimatedSystemCost: number;
-  subsidyAmount: number;
-  effectiveCost: number;
-  totalSavings: number;
-  netProfit: number;
-  paybackYears: number;
-};
+type RequestData = { message: string; label?: string; contact?: Contact; state?: string };
+type Turn = { label?: string; reply: Reply };
+type View = "chat" | "topics" | "subsidy" | "expert" | "callback";
 
-type ApiCalculationResponse = {
-  type: "calculation";
-  data: ProjectionData;
-  nextStep?: string;
-};
+const questions = {
+  [Stage.BILL_CAPTURE]: "bill",
+  [Stage.STATE_CAPTURE]: "state",
+  [Stage.SEGMENT_CAPTURE]: "segment",
+  [Stage.OWNERSHIP_CAPTURE]: "ownership",
+  [Stage.TIMELINE_CAPTURE]: "timeline",
+} as const;
 
-type ApiSchemeResponse = {
-  type: "scheme_info";
-  data: string;
-  nextStep?: string;
-};
+const answers = {
+  [Stage.SEGMENT_CAPTURE]: [["residential", "residential"], ["commercial", "commercial"]],
+  [Stage.OWNERSHIP_CAPTURE]: [["owned", "owned"], ["rented", "rented"]],
+  [Stage.TIMELINE_CAPTURE]: [["immediate", "immediate"], ["months", "within 3 months"], ["exploring", "exploring"]],
+} as const;
 
-type ApiLeadCapturedResponse = {
-  type: "lead_captured";
-  message: string;
-  leadCategory: "high" | "medium" | "low";
-};
-
-type ApiAIResponse = {
-  type: "ai_response";
-  data: string;
-  nextStep?: string;
-};
-
-type ApiErrorResponse = {
-  error: string;
-};
-
-type ChatApiResponse =
-  | ApiCalculationResponse
-  | ApiSchemeResponse
-  | ApiLeadCapturedResponse
-  | ApiAIResponse
-  | ApiErrorResponse;
-
-type UserMessage = {
-  id: string;
-  role: "user";
-  text: string;
-};
-
-type AssistantTextMessage = {
-  id: string;
-  role: "assistant";
-  kind: "text";
-  text: string;
-  showQuickActions?: boolean;
-};
-
-type AssistantCalculationMessage = {
-  id: string;
-  role: "assistant";
-  kind: "calculation";
-  projection: ProjectionData;
-};
-
-type AssistantSchemeMessage = {
-  id: string;
-  role: "assistant";
-  kind: "scheme";
-  text: string;
-};
-
-type AssistantLeadCapturedMessage = {
-  id: string;
-  role: "assistant";
-  kind: "lead_captured";
-  text: string;
-  category: "high" | "medium" | "low";
-};
-
-type AssistantMessage =
-  | AssistantTextMessage
-  | AssistantCalculationMessage
-  | AssistantSchemeMessage
-  | AssistantLeadCapturedMessage;
-
-type ChatMessage = UserMessage | AssistantMessage;
-
-const QUICK_ACTIONS = [
-  "Calculate My Savings",
-  "Subsidy in My State",
-  "Talk to Solar Expert",
-] as const;
-
-const STAGE_LABELS: Record<LeadStage, string> = {
-  initial: "Qualification",
-  qualification: "Qualification",
-  calculation: "Calculation",
-  capture: "Lead Capture",
-};
-
-const BILL_REGEX = /(?:₹|rs\.?|inr)?\s*([1-9]\d{2,6}(?:,\d{2,3})*(?:\.\d+)?)/i;
-
-function formatINR(value: number): string {
-  const formatter = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  });
-  return formatter.format(value);
-}
-
-function parseBillFromText(message: string): number | undefined {
-  const match = message.match(BILL_REGEX);
-  if (!match?.[1]) {
-    return undefined;
-  }
-  const parsed = Number(match[1].replace(/,/g, ""));
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
-}
-
-function mapNextStepToLeadStage(nextStep?: string): LeadStage | null {
-  if (!nextStep) {
-    return null;
-  }
-  if (nextStep === "qualification") {
-    return "qualification";
-  }
-  if (nextStep === "ask_for_contact") {
-    return "capture";
-  }
-  if (nextStep === "ask_for_bill") {
-    return "initial";
-  }
-  return null;
-}
-
-function isApiErrorResponse(payload: ChatApiResponse): payload is ApiErrorResponse {
-  return typeof payload === "object" && payload !== null && "error" in payload;
-}
-
-function messageId(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-type FloatingTriggerProps = {
-  isOpen: boolean;
-  onToggle: () => void;
-};
-
-function FloatingTrigger({ isOpen, onToggle }: FloatingTriggerProps) {
-  return (
-    <div className="group fixed bottom-6 right-6 z-50">
-      <div className="pointer-events-none absolute -inset-2 rounded-full bg-accent blur-md transition-opacity duration-300 group-hover:opacity-100" />
-      <motion.button
-        type="button"
-        onClick={onToggle}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.96 }}
-        className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary via-primary-hover to-primary-deep text-white shadow-[0_18px_40px_rgba(12,38,79,0.35)] ring-2 ring-white/20"
-        aria-label={isOpen ? "Close solar AI advisor" : "Open solar AI advisor"}
-        aria-expanded={isOpen}
-      >
-        <PublicIcon name="support" className="h-9 w-9" />
-        <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-background bg-accent text-primary">
-          <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-        </span>
-      </motion.button>
-      <div className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm transition duration-200 group-hover:opacity-100 md:block">
-        Solar AI Advisor
+function ResponseContent({ reply }: { reply: Reply }) {
+  const { t } = useTranslation();
+  if (reply.type === "calculation") return <Projection data={reply.data} />;
+  if (reply.stage === Stage.COMPLETED || reply.type === "lead_captured") {
+    return (
+      <div className="advisor-card advisor-done">
+        <CheckCircle2 size={28} aria-hidden />
+        <h3>{t("advisor.done")}</h3>
+        <p>{t("advisor.thanks")}</p>
       </div>
-    </div>
-  );
+    );
+  }
+  if (reply.stage === Stage.CONTACT_CONFIRMATION) return null;
+  if (reply.stage === Stage.CONTACT_NAME_CAPTURE || reply.stage === Stage.CONTACT_PHONE_CAPTURE) return null;
+  const question = questions[reply.stage as keyof typeof questions];
+  return <div className="advisor-bubble">{question ? t(`advisor.${question}`) : reply.data}</div>;
 }
 
-type MetricProps = {
-  label: string;
-  value: string;
-  valueClassName?: string;
-};
-
-function Metric({ label, value, valueClassName }: MetricProps) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-3">
-      <p className="text-xs text-muted">{label}</p>
-      <p className={`mt-1 text-sm font-semibold text-foreground ${valueClassName ?? ""}`}>{value}</p>
-    </div>
-  );
-}
-
-type ProjectionCardProps = {
-  projection: ProjectionData;
-};
-
-function ProjectionCard({ projection }: ProjectionCardProps) {
-  return (
-    <Card className="w-full rounded-2xl border border-border shadow-sm hover:translate-y-0">
-      <CardContent className="space-y-3 p-4">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-foreground">Your Solar Savings Projection</p>
-          <p className="text-xs text-muted">Estimated over 10 years</p>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-3">
-            <Metric label="System Size" value={`${projection.systemSizeKW} kW`} />
-            <Metric label="Estimated Cost" value={formatINR(projection.estimatedSystemCost)} />
-            <Metric label="Subsidy" value={formatINR(projection.subsidyAmount)} />
-          </div>
-          <div className="space-y-3">
-            <Metric label="Effective Cost" value={formatINR(projection.effectiveCost)} />
-            <Metric label="10-Year Savings" value={formatINR(projection.totalSavings)} valueClassName="text-xl font-semibold" />
-            <Metric label="Payback Period" value={`${projection.paybackYears} years`} />
-          </div>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-3">
-          <p className="text-xs text-muted">Net Profit</p>
-          <p className="text-xl font-semibold text-primary-deep">{formatINR(projection.netProfit)}</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-type ContactCaptureCardProps = {
-  name: string;
-  phone: string;
-  disabled: boolean;
-  onNameChange: (value: string) => void;
-  onPhoneChange: (value: string) => void;
-  onSubmit: () => void;
-};
-
-function ContactCaptureCard({
-  name,
-  phone,
-  disabled,
-  onNameChange,
-  onPhoneChange,
-  onSubmit,
-}: ContactCaptureCardProps) {
-  return (
-    <Card className="w-full rounded-2xl border border-border bg-background shadow-sm hover:translate-y-0">
-      <CardContent className="space-y-3 p-4">
-        <p className="text-sm font-medium text-foreground">Share your contact for an expert callback</p>
-        <Input
-          value={name}
-          onChange={(event) => onNameChange(event.target.value)}
-          placeholder="Full name"
-          disabled={disabled}
-          className="h-11 rounded-xl"
-        />
-        <Input
-          value={phone}
-          onChange={(event) => onPhoneChange(event.target.value)}
-          placeholder="Phone number"
-          disabled={disabled}
-          className="h-11 rounded-xl"
-        />
-        <Button
-          type="button"
-          onClick={onSubmit}
-          disabled={disabled}
-          className="h-11 w-full rounded-xl bg-primary text-background hover:bg-primary-hover"
-        >
-          Submit Details
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
-
-export default function AIAssistant({ startOpen = false }: { startOpen?: boolean }) {
-  const [open, setOpen] = useState(startOpen);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: messageId("assistant"),
-      role: "assistant",
-      kind: "text",
-      text: "Welcome to Fujitek Solar Advisor. Share your monthly electricity bill and I will estimate your potential savings.",
-      showQuickActions: true,
-    },
-  ]);
+export default function AIAssistant({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { locale, t } = useTranslation();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [view, setView] = useState<View>("chat");
+  const [resetting, setResetting] = useState(false);
   const [input, setInput] = useState("");
-  const [leadStage, setLeadStage] = useState<LeadStage>("initial");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
-  const [awaitingContact, setAwaitingContact] = useState(false);
-  const [knownMonthlyBill, setKnownMonthlyBill] = useState<number | undefined>(undefined);
-  const [contactName, setContactName] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
-  const [typingDots, setTypingDots] = useState(".");
-  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [pending, setPending] = useState<RequestData | null>(null);
+  const [failure, setFailure] = useState<{ text: string; retry?: RequestData } | null>(null);
+  const [contact, setContact] = useState<Contact>({ name: "", phone: "" });
+  const dialog = useRef<HTMLDivElement>(null);
+  const history = useRef<HTMLDivElement>(null);
+  const stage = turns.at(-1)?.reply.stage ?? Stage.INTENT_GATE;
+  const options = answers[stage as keyof typeof answers];
+  const welcome = !turns.length && !pending && !failure;
+  const reviewing = stage === Stage.CONTACT_CONFIRMATION;
+  const finished = stage === Stage.COMPLETED;
+  const showComposer = !resetting && view === "chat" && !reviewing && !finished &&
+    stage !== Stage.RESULT_PRESENTATION;
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages, isTyping, open, awaitingContact]);
+    if (!open) return;
+    const panel = dialog.current;
+    if (!panel) return;
+    panel.focus({ preventScroll: true });
+    // Mobile browsers shrink the visual viewport while the keyboard is open.
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const resize = () => {
+      panel.style.setProperty("--visible-height", viewport.height + "px");
+      panel.style.setProperty("--visible-top", viewport.offsetTop + "px");
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", resize);
+    };
+  }, [open]);
+
+  // Keep keyboard navigation inside the panel when a selected control disappears.
+  useEffect(() => {
+    if (open && document.activeElement === document.body) dialog.current?.focus({ preventScroll: true });
+  }, [open, view, pending, resetting]);
 
   useEffect(() => {
-    if (!isTyping) {
-      return;
-    }
-    const interval = setInterval(() => {
-      setTypingDots((prev) => (prev.length >= 3 ? "." : `${prev}.`));
-    }, 350);
-    return () => clearInterval(interval);
-  }, [isTyping]);
+    const box = history.current;
+    if (!box || !open) return;
+    const latest = box.querySelector<HTMLElement>(".advisor-turn:last-child .advisor-bubble");
+    if (resetting || welcome) box.scrollTop = 0;
+    else if (latest && !pending && view === "chat" && !failure && stage === Stage.INTENT_GATE) {
+      // Start long FAQ replies at their first line.
+      box.scrollTop = latest.offsetTop - 12;
+    } else box.scrollTop = box.scrollHeight;
+  }, [turns, pending, open, view, failure, resetting, welcome, stage]);
 
-  const disableInputs = isLoading;
-  const stageLabel = STAGE_LABELS[leadStage];
+  function reset() {
+    setTurns([]);
+    setFailure(null);
+    setContact({ name: "", phone: "" });
+    setView("chat");
+    setInput("");
+    setResetting(false);
+    dialog.current?.focus();
+  }
 
-  const quickActionMap = useMemo<Record<(typeof QUICK_ACTIONS)[number], string>>(
-    () => ({
-      "Calculate My Savings": "Calculate my solar savings. My monthly bill is ₹3500.",
-      "Subsidy in My State": "Tell me subsidy scheme details in my state.",
-      "Talk to Solar Expert": "I want to talk to a solar expert for installation.",
-    }),
-    []
-  );
-
-  const addUserMessage = (text: string) => {
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: messageId("user"),
-        role: "user",
-        text,
-      },
-    ]);
-  };
-
-  const addAssistantText = (text: string) => {
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: messageId("assistant"),
-        role: "assistant",
-        kind: "text",
-        text,
-      },
-    ]);
-  };
-
-  const sendToChatApi = async (message: string) => {
-    setIsLoading(true);
-    setIsTyping(true);
-
+  async function send(request: RequestData) {
+    if (pending) return;
+    setFailure(null);
+    setPending(request);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ message }),
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          message: request.message, contact: request.contact, locale, fresh: !turns.length,
+        }),
       });
-
-      const payload = (await response.json()) as ChatApiResponse;
-
-      if (!response.ok || isApiErrorResponse(payload)) {
-        addAssistantText("I can assist only with solar consultation. Please share your electricity bill to continue.");
+      if (!response.ok) {
+        if (response.status === 409) setFailure({ text: t("advisor.expired") });
+        else if (response.status === 400) setFailure({ text: t("advisor.invalid") });
+        else setFailure({ text: t(response.status === 429 ? "advisor.limit" : "advisor.failed"), retry: request });
         return;
       }
-
-      if (payload.type === "calculation") {
-        const mapped = mapNextStepToLeadStage(payload.nextStep);
-        setLeadStage(mapped ?? "calculation");
-        setAwaitingContact(payload.nextStep === "ask_for_contact");
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: messageId("assistant"),
-            role: "assistant",
-            kind: "calculation",
-            projection: payload.data,
-          },
-        ]);
-      }
-
-      if (payload.type === "scheme_info") {
-        const mapped = mapNextStepToLeadStage(payload.nextStep);
-        if (mapped) {
-          setLeadStage(mapped);
-        }
-        setAwaitingContact(false);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: messageId("assistant"),
-            role: "assistant",
-            kind: "scheme",
-            text: payload.data,
-          },
-        ]);
-      }
-
-      if (payload.type === "lead_captured") {
-        setLeadStage("capture");
-        setAwaitingContact(false);
-        setContactName("");
-        setContactPhone("");
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: messageId("assistant"),
-            role: "assistant",
-            kind: "lead_captured",
-            text: payload.message,
-            category: payload.leadCategory,
-          },
-        ]);
-      }
-
-      if (payload.type === "ai_response") {
-        const mapped = mapNextStepToLeadStage(payload.nextStep);
-        if (mapped) {
-          setLeadStage(mapped);
-          setAwaitingContact(payload.nextStep === "ask_for_contact");
-        }
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: messageId("assistant"),
-            role: "assistant",
-            kind: "text",
-            text: payload.data,
-          },
-        ]);
-      }
+      const reply: Reply = await response.json();
+      if (!reply.type || !reply.stage) throw new Error("Invalid reply");
+      setTurns(previous => [...previous, { label: request.label, reply }]);
+      if (reply.stage === Stage.COMPLETED) setContact({ name: "", phone: "" });
+      setView(reply.stage === Stage.CONTACT_NAME_CAPTURE || reply.stage === Stage.CONTACT_PHONE_CAPTURE
+        ? "callback" : "chat");
+      setInput("");
     } catch {
-      addAssistantText("Service is currently busy. Please share your monthly bill and try again.");
+      setFailure({ text: t("advisor.failed"), retry: request });
     } finally {
-      setIsTyping(false);
-      setIsLoading(false);
+      window.clearTimeout(timeout);
+      setPending(null);
     }
-  };
+  }
 
-  const handleSend = async () => {
+  function choose(topic: Topic) {
+    setFailure(null);
+    if (topic === "estimate") void send({ message: "Calculate my solar savings", label: t("advisor.estimate") });
+    else setView(topic);
+  }
+
+  function back() {
+    setFailure(null);
+    setView("chat");
+  }
+
+  function submit() {
     const text = input.trim();
-    if (!text || disableInputs) {
-      return;
+    if (!text || pending) return;
+    const message = text.replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x966));
+    void send({ label: text, message });
+  }
+
+  function controls() {
+    if (pending) return null;
+    if (view === "callback") {
+      return <CallbackForm initial={contact} onBack={back} onReview={details => {
+        setContact(details);
+        void send({ message: "Review callback details", contact: details });
+      }} />;
     }
-
-    const parsedBill = parseBillFromText(text);
-    if (parsedBill) {
-      setKnownMonthlyBill(parsedBill);
+    if (view !== "chat") {
+      return (
+        <div className="advisor-tools">
+          {view === "topics" && <Topics choose={choose} />}
+          {view === "expert" && <ExpertLinks onClose={onClose} />}
+          {view === "subsidy" && <>
+            <div className="advisor-bubble">{t("advisor.stateHint")}</div>
+            <StatePicker selected={failure?.retry?.state} onPick={(state, label) => void send({
+              state,
+              message: `What solar subsidies are available in ${state}?`,
+              label: t("advisor.subsidyQuestion", { state: label }),
+            })} />
+          </>}
+          <button type="button" className="advisor-back" onClick={back}>{t("advisor.back")}</button>
+        </div>
+      );
     }
-
-    setInput("");
-    addUserMessage(text);
-    await sendToChatApi(text);
-  };
-
-  const handleQuickAction = (action: (typeof QUICK_ACTIONS)[number]) => {
-    if (disableInputs) {
-      return;
+    if (welcome) return <Topics choose={choose} />;
+    if (stage === Stage.STATE_CAPTURE) return <StatePicker selected={failure?.retry?.state} onPick={(message, label) => void send({ message, label, state: message })} />;
+    if (options) return (
+      <div className="advisor-buttons">
+        {options.map(([key, message]) => <button key={key} type="button"
+          onClick={() => void send({ message, label: t(`advisor.${key}`) })}>{t(`advisor.${key}`)}</button>)}
+      </div>
+    );
+    if (stage === Stage.RESULT_PRESENTATION || stage === Stage.CONTACT_NAME_CAPTURE || stage === Stage.CONTACT_PHONE_CAPTURE) {
+      return (
+        <div className="advisor-buttons">
+          <button type="button" className="advisor-primary" onClick={() => setView("callback")}>{t("advisor.request")}</button>
+          <button type="button" onClick={() => setView("expert")}>{t("advisor.contact")}</button>
+        </div>
+      );
     }
-    setInput(quickActionMap[action]);
-  };
-
-  const handleContactSubmit = async () => {
-    if (disableInputs) {
-      return;
-    }
-
-    const name = contactName.trim();
-    const phone = contactPhone.trim();
-
-    if (!name || !phone) {
-      addAssistantText("Please provide both your name and phone number to schedule expert callback.");
-      return;
-    }
-
-    const message = knownMonthlyBill
-      ? `My name is ${name}. My phone is ${phone}. My monthly bill is ₹${knownMonthlyBill}.`
-      : `My name is ${name}. My phone is ${phone}.`;
-
-    addUserMessage(`Name: ${name}, Phone: ${phone}`);
-    await sendToChatApi(message);
-  };
-
-  const onInputKeyDown = async (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      await handleSend();
-    }
-  };
+    if (reviewing) return (
+      <div className="advisor-card advisor-review">
+        <h3>{t("advisor.confirmTitle")}</h3>
+        <p>{contact.name}<br />+91 {contact.phone}</p>
+        <div className="advisor-buttons">
+          <button type="button" onClick={() => void send({ message: "EDIT" })}>{t("advisor.edit")}</button>
+          <button type="button" className="advisor-primary" onClick={() => void send({ message: "YES" })}>{t("advisor.confirm")}</button>
+        </div>
+      </div>
+    );
+    if (finished) return <button type="button" className="advisor-back" onClick={reset}>{t("advisor.newChat")}</button>;
+  }
 
   return (
-    <>
-      <FloatingTrigger isOpen={open} onToggle={() => setOpen((prev) => !prev)} />
+    <div className="advisor" data-chat-entry role="dialog" aria-labelledby="advisor-title"
+      ref={dialog} hidden={!open} tabIndex={-1} onKeyDown={event => {
+        if (event.key !== "Escape") return;
+        if (resetting) setResetting(false);
+        else onClose();
+      }}>
+      <div className="advisor-heading">
+        <span><Sun size={23} aria-hidden /></span>
+        <div>
+          <h2 id="advisor-title">{t("advisor.title")} <small>AI</small></h2>
+          <p>{t("advisor.identity")}</p>
+        </div>
+        {(!welcome || input || failure || view !== "chat") && !resetting && (
+          <button type="button" disabled={!!pending} title={t("advisor.newChat")} aria-label={t("advisor.newChat")}
+            onClick={() => setResetting(true)}><MessageSquarePlus size={19} aria-hidden /></button>
+        )}
+        <button type="button" onClick={onClose} aria-label={t("common.header.closeAdvisor")}><X size={21} aria-hidden /></button>
+      </div>
 
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed bottom-24 left-3 right-3 z-50 sm:left-auto sm:right-6 sm:w-[360px]"
-          >
-            <Card
-              className="flex h-[min(76vh,620px)] max-h-[min(76vh,620px)] w-full flex-col overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-white via-surface to-surface shadow-[0_24px_60px_rgba(12,38,79,0.28)] hover:translate-y-0"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Fujitek Solar AI Advisor"
-            >
-              <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-primary via-primary-hover to-primary-deep px-4 py-3 text-white">
-                <div className="flex items-center gap-3">
-                  <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20">
-                    <PublicIcon name="support" className="h-6 w-6" />
-                    <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-white bg-accent" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold leading-tight text-white">Sam</p>
-                    <p className="text-xs text-slate-100">We&apos;re online · {stageLabel}</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="relative inline-flex h-8 w-8 items-center justify-center rounded-full text-white transition hover:bg-primary-hover after:absolute after:-inset-2 after:content-['']"
-                  aria-label="Close assistant"
-                >
-                  <span className="text-sm font-semibold">x</span>
-                </button>
-              </div>
+      <div className="advisor-history" ref={history}>
+        {resetting ? (
+          <div className="advisor-card">
+            <h3>{t("advisor.reset")}</h3>
+            <p>{t("advisor.resetNote")}</p>
+            <div className="advisor-buttons">
+              <button type="button" onClick={() => setResetting(false)}>{t("advisor.cancel")}</button>
+              <button type="button" className="advisor-primary" onClick={reset}>{t("advisor.clear")}</button>
+            </div>
+          </div>
+        ) : <>
+          <div role="log" aria-live="polite" aria-label={t("advisor.title")}>
+            {turns.map(({ label, reply }, i) => (
+              <article key={i} className="advisor-turn" data-chat-entry>
+                {label && <div className="advisor-user"><span className="sr-only">{t("advisor.you")}</span>{label}</div>}
+                <ResponseContent reply={reply} />
+              </article>
+            ))}
+            {pending && <>
+              {pending.label && <div className="advisor-user">{pending.label}</div>}
+              <div className="advisor-wait" role="status"><span className="sr-only">{t("advisor.typing")}</span><i /><i /><i /></div>
+            </>}
+          </div>
+          {welcome ? <Welcome>{controls()}</Welcome> : controls()}
+          {failure && <div role="alert" className="advisor-failure">
+            {failure.text}
+            {failure.retry && <button type="button" onClick={() => failure.retry && void send(failure.retry)}>
+              <RotateCcw size={15} aria-hidden />{t("advisor.retry")}
+            </button>}
+          </div>}
+        </>}
+      </div>
 
-              <div
-                ref={scrollRef}
-                className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-accent/10 via-surface to-surface px-4 py-3 scroll-smooth"
-              >
-                {messages.map((message) => {
-                  if (message.role === "user") {
-                    return (
-                      <motion.div
-                        key={message.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="flex justify-end"
-                      >
-                        <div className="max-w-[86%] rounded-2xl bg-primary px-4 py-2 text-sm text-white shadow-[0_12px_28px_rgba(12,38,79,0.25)]">
-                          {message.text}
-                        </div>
-                      </motion.div>
-                    );
-                  }
-
-                  if (message.kind === "calculation") {
-                    return (
-                      <motion.div
-                        key={message.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="flex justify-start"
-                      >
-                        <div className="w-full">
-                          <ProjectionCard projection={message.projection} />
-                        </div>
-                      </motion.div>
-                    );
-                  }
-
-                  if (message.kind === "scheme") {
-                    return (
-                      <motion.div
-                        key={message.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="flex justify-start"
-                      >
-                        <div className="max-w-[90%] whitespace-pre-line rounded-2xl border border-border/70 bg-white px-4 py-2 text-sm text-foreground shadow-sm">
-                          {message.text}
-                        </div>
-                      </motion.div>
-                    );
-                  }
-
-                  if (message.kind === "lead_captured") {
-                    return (
-                      <motion.div
-                        key={message.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="flex justify-start"
-                      >
-                        <div className="max-w-[90%] rounded-2xl border border-border/70 bg-white px-4 py-2 text-sm shadow-sm">
-                          <p className="text-sm font-semibold text-foreground">{message.text}</p>
-                          <p className="mt-1 text-xs uppercase tracking-wide text-muted">Lead category: {message.category}</p>
-                        </div>
-                      </motion.div>
-                    );
-                  }
-
-                  return (
-                    <motion.div
-                      key={message.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="flex justify-start"
-                      >
-                      <div className="max-w-[90%] rounded-2xl border border-border/70 bg-white px-4 py-2 text-sm text-foreground shadow-sm">
-                        {message.text}
-                        {message.showQuickActions ? (
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {QUICK_ACTIONS.map((action) => (
-                              <Button
-                                key={action}
-                                type="button"
-                                variant="outline"
-                                onClick={() => handleQuickAction(action)}
-                                disabled={disableInputs}
-                                className="relative h-auto rounded-full border-primary/20 bg-white/90 px-3 py-1 text-xs text-primary shadow-sm hover:bg-primary/10 after:absolute after:-inset-y-2.5 after:-inset-x-1.5 after:content-['']"
-                              >
-                                {action}
-                              </Button>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-
-                {isTyping ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="inline-flex rounded-2xl border border-border/70 bg-white px-4 py-2 text-sm text-muted shadow-sm"
-                  >
-                    Advisor is typing{typingDots}
-                  </motion.div>
-                ) : null}
-
-                <AnimatePresence>
-                  {awaitingContact ? (
-                    <motion.div
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <ContactCaptureCard
-                        name={contactName}
-                        phone={contactPhone}
-                        disabled={disableInputs}
-                        onNameChange={setContactName}
-                        onPhoneChange={setContactPhone}
-                        onSubmit={handleContactSubmit}
-                      />
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
-              </div>
-
-              {!awaitingContact ? (
-                <div className="flex items-center gap-2 border-t border-border/70 bg-white/90 p-3 backdrop-blur">
-                  <Input
-                    value={input}
-                    onChange={(event) => setInput(event.target.value)}
-                    onKeyDown={onInputKeyDown}
-                    placeholder="Ask about savings..."
-                    disabled={disableInputs}
-                    className="h-10 flex-1 rounded-full border border-border bg-white px-4 text-sm text-foreground placeholder:text-muted shadow-sm"
-                  />
-                  <Button
-                    type="button"
-                    onClick={handleSend}
-                    disabled={disableInputs}
-                    className="relative h-10 w-10 rounded-full bg-primary p-0 text-white shadow-[0_12px_26px_rgba(12,38,79,0.25)] hover:bg-primary-hover after:absolute after:-inset-1 after:content-['']"
-                    aria-label="Send message"
-                  >
-                    <span className="text-sm font-semibold">{">"}</span>
-                  </Button>
-                </div>
-              ) : null}
-            </Card>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </>
+      {showComposer && (
+        <form className="advisor-compose" onSubmit={event => { event.preventDefault(); submit(); }}>
+          <div>
+            {!welcome && stage === Stage.INTENT_GATE && <button type="button" disabled={!!pending}
+              aria-label={t("advisor.actions")} onClick={() => setView("topics")}><Plus size={20} aria-hidden /></button>}
+            <textarea rows={1} maxLength={1500} value={pending ? "" : input} readOnly={!!pending}
+              inputMode={stage === Stage.BILL_CAPTURE ? "numeric" : "text"} enterKeyHint="send"
+              aria-label={t("advisor.answer")} placeholder={t(stage === Stage.BILL_CAPTURE ? "advisor.amount"
+                : stage === Stage.INTENT_GATE ? "advisor.placeholder" : "advisor.answer")}
+              onChange={event => setInput(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  submit();
+                }
+              }} />
+            <button type="submit" disabled={!input.trim() || !!pending} aria-label={t("advisor.send")}>
+              <ArrowUp size={21} aria-hidden />
+            </button>
+          </div>
+        </form>
+      )}
+      <p className="advisor-note">{t("advisor.note")}</p>
+    </div>
   );
 }

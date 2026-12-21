@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BlogCard from "@/components/blog/BlogCard";
-import BlogContent from "@/components/blog/BlogContent";
+import BlogCard, { ArticleMeta, BlogHelp } from "@/components/blog/BlogCard";
+import BlogContent, { CopyArticleLink } from "@/components/blog/BlogContent";
+import { ArrowLeft } from "lucide-react";
+import { articleBody, articleCover, blogHref, blogText, topicName } from "@/lib/blog-display";
+import { defaultLocale, type Locale } from "@/lib/i18n";
+import "../blog.css";
 import JsonLd from "@/components/seo/JsonLd";
 import {
-  formatBlogDate,
   getPublishedBlogBySlug,
   getPublishedBlogSlugs,
   getRelatedPublishedBlogs,
@@ -20,6 +23,7 @@ const HERO_BLUR_DATA_URL =
 type BlogPostPageProps = {
   params: Promise<{
     slug: string;
+    locale?: Locale;
   }>;
 };
 
@@ -44,7 +48,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 
   const canonicalPath = `/blog/${post.slug}`;
   const canonicalUrl = toAbsoluteUrl(canonicalPath);
-  const imageUrl = toAbsoluteUrl(post.featuredImage);
+  const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
   const title = post.metaTitle || `${post.title} | ${siteSeo.name}`;
   const description = post.metaDescription || post.excerpt;
   const keywords = Array.from(new Set([...post.tags, post.category, "solar blog", "rooftop solar"]));
@@ -89,15 +93,17 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 export const revalidate = 900;
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  const { slug } = await params;
+  const { slug, locale = defaultLocale } = await params;
+  const t = blogText[locale];
   const post = await getPublishedBlogBySlug(slug);
 
   if (!post) {
     notFound();
   }
 
-  const canonicalUrl = toAbsoluteUrl(`/blog/${post.slug}`);
-  const imageUrl = toAbsoluteUrl(post.featuredImage);
+  const body = articleBody(post);
+  const canonicalUrl = toAbsoluteUrl(`/${locale}/blog/${post.slug}`);
+  const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
   const relatedPosts = await getRelatedPublishedBlogs(post.category, post.slug, 3);
 
   const blogPostingSchema = {
@@ -143,7 +149,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         "@type": "ListItem",
         position: 2,
         name: "Blog",
-        item: toAbsoluteUrl("/blog"),
+        item: toAbsoluteUrl(blogHref(locale)),
       },
       {
         "@type": "ListItem",
@@ -155,74 +161,48 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-surface">
+    <div className="journal journal-post">
       <JsonLd data={blogPostingSchema} />
       <JsonLd data={breadcrumbSchema} />
-
-      <section className="border-b border-border/70 bg-background">
-        <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-          <nav className="mb-6 text-sm text-secondary" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-primary">
-              Home
+      <section className="story-hero">
+        <div className="solar-horizon" aria-hidden />
+        <div className="energy-container">
+          <div>
+            <div className="story-actions">
+              <Link href={blogHref(locale)}><ArrowLeft size={17} aria-hidden />{t.back}</Link>
+              <CopyArticleLink locale={locale} />
+            </div>
+            <Link className="journal-topic" href={blogHref(locale, { category: post.category })}>
+              {topicName(post.category, locale)}
             </Link>
-            <span className="mx-2">/</span>
-            <Link href="/blog" className="hover:text-primary">
-              Blog
-            </Link>
-            <span className="mx-2">/</span>
-            <span className="text-foreground">{post.title}</span>
-          </nav>
-
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              {post.category}
-            </span>
-            <time className="text-sm text-secondary" dateTime={post.publishedAt}>
-              {formatBlogDate(post.publishedAt)}
-            </time>
-            <span className="text-sm text-secondary">• {post.readTime}</span>
+            <h1 id={body.titleId}>{post.title}</h1>
+            <ArticleMeta post={post} locale={locale} />
           </div>
-
-          <h1 className="text-3xl font-extrabold leading-tight text-foreground sm:text-4xl">{post.title}</h1>
-          <p className="mt-4 max-w-4xl text-base leading-8 text-secondary">{post.excerpt}</p>
+          <div className="journal-cover">
+            <Image src={articleCover(post.featuredImage)} alt="" fill
+              sizes="(max-width: 760px) 90vw, 530px" quality={72}
+              loading="eager" fetchPriority="high" placeholder="blur" blurDataURL={HERO_BLUR_DATA_URL} />
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-8">
-        <div className="relative aspect-[16/8] overflow-hidden rounded-2xl border border-border/60">
-          <Image
-            src={post.featuredImage}
-            alt={`${post.title} featured image`}
-            fill
-            sizes="(max-width: 1024px) 100vw, 1100px"
-            quality={72}
-            priority
-            fetchPriority="high"
-            decoding="async"
-            placeholder="blur"
-            blurDataURL={HERO_BLUR_DATA_URL}
-            className="object-cover"
-          />
-        </div>
-
-        <BlogContent post={post} />
-      </section>
-
-      {relatedPosts.length > 0 ? (
-        <section className="border-t border-border/70 bg-background">
-          <div className="mx-auto max-w-7xl px-6 py-section">
-            <h2 className="text-2xl font-bold text-foreground sm:text-3xl">Related Posts</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-secondary">
-              Continue reading practical solar insights from the Fujitek engineering team.
-            </p>
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {relatedPosts.map((relatedPost) => (
-                <BlogCard key={relatedPost.slug} post={relatedPost} />
+      <div className="energy-container">
+        <BlogContent key={post.slug} post={body.post} locale={locale} />
+        <BlogHelp locale={locale} />
+        {relatedPosts.length > 0 && (
+          <section className="journal-related">
+            <div className="journal-heading">
+              <h2>{t.related}</h2>
+              <Link href={blogHref(locale)}>{t.back}</Link>
+            </div>
+            <div className="journal-grid">
+              {relatedPosts.map(related => (
+                <BlogCard key={related.slug} post={related} locale={locale} />
               ))}
             </div>
-          </div>
-        </section>
-      ) : null}
-    </main>
+          </section>
+        )}
+      </div>
+    </div>
   );
 }

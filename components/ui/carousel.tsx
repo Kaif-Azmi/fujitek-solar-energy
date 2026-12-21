@@ -51,7 +51,7 @@ export function Carousel({ children, opts, plugins, className, ...rest }: Carous
       const target = items[index];
       if (!target) return;
 
-      target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest", inline: "start" });
       setCurrentIndex(index);
     },
     [container],

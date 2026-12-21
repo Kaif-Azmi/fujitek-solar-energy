@@ -1,6 +1,6 @@
-import { PublicIcon, type PublicIconName } from "@/components/ui/icons";
+import { BatteryCharging, Cable, Cpu, PanelsTopLeft, Zap } from "lucide-react";
 
-interface InfiniteServicesMarqueeProps {
+interface ProductStripProps {
   items?: string[];
   ariaLabel?: string;
   srOnlyTitle?: string;
@@ -18,81 +18,25 @@ const DEFAULT_PRODUCTS = [
   "Electric Scooty Chargers",
 ];
 
-export default function InfiniteServicesMarquee({
+export default function ProductStrip({
   items = DEFAULT_PRODUCTS,
   ariaLabel = "Solar inverters, batteries, charge controllers and EV charger manufacturing",
   srOnlyTitle = "Solar Inverter, Battery and EV Charger Manufacturer in India",
-}: InfiniteServicesMarqueeProps) {
-  const loopedProducts = [...items, ...items];
-
+}: ProductStripProps) {
+  const icons = [Zap, Zap, Zap, PanelsTopLeft, BatteryCharging, Cpu, Cpu, Cable, Cable];
   return (
-    <section
-      className="relative w-full overflow-hidden bg-surface py-section"
-      aria-label={ariaLabel}
-    >
+    <section className="bg-[var(--midnight)] py-9" aria-label={ariaLabel}>
       <h2 className="sr-only">{srOnlyTitle}</h2>
-
-      <div className="relative -rotate-2 bg-primary shadow-md">
-        <div
-          className="marquee-ltr flex w-max items-center gap-20 py-5"
-          aria-hidden="true"
-        >
-          {loopedProducts.map((item, i) => (
-            <ProductItem key={`ltr-${i}`} label={item} variant="primary" />
-          ))}
-        </div>
-      </div>
-
-      <div className="relative mt-12 rotate-2 bg-accent shadow-md">
-        <div
-          className="marquee-rtl flex w-max items-center gap-20 py-5"
-          aria-hidden="true"
-        >
-          {loopedProducts.map((item, i) => (
-            <ProductItem key={`rtl-${i}`} label={item} variant="accent" />
-          ))}
-        </div>
-      </div>
+      <ul className="energy-container grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item, index) => {
+          const Icon = icons[index] ?? Zap;
+          return (
+            <li key={item} className="flex items-center gap-3 text-sm font-medium text-slate-100">
+              <Icon size={17} aria-hidden className="shrink-0 text-[var(--leaf)]" />{item}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
-}
-
-function ProductItem({
-  label,
-  variant,
-}: {
-  label: string;
-  variant: "primary" | "accent";
-}) {
-  const textColor = variant === "primary" ? "text-white/95" : "text-foreground";
-  const iconColor = variant === "primary" ? "text-white/90" : "text-foreground";
-  const iconName = getIconNameForLabel(label);
-
-  return (
-    <div
-      className={`flex items-center gap-4 whitespace-nowrap text-lg font-bold tracking-wide ${textColor} sm:text-xl`}
-    >
-      <PublicIcon name={iconName} className={`h-6 w-6 ${iconColor}`} />
-      <span>{label}</span>
-    </div>
-  );
-}
-
-function getIconNameForLabel(label: string): PublicIconName {
-  const normalized = label.toLowerCase();
-  if (normalized.includes("panel")) return "solar-panel";
-  if (normalized.includes("batter")) return "battery";
-  if (
-    normalized.includes("charger") ||
-    normalized.includes("ev") ||
-    normalized.includes("scooty") ||
-    normalized.includes("rickshaw")
-  ) {
-    return "car";
-  }
-  if (normalized.includes("controller") || normalized.includes("pwm")) {
-    return "microchip";
-  }
-  if (normalized.includes("inverter")) return "microchip";
-  return "sun";
 }

@@ -1,6 +1,7 @@
 import * as React from "react";
+import { cn } from "@/lib/utils";
 
-type CardVariant =
+export type CardVariant =
   | "default"
   | "navy"
   | "green"
@@ -8,43 +9,30 @@ type CardVariant =
   | "primary";
 
 const variantStyles: Record<CardVariant, string> = {
-  default: "text-foreground",
-  navy: "bg-secondary text-white",
-  green: "bg-primary/10 text-foreground",
-  yellow: "bg-accent/15 text-foreground",
+  default: "bg-white text-foreground",
+  navy: "bg-brand-active text-white",
+  green: "bg-accent-soft text-foreground",
+  yellow: "bg-warning/15 text-foreground",
   primary: "bg-primary text-white",
 };
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & {
-    variant?: CardVariant;
-  }
->(({ className = "", variant = "default", ...props }, ref) => (
-  <div
-    ref={ref}
-    className={`
-      group relative rounded-xl
-      ${variantStyles[variant]}
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: CardVariant;
+}
 
-      border border-border/30
-
-      shadow-medium
-      transition-all duration-200 ease-out
-
-      hover:-translate-y-[2px]
-      hover:shadow-strong
-
-      focus-within:ring-2
-      focus-within:ring-primary/30
-      focus-within:ring-offset-2
-      focus-within:ring-offset-background
-
-      ${className}
-    `}
-    {...props}
-  />
-));
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant = "default", ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn(
+        "group relative rounded-2xl border border-border shadow-sm",
+        variantStyles[variant],
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 Card.displayName = "Card";
 
 /* ================= HEADER ================= */
@@ -52,15 +40,10 @@ Card.displayName = "Card";
 const CardHeader = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className = "", ...props }, ref) => (
+>(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={`
-      flex flex-col gap-1.5
-      p-6
-      border-b border-border/20
-      ${className}
-    `}
+    className={cn("flex flex-col gap-1.5 border-b border-border/20 p-6", className)}
     {...props}
   />
 ));
@@ -71,14 +54,10 @@ CardHeader.displayName = "CardHeader";
 const CardTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
->(({ className = "", ...props }, ref) => (
+>(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={`
-      text-lg font-semibold
-      leading-tight tracking-tight
-      ${className}
-    `}
+    className={cn("text-lg font-semibold leading-tight tracking-tight", className)}
     {...props}
   />
 ));
@@ -89,14 +68,10 @@ CardTitle.displayName = "CardTitle";
 const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
->(({ className = "", ...props }, ref) => (
+>(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={`
-      text-sm leading-relaxed
-      opacity-80
-      ${className}
-    `}
+    className={cn("text-sm leading-relaxed opacity-80", className)}
     {...props}
   />
 ));
@@ -107,12 +82,8 @@ CardDescription.displayName = "CardDescription";
 const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className = "", ...props }, ref) => (
-  <div
-    ref={ref}
-    className={`p-6 ${className}`}
-    {...props}
-  />
+>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn("p-6", className)} {...props} />
 ));
 CardContent.displayName = "CardContent";
 
@@ -121,15 +92,13 @@ CardContent.displayName = "CardContent";
 const CardFooter = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className = "", ...props }, ref) => (
+>(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={`
-      flex items-center justify-between
-      p-6 pt-4
-      border-t border-border/20
-      ${className}
-    `}
+    className={cn(
+      "flex items-center justify-between border-t border-border/20 p-6 pt-4",
+      className,
+    )}
     {...props}
   />
 ));

@@ -1,32 +1,16 @@
-import type { ReactNode } from "react";
-
-interface ScrollRevealProps {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-  duration?: number;
-  offset?: number;
-  direction?: "up" | "down" | "left" | "right";
-  margin?: string;
-}
+import type { CSSProperties, ReactNode } from "react";
 
 export function ScrollReveal({
   children,
   className,
   delay = 0,
-  duration = 0.5,
-  offset = 14,
-  direction = "up",
-  margin = "-90px",
-}: ScrollRevealProps) {
-  void delay;
-  void duration;
-  void offset;
-  void direction;
-  void margin;
-
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
   return (
-    <div className={className}>
+    <div data-reveal className={className} style={{ "--delay": `${Math.min(delay, 0.12)}s` } as CSSProperties}>
       {children}
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import {
   createTranslator,
   type Locale,
@@ -28,6 +28,11 @@ export function I18nProvider({
   children: ReactNode;
 }) {
   const t = useMemo(() => createTranslator(messages), [messages]);
+
+  // The root layout persists when switching languages through client navigation.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const value = useMemo(
     () => ({

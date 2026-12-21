@@ -4,10 +4,8 @@ import { useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Select } from "@/components/ui/select";
 import { useTranslation } from "@/components/i18n-provider";
-import { PublicIcon } from "@/components/ui/icons";
+import { Globe2, ChevronDown } from "lucide-react";
 import {
-  defaultLocale,
-  getLocaleFromPathname,
   isLocale,
   localeCookieMaxAge,
   localeCookieName,
@@ -15,21 +13,15 @@ import {
   stripLocaleFromPathname,
   withLocalePath,
 } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
-const localeLabelKey = {
-  en: "common.language.english",
-  hi: "common.language.hindi",
-} as const;
+const names = { en: "English", hi: "हिन्दी" } as const;
 
-export default function LanguageSwitcher({ className }: { className?: string }) {
+export default function LanguageSwitcher() {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
-  const { t } = useTranslation();
-
-  const currentLocale = getLocaleFromPathname(pathname) ?? defaultLocale;
+  const { t, locale: currentLocale } = useTranslation();
 
   function setLocaleCookie(nextLocale: string) {
     const secure =
@@ -53,28 +45,27 @@ export default function LanguageSwitcher({ className }: { className?: string }) 
     setLocaleCookie(nextLocale);
 
     startTransition(() => {
-      router.replace(href, { scroll: false });
-      router.refresh();
+      router.replace(href + window.location.hash, { scroll: false });
     });
   }
 
   return (
-    <label className={cn("inline-flex items-center gap-2", className)}>
+    <label className="language-switch">
       <span className="sr-only">{t("common.language.label")}</span>
-      <PublicIcon name="translator" className="h-4 w-4" />
+      <Globe2 size={16} aria-hidden />
       <Select
         aria-label={t("common.language.label")}
         value={currentLocale}
         onChange={handleLocaleChange}
         disabled={isPending}
-        className="h-9 min-w-[132px] text-xs"
       >
         {locales.map((locale) => (
-          <option key={locale} value={locale}>
-            {t(localeLabelKey[locale])}
+          <option key={locale} value={locale} lang={locale}>
+            {names[locale]}
           </option>
         ))}
       </Select>
+      <ChevronDown size={14} aria-hidden />
     </label>
   );
 }

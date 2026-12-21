@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { callbackName, callbackPhone } from "@/lib/advisor";
 import { guardAIRequest, validateUserInput } from "@/lib/ai-guard";
 import {
   ConversationStage,
@@ -22,6 +23,9 @@ export const runtime = "nodejs";
 
 type ChatRequestBody = {
   message?: unknown;
+  locale?: unknown;
+  fresh?: unknown;
+  contact?: { name?: unknown; phone?: unknown };
 };
 
 const MAX_MESSAGE_LENGTH = 1500;
@@ -71,6 +75,7 @@ function classifyIntent(message: string): IntentKind {
   if (GREETING_INTENT_REGEX.test(normalized)) return "greeting";
   if (hasExplicitBillSignal(normalized)) return "qualification";
 
+  if (/सोलर|सौर|पैनल|सब्सिडी|इन्वर्टर|बिजली|योजना/.test(normalized)) return "faq";
   if (SOLAR_FAQ_TOPIC_REGEX.test(normalized) && QUESTION_STRUCTURE_REGEX.test(normalized)) {
     return "faq";
   }
@@ -96,16 +101,20 @@ function buildFaqFallback(message: string): string {
   return "I can help with solar basics, cost drivers, subsidies, and system sizing.";
 }
 
-async function buildFaqResponse(message: string): Promise<string> {
+async function buildFaqResponse(message: string, hindi: boolean): Promise<string> {
   try {
     const aiText = await generateResponse({
       userMessage: message,
       context:
-        "FAQ_MODE: answer only the user question in concise, factual solar terms. Do not request contact details or control conversation stage.",
+        "FAQ_MODE: answer only the user question in concise, factual solar terms. Do not request contact details or control conversation stage." +
+        (hindi ? " Answer in Hindi using Devanagari." : ""),
     });
     return aiText;
   } catch (error) {
     console.error("[chat] faq_mode_fallback", error);
+    if (hindi) return /subsidy|सब्सिडी|योजना/i.test(message)
+      ? "सब्सिडी की पात्रता आपके राज्य, बिजली कनेक्शन और स्थानीय बिजली कंपनी के नियमों पर निर्भर करती है।"
+      : "मैं अभी इस सवाल का जवाब नहीं दे पा रहा हूँ। आप अपना बिजली बिल बताकर सोलर बचत का अनुमान ले सकते हैं।";
     return buildFaqFallback(message);
   }
 }
@@ -141,8 +150,8 @@ function isSuspiciousRepeatedMessage(ip: string, message: string): boolean {
   return current.count >= REPEAT_THRESHOLD;
 }
 
-function respond(payload: unknown, status: number, session: ChatSessionState): NextResponse {
-  const response = NextResponse.json(payload, { status });
+function respond(payload: object, status: number, session: ChatSessionState): NextResponse {
+  const response = NextResponse.json({ ...payload, stage: session.stage }, { status });
   writeChatSessionCookie(response, bumpChatSession(session));
   return response;
 }
@@ -229,8 +238,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "suspicious_activity" }, { status: 400 });
     }
 
-    let session = readChatSession(request);
+    const hindi = body.locale === "hi";
+    let session = body.fresh === true ? createInitialChatSession() : readChatSession(request);
     const signals = extractInputSignals(message);
+
+    if (body.contact) {
+      const { name, phone } = body.contact;
+      if (typeof name !== "string" || !callbackName.test(name.trim()) ||
+          typeof phone !== "string" || !callbackPhone.test(phone)) {
+        return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+      }
+      if (![ConversationStage.RESULT_PRESENTATION, ConversationStage.CONTACT_NAME_CAPTURE,
+        ConversationStage.CONTACT_PHONE_CAPTURE].includes(session.stage)) {
+        return NextResponse.json({ error: "session_changed" }, { status: 409 });
+      }
+      signals.name = name.trim();
+      signals.phone = phone;
+    }
 
     if (RESTART_REGEX.test(message)) {
       session = createInitialChatSession();
@@ -249,16 +273,16 @@ export async function POST(request: NextRequest) {
           const greetingText = session.slots.intentGateBillPrompted
             ? `Hi. I can explain solar basics, costs, subsidies, and panel sizing. ${BILL_SOFT_GUIDE}`
             : "Hi. I can explain solar basics, costs, subsidies, and panel sizing, then build a personalized savings estimate when you're ready.";
-          return respond({ type: "ai_response", data: greetingText, nextStep: "ask_for_bill" }, 200, session);
+          return respond({ type: "ai_response", data: hindi ? "नमस्ते! मुझसे सोलर या सब्सिडी के बारे में पूछें या बचत का अनुमान लेने के लिए अपना मासिक बिजली बिल बताएं।" : greetingText, nextStep: "ask_for_bill" }, 200, session);
         }
 
         if (intent === "faq") {
-          const faqAnswer = await buildFaqResponse(message);
+          const faqAnswer = await buildFaqResponse(message, hindi);
           session.slots.intentGateBillPrompted = true;
           return respond(
             {
               type: "ai_response",
-              data: `${faqAnswer}\n\n${BILL_SOFT_GUIDE}`,
+              data: hindi ? faqAnswer : `${faqAnswer}\n\n${BILL_SOFT_GUIDE}`,
               nextStep: "ask_for_bill",
             },
             200,
@@ -292,7 +316,7 @@ export async function POST(request: NextRequest) {
           return respond(
             {
               type: "ai_response",
-              data: "I can help with solar estimates, subsidy checks, and system basics. Share your monthly electricity bill to start a personalized estimate.",
+              data: hindi ? "मुझसे सोलर या सब्सिडी के बारे में पूछें या अपना मासिक बिजली बिल बताएं।" : "I can help with solar estimates, subsidy checks, and system basics. Share your monthly electricity bill to start a personalized estimate.",
               nextStep: "ask_for_bill",
             },
             200,
@@ -303,7 +327,7 @@ export async function POST(request: NextRequest) {
         return respond(
           {
             type: "ai_response",
-            data: `Happy to help with solar questions. ${BILL_SOFT_GUIDE}`,
+            data: hindi ? "बचत का अनुमान लेने के लिए मासिक बिजली बिल बताएं।" : `Happy to help with solar questions. ${BILL_SOFT_GUIDE}`,
             nextStep: "ask_for_bill",
           },
           200,

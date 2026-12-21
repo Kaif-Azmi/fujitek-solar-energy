@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 440" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#89bcea"/>
+      <stop offset="1" stop-color="#ecfcff"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0.05" y2="1">
+      <stop stop-color="#6eb3d6"/>
+      <stop offset="1" stop-color="#b5e1e2"/>
+    </linearGradient>
+    <linearGradient id="fields" x2="0" y2="1">
+      <stop stop-color="#86d6b9"/>
+      <stop offset="1" stop-color="#88cbd4"/>
+    </linearGradient>
+    <linearGradient id="haze">
+      <stop stop-color="white" stop-opacity=".4"/>
+      <stop offset=".28" stop-color="white" stop-opacity=".05"/>
+      <stop offset=".95" stop-color="white" stop-opacity=".78"/>
+    </linearGradient>
+    <mask id="fade"><path fill="url(#haze)" d="M0 0H1600V440H0Z"/></mask>
+    <g id="turbine" fill="#fff" stroke="#a3c7e1" stroke-width=".6">
+      <path d="M-1.5 0h3l2.6 124h-8.2z"/>
+      <path id="blade" d="M0 0l-3-19Q-2-37 2-77Q4-82 4-73L3-17z"/>
+      <use href="#blade" transform="rotate(120)"/>
+      <use href="#blade" transform="rotate(240)"/>
+      <circle r="4.8"/>
+    </g>
+    <path id="bird" d="M0 1Q8 0 12 6Q16 -2 27 -3Q18 0 13 9L11 9Q8 4 0 1Z" fill="#528dbd"/>
+  </defs>
+  <g mask="url(#fade)">
+    <path fill="url(#mist)" d="M0 166L41 181 68 177 92 188 101 186 166 207 215 209 232 216 311 205 380 218 423 210 461 213 480 205 516 210 605 190 626 195 654 190 701 199 731 193 808 207 938 181 997 196 1247 120 1288 132 1303 127 1361 149 1386 146 1412 157 1455 148 1526 127 1575 120 1600 107V440H0Z"/>
+    <path fill="#f7fcff" opacity=".65" d="M0 187L175 221 369 236 540 261 1162 150Q1315 190 1600 148V440H0Z"/>
+    <path fill="url(#ridge)" d="M0 183Q110 197 214 241T530 266Q702 241 794 219T1003 188L1172 204Q1290 235 1392 203T1600 155V440H0Z"/>
+    <use href="#turbine" transform="translate(1516 98) rotate(0) scale(1.14)"/>
+    <use href="#turbine" transform="translate(1438 150) scale(.62)"/>
+    <use href="#turbine" transform="translate(74 161) scale(.82)"/>
+    <use href="#turbine" transform="translate(137 197) scale(.52)"/>
+    <path fill="#81c2d4" d="M0 231Q113 250 185 249T445 283Q568 299 701 256T1084 252Q1312 301 1455 215Q1528 183 1600 208V440H0Z"/>
+    <path fill="url(#fields)" d="M0 268C206 310 325 350 510 305S849 289 1056 323Q1238 331 1408 278T1600 233V440H0Z"/>
+    <path fill="#53abc1" opacity=".58" d="M0 316Q255 292 440 331T830 363Q1053 355 1284 304T1600 284V440H0Z"/>
+    <path fill="#90dabb" d="M0 324Q112 357 390 354T863 378Q1079 415 1348 360T1600 290V440H0Z"/>
+    <path fill="#59b8bb" d="M0 346Q222 408 544 384T1050 397T1600 331V440H0Z"/>
+  </g>
+  <g opacity=".6">
+    <use href="#bird" transform="translate(745 51) scale(.74)"/>
+    <use href="#bird" transform="translate(704 68) scale(.48)"/>
+    <use href="#bird" transform="translate(770 81) scale(.46)"/>
+  </g>
+</svg>

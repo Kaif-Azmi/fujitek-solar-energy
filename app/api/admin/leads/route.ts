@@ -19,6 +19,7 @@ type LeadDoc = {
   state?: string;
   city?: string;
   email?: string;
+  company?: string;
   monthlyBill?: number;
   segment?: "residential" | "commercial";
   propertyType?: string;

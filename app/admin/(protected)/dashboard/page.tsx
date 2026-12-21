@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_AUTH_COOKIE, verifyAdminSessionToken } from "@/lib/admin-auth";
@@ -24,21 +26,15 @@ export default async function AdminDashboardPage() {
         </div>
       </ScrollReveal>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {[
-          { label: "Products", value: "Manage", tone: "bg-blue-50 text-blue-700" },
-          { label: "Services", value: "Manage", tone: "bg-emerald-50 text-emerald-700" },
-          { label: "Projects", value: "Manage", tone: "bg-amber-50 text-amber-700" },
-          { label: "Banners", value: "Manage", tone: "bg-violet-50 text-violet-700" },
-        ].map((card, index) => (
-          <ScrollReveal key={card.label} delay={index * 0.04}>
-            <AdminCard>
-              <p className="text-sm font-medium text-slate-500">{card.label}</p>
-              <p className={`mt-2 inline-flex rounded-md px-2 py-1 text-xs font-semibold ${card.tone}`}>
-                {card.value}
-              </p>
-            </AdminCard>
-          </ScrollReveal>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {["Products", "Services", "Projects", "Banners", "Blog", "Leads"].map(label => (
+          <Link key={label} href={`/admin/${label.toLowerCase()}`}
+            className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-300">
+            <p className="text-lg font-semibold">{label}</p>
+            <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-primary">
+              Manage <ArrowUpRight size={16} aria-hidden className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+            </span>
+          </Link>
         ))}
       </div>
 

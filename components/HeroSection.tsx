@@ -5,28 +5,6 @@ type HeroSectionProps = {
   description: string;
 };
 
-function renderHeadingHighlight(text: string) {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) {
-    return text;
-  }
-
-  const highlightedCount = words.length > 2 ? 2 : 1;
-  const normalText = words.slice(0, -highlightedCount).join(" ");
-  const highlightedText = words.slice(-highlightedCount).join(" ");
-
-  if (!normalText) {
-    return <span className="highlight text-primary">{highlightedText}</span>;
-  }
-
-  return (
-    <>
-      {normalText}{" "}
-      <span className="highlight text-primary">{highlightedText}</span>
-    </>
-  );
-}
-
 export default function HeroSection({
   badge,
   title,
@@ -34,20 +12,17 @@ export default function HeroSection({
   description,
 }: HeroSectionProps) {
   return (
-    <section className="relative overflow-hidden bg-primary/5">
-      <div className="absolute inset-0 bg-primary/10" />
-
-      <div className="relative mx-auto max-w-6xl px-6 py-28 text-center">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-primary">
+    <section className="inner-mast">
+      <div className="energy-container py-9 md:py-14">
+        <p className="energy-kicker mb-3">
           {badge}
         </p>
 
-        <h1 className="mb-6 text-4xl font-extrabold leading-tight text-foreground md:text-5xl">
-          {title}
-          <span className="block">{renderHeadingHighlight(highlight)}</span>
+        <h1 className="mb-3 text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-5xl">
+          {title} <span>{highlight}</span>
         </h1>
 
-        <p className="mx-auto max-w-2xl text-lg text-secondary">{description}</p>
+        <p className="max-w-xl text-pretty text-base text-secondary md:text-lg">{description}</p>
       </div>
     </section>
   );

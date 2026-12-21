@@ -1,38 +1,41 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
-import { PublicIcon } from "@/components/ui/icons";
+import { useRef, useState } from "react";
+import { MessageCircleMore, X } from "lucide-react";
+import { useTranslation } from "@/components/i18n-provider";
 
-const AIAssistant = dynamic(() => import("./AIAssistant"), {
-  ssr: false,
-});
+const AIAssistant = dynamic(() => import("./AIAssistant"), { ssr: false });
 
-export default function AIAssistantLazy() {
+type Props = { open: boolean; onOpenChange: (open: boolean) => void };
+
+export default function AIAssistantLazy({ open, onOpenChange }: Props) {
+  const { t } = useTranslation();
   const [enabled, setEnabled] = useState(false);
-  const [autoOpen, setAutoOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const label = t(open ? "common.header.closeAdvisor" : "common.header.openAdvisor");
 
-  if (!enabled) {
-    return (
-      <div className="group fixed bottom-6 right-6 z-50">
-        <div className="pointer-events-none absolute -inset-2 rounded-full bg-accent blur-md transition-opacity duration-300 group-hover:opacity-100" />
-        <button
-          type="button"
-          onClick={() => {
-            setAutoOpen(true);
-            setEnabled(true);
-          }}
-          className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary via-primary-hover to-primary-deep text-white shadow-[0_18px_40px_rgba(12,38,79,0.35)] ring-2 ring-white/20"
-          aria-label="Open solar AI advisor"
-        >
-          <PublicIcon name="support" className="h-9 w-9" />
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-background bg-accent text-primary">
-            <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-          </span>
-        </button>
-      </div>
-    );
+  function close() {
+    onOpenChange(false);
+    trigger.current?.focus({ preventScroll: true });
   }
 
-  return <AIAssistant startOpen={autoOpen} />;
+  return (
+    <>
+      <div className="advisor-launcher">
+        <button type="button" ref={trigger} aria-label={label} title={label}
+          aria-expanded={open} aria-haspopup="dialog"
+          onClick={() => {
+            setEnabled(true);
+            onOpenChange(!open);
+          }}
+          onKeyDown={event => {
+            if (open && event.key === "Escape") close();
+          }}>
+          {open ? <X aria-hidden /> : <MessageCircleMore aria-hidden />}
+        </button>
+      </div>
+      {enabled && <AIAssistant open={open} onClose={close} />}
+    </>
+  );
 }

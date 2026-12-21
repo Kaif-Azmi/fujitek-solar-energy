@@ -110,7 +110,7 @@ const config: Config = {
       },
 
       spacing: {
-        section: "5rem",
+        section: "clamp(2rem, 4vw, 4rem)",
         "section-sm": "3rem",
       },
 

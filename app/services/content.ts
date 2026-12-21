@@ -1,260 +1,127 @@
-import type { CtaLink, FaqItem, HighlightItem, NavItem, ProcessStep } from "@/components/services/types";
 import type { Locale } from "@/lib/i18n";
+import type { FaqItem, ProcessStep } from "@/components/services/types";
 
-export type ServiceSectionContent = {
-  id: string;
+export type Service = {
+  id: "solar-inverters" | "solar-panels" | "ev-chargers" | "charge-controllers" | "oem-bulk-supply";
+  label: string;
   title: string;
-  mainDescription: string;
-  featureTitle: string;
-  features: { title: string; description: string; icon: "grid" | "shield" | "chart" }[];
-  highlightTitle: string;
-  highlightDescription: string;
-  highlightItems: HighlightItem[];
-  detailParagraphs: string[];
+  description: string;
+  features: string[];
+  inquiry: string;
 };
 
-type HeroContent = {
-  title: string;
-  intro: string;
-  ctas: [CtaLink, CtaLink, CtaLink];
-  companyLabel: string;
-  audienceTags: [string, string, string];
-  asideTitle: string;
-  asideItems: [string, string, string, string];
-};
-
-type ServicesContentBundle = {
-  heroContent: HeroContent;
-  sectionNavItems: NavItem[];
-  trustMetrics: { value: string; label: string }[];
-  processSteps: ProcessStep[];
-  serviceSections: ServiceSectionContent[];
-  faqs: FaqItem[];
-  serviceOverview: {
-    label: string;
-    description: string;
-  };
-  inverterFooter: {
-    prefix: string;
-    linkLabel: string;
-    suffix: string;
-  };
-  sectionCta: {
-    title: string;
-    description: string;
-    primaryLabel: string;
-    secondaryLabel: string;
-  };
-  executionModel: {
-    label: string;
-    title: string;
-    description: string;
-  };
+export type ServicesContent = {
+  hero: { badge: string; title: string; highlight: string; intro: string };
+  services: Service[];
+  processTitle: string;
+  steps: ProcessStep[];
   faqHeading: string;
-  finalCta: {
-    heading: string;
-    supportingText: string;
-    ctaLabel: string;
-    ariaLabel: string;
-    benefits: [string, string, string, string, string];
+  faqs: FaqItem[];
+  labels: {
+    services: string;
+    pricing: string;
+    catalog: string;
+    dealer: string;
+    quote: string;
+    process: string;
+    faq: string;
+    support: string;
+    help: string;
   };
-  mobileCtaLabel: string;
+  dealerInquiry: string;
+  bulkInquiry: string;
 };
 
-const EN_CONTENT: ServicesContentBundle = {
-  heroContent: {
-    title: "Solar & EV Power Electronics Manufacturing",
-    intro:
-      "Fujitek Solar Energy manufactures high-performance solar inverters, solar panels, lithium chargers, smart PWM charge controllers, and EV charging equipment for dealers, distributors, OEM partners, and institutional buyers across India. Our engineering focuses on efficiency, grid stability, durability, and scalable production capability.",
-    ctas: [
-      { label: "Explore Products", href: "/products" },
-      { label: "Request Bulk Pricing", href: "/contact" },
-      { label: "Become a Dealer", href: "/contact" },
-    ],
-    companyLabel: "Fujitek Solar Energy Pvt. Ltd.",
-    audienceTags: ["Dealers", "OEM Partners", "Bulk Supply"],
-    asideTitle: "Why Businesses Choose Fujitek",
-    asideItems: [
-      "High-efficiency power electronics with tested reliability.",
-      "Scalable supply for distributors, dealers, and institutions.",
-      "Technical guidance for product selection and project fitment.",
-      "Supportive post-order communication for smoother execution.",
-    ],
+const english: ServicesContent = {
+  hero: {
+    badge: "Manufacturing & supply",
+    title: "Solar & EV",
+    highlight: "services",
+    intro: "We manufacture and supply solar and EV equipment for dealers, OEM partners and institutions across India.",
   },
-  sectionNavItems: [
-    { id: "solar-inverters", label: "Inverters" },
-    { id: "solar-panels", label: "Solar Panels" },
-    { id: "ev-chargers", label: "EV Chargers" },
-    { id: "charge-controllers", label: "Charge Controllers" },
-    { id: "oem-bulk-supply", label: "OEM Supply" },
-    { id: "process", label: "Process" },
-    { id: "faqs", label: "FAQs" },
-  ],
-  trustMetrics: [
-    { value: "High", label: "Conversion efficiency across inverter range" },
-    { value: "OEM", label: "Bulk manufacturing & dealer supply capability" },
-    { value: "Tested", label: "Quality-controlled production standards" },
-    { value: "Pan India", label: "Distribution-ready product supply" },
-  ],
-  processSteps: [
-    {
-      title: "Requirement Discovery",
-      description: "We capture your project load profile, target use-case, and supply volume needs.",
-    },
-    {
-      title: "Technical Mapping",
-      description: "Our team aligns inverter, panel, charger, and controller options to your deployment scope.",
-    },
-    {
-      title: "Commercial Structuring",
-      description: "You receive clear pricing, dealer/OEM terms, and supply timelines for execution planning.",
-    },
-    {
-      title: "Fulfillment & Support",
-      description: "Orders are dispatched through a structured supply process with post-order technical assistance.",
-    },
-  ],
-  serviceSections: [
+  labels: {
+    services: "Choose a service",
+    pricing: "Request bulk pricing",
+    catalog: "View products",
+    dealer: "Become a dealer",
+    quote: "Get a quote",
+    process: "How it works",
+    faq: "FAQs",
+    support: "Talk to our team",
+    help: "Planning a bulk order?",
+  },
+  bulkInquiry: "Please share bulk pricing, minimum order quantities and delivery options.",
+  dealerInquiry: "I would like to become a Fujitek dealer. Please share the requirements and next steps.",
+  services: [
     {
       id: "solar-inverters",
-      title: "On-Grid, Off-Grid & Hybrid Inverters",
-      mainDescription:
-        "Fujitek manufactures on-grid, off-grid, and hybrid solar inverters engineered for Indian voltage conditions, high-temperature operation, and long-term reliability. Our inverter architecture focuses on stable conversion efficiency, protection coordination, and monitoring compatibility.",
-      featureTitle: "Inverter Engineering Focus",
+      label: "Solar inverters",
+      title: "Solar inverters",
+      description: "Choose an on-grid, off-grid or hybrid inverter for a home or business. We help match the model to your power and backup needs.",
       features: [
-        {
-          title: "On-Grid Inverters",
-          description:
-            "Designed for grid-synchronized systems focused on bill reduction and export-ready compatibility.",
-          icon: "grid",
-        },
-        {
-          title: "Hybrid Inverters",
-          description: "Battery-ready systems with backup logic and scalable expansion capability.",
-          icon: "chart",
-        },
-        {
-          title: "Protection & Stability",
-          description:
-            "Engineered with voltage tolerance, surge protection compatibility, and operational safety controls.",
-          icon: "shield",
-        },
+        "Designed for Indian grid conditions and high temperatures",
+        "Battery backup options for hybrid systems",
+        "Monitoring dashboards on select models",
       ],
-      highlightTitle: "Inverter Product Highlights",
-      highlightDescription: "Reliable conversion and scalable architecture.",
-      highlightItems: [
-        { label: "Types", value: "On-grid, Off-grid, Hybrid" },
-        { label: "Efficiency", value: "High conversion performance under load" },
-        { label: "Monitoring", value: "Dashboard-ready models available" },
-        { label: "Application", value: "Residential & Commercial compatibility" },
-      ],
-      detailParagraphs: [
-        "Our inverter range is designed for dealers and system integrators looking for reliable power electronics built for Indian grid realities.",
-      ],
+      inquiry: "Please help me select a solar inverter and share pricing for suitable models.",
     },
     {
       id: "solar-panels",
-      title: "Solar Panels & Module Supply",
-      mainDescription:
-        "We supply high-efficiency solar panels aligned with performance and durability expectations for residential and commercial systems.",
-      featureTitle: "Panel Focus",
+      label: "Solar panels",
+      title: "Solar panel supply",
+      description: "We supply solar modules for residential and commercial projects, from individual rooftops to multiple sites.",
       features: [
-        { title: "High Output Modules", description: "Optimized for yield and durability.", icon: "chart" },
-        { title: "Warranty Alignment", description: "Manufacturer-backed coverage.", icon: "shield" },
-        { title: "Scalable Supply", description: "Bulk-ready distribution capability.", icon: "grid" },
+        "High-efficiency modules for on-grid and hybrid systems",
+        "Manufacturer-backed warranty coverage",
+        "Bulk orders for distributors and OEM partners",
       ],
-      highlightTitle: "Panel Capabilities",
-      highlightDescription: "Built for long operational life.",
-      highlightItems: [
-        { label: "Usage", value: "Residential & Commercial" },
-        { label: "Durability", value: "Long-term performance stability" },
-        { label: "Compatibility", value: "Works with on-grid & hybrid systems" },
-        { label: "Supply Model", value: "Dealer & OEM ready" },
-      ],
-      detailParagraphs: [
-        "Our panel supply supports distributors and system partners looking for consistent product availability.",
-      ],
+      inquiry: "Please share solar panel specifications, warranty terms and pricing for my project.",
     },
     {
       id: "ev-chargers",
-      title: "EV Chargers & Lithium Vehicle Chargers",
-      mainDescription:
-        "Fujitek manufactures EV charging equipment including lithium e-rickshaw chargers and electric scooty chargers designed for safety, durability, and daily-use reliability.",
-      featureTitle: "EV Charging Portfolio",
+      label: "EV chargers",
+      title: "EV charging equipment",
+      description: "We manufacture chargers for everyday use in electric scooters and lithium-powered e-rickshaws.",
       features: [
-        {
-          title: "E-Rickshaw Chargers",
-          description: "Lithium-compatible charging solutions for commercial electric vehicles.",
-          icon: "grid",
-        },
-        {
-          title: "Scooty Chargers",
-          description: "Safe and efficient battery charging for electric two-wheelers.",
-          icon: "chart",
-        },
-        {
-          title: "Protection Standards",
-          description: "Designed with electrical safety and operational stability in mind.",
-          icon: "shield",
-        },
+        "Charger selection based on vehicle and battery type",
+        "Charging designed to protect the battery",
+        "Dealer and commercial supply in bulk",
       ],
-      highlightTitle: "EV Charger Range",
-      highlightDescription: "Reliable hardware for growing EV demand.",
-      highlightItems: [
-        { label: "Vehicle Types", value: "E-rickshaw & Electric Scooters" },
-        { label: "Usage", value: "Dealer & commercial supply" },
-        { label: "Focus", value: "Safety & battery protection" },
-        { label: "Availability", value: "Bulk-ready distribution" },
-      ],
-      detailParagraphs: ["Our EV charging equipment supports India's expanding electric mobility ecosystem."],
+      inquiry: "Please help me choose an EV charger for my vehicle and share a quote.",
     },
     {
       id: "charge-controllers",
-      title: "Smart PWM Charge Controllers",
-      mainDescription:
-        "We manufacture low-cost smart PWM charge controllers for battery systems, designed for OEM integration and reliable off-grid usage.",
-      featureTitle: "Controller Engineering",
+      label: "Charge control",
+      title: "Smart PWM charge controllers",
+      description: "Our controllers regulate solar charging for off-grid battery systems. We help manufacturers select units for their equipment.",
       features: [
-        { title: "Battery Protection", description: "Prevents overcharge and deep discharge.", icon: "shield" },
-        { title: "Stable Charging Logic", description: "Optimized charging curves for battery life.", icon: "chart" },
-        { title: "OEM Integration", description: "Designed for system builders and manufacturers.", icon: "grid" },
+        "Protection against overcharging and deep discharge",
+        "Controlled charging to support battery life",
+        "OEM integration and volume pricing",
       ],
-      highlightTitle: "Controller Advantages",
-      highlightDescription: "Smart control for battery reliability.",
-      highlightItems: [
-        { label: "Type", value: "Smart PWM" },
-        { label: "Application", value: "Off-grid & battery systems" },
-        { label: "Target Market", value: "OEM & bulk buyers" },
-        { label: "Design Focus", value: "Cost-efficient reliability" },
-      ],
-      detailParagraphs: [
-        "These controllers are built for stable charging performance in off-grid and battery-based systems.",
-      ],
+      inquiry: "Please share specifications and pricing for smart PWM solar charge controllers.",
     },
     {
       id: "oem-bulk-supply",
-      title: "OEM & Bulk Supply Capability",
-      mainDescription:
-        "Fujitek supports distributors, dealers, and institutional buyers with structured bulk supply capability across product categories.",
-      featureTitle: "Supply Strength",
+      label: "OEM & bulk",
+      title: "OEM and bulk supply",
+      description: "We work with manufacturers, dealers and institutional buyers to plan product specifications, order quantities and delivery.",
       features: [
-        { title: "Dealer Network Support", description: "Distribution-focused supply chain model.", icon: "grid" },
-        { title: "Bulk Pricing Structure", description: "Volume-based commercial models.", icon: "chart" },
-        { title: "Quality Control", description: "Production-level testing standards.", icon: "shield" },
+        "Volume pricing across product categories",
+        "Quality checks during production",
+        "Pan-India dispatch and technical support after delivery",
       ],
-      highlightTitle: "Business Model",
-      highlightDescription: "Manufacturing-backed scalability.",
-      highlightItems: [
-        { label: "Supply", value: "Pan-India distribution" },
-        { label: "Focus", value: "OEM & dealers" },
-        { label: "Quality", value: "Structured testing workflow" },
-        { label: "Scalability", value: "Bulk manufacturing ready" },
-      ],
-      detailParagraphs: [
-        "We position ourselves as a reliable hardware manufacturing partner for India's renewable energy ecosystem.",
-      ],
+      inquiry: "I am interested in OEM supply. Please share manufacturing options, pricing and delivery timelines.",
     },
   ],
+  processTitle: "From inquiry to delivery",
+  steps: [
+    { title: "Share your needs", description: "Tell us about your application, power needs and order size." },
+    { title: "Choose equipment", description: "We recommend compatible models and review specifications with you." },
+    { title: "Confirm your quote", description: "Review prices, supply terms and delivery dates before you order." },
+    { title: "Delivery & support", description: "We dispatch your order and provide technical support after delivery." },
+  ],
+  faqHeading: "Frequently asked questions",
   faqs: [
     {
       question: "Do you provide installation services?",
@@ -271,241 +138,101 @@ const EN_CONTENT: ServicesContentBundle = {
     },
     {
       question: "Do you manufacture EV chargers?",
-      answer: "Yes, including lithium e-rickshaw chargers and electric scooty chargers.",
+      answer: "Yes, including lithium e-rickshaw chargers and electric scooter chargers.",
     },
   ],
-  serviceOverview: {
-    label: "Service Overview",
-    description:
-      "Built for long-term reliability, our services are designed to support dealers, OEM partners, and commercial buyers with practical product selection, scalable supply, and dependable technical support.",
-  },
-  inverterFooter: {
-    prefix: "You can also explore our",
-    linkLabel: "complete product portfolio",
-    suffix: "for technical specifications and model comparisons.",
-  },
-  sectionCta: {
-    title: "Looking for Bulk Orders or Dealer Partnership?",
-    description: "Contact our team for structured pricing, OEM supply capability, and technical product guidance.",
-    primaryLabel: "Request Bulk Pricing",
-    secondaryLabel: "Become a Dealer",
-  },
-  executionModel: {
-    label: "Execution Model",
-    title: "How We Deliver Projects and Bulk Orders",
-    description:
-      "From technical discovery to commercial closure and fulfillment, we follow a structured workflow that keeps communication clear and delivery predictable.",
-  },
-  faqHeading: "Frequently Asked Questions",
-  finalCta: {
-    heading: "Partner with Fujitek Solar Energy",
-    supportingText:
-      "Reliable solar inverters, EV chargers, smart charge controllers, and power electronics built for performance and scale.",
-    ctaLabel: "Contact Sales Team",
-    ariaLabel: "Final call to action",
-    benefits: [
-      "High-efficiency product architecture",
-      "Bulk supply and OEM partnership readiness",
-      "Quality-controlled manufacturing standards",
-      "Technical support for product selection",
-      "Structured post-order communication",
-    ],
-  },
-  mobileCtaLabel: "Request Pricing",
 };
 
-const HI_CONTENT: ServicesContentBundle = {
-  heroContent: {
-    title: "सोलर और ईवी पावर इलेक्ट्रॉनिक्स मैन्युफैक्चरिंग",
-    intro:
-      "फुजीटेक सोलर एनर्जी भारत भर में डीलर, डिस्ट्रीब्यूटर, OEM पार्टनर और संस्थागत खरीदारों के लिए हाई-परफॉर्मेंस सोलर इन्वर्टर, सोलर पैनल, लिथियम चार्जर, स्मार्ट PWM चार्ज कंट्रोलर और ईवी चार्जिंग उपकरण बनाती है। हमारी इंजीनियरिंग दक्षता, ग्रिड स्थिरता, टिकाऊपन और स्केलेबल उत्पादन क्षमता पर केंद्रित है।",
-    ctas: [
-      { label: "प्रोडक्ट्स देखें", href: "/products" },
-      { label: "बल्क प्राइसिंग पाएं", href: "/contact" },
-      { label: "डीलर बनें", href: "/contact" },
-    ],
-    companyLabel: "फुजीटेक सोलर एनर्जी प्राइवेट लिमिटेड",
-    audienceTags: ["डीलर्स", "OEM पार्टनर्स", "बल्क सप्लाई"],
-    asideTitle: "बिजनेस फुजीटेक क्यों चुनते हैं",
-    asideItems: [
-      "टेस्टेड विश्वसनीयता के साथ हाई-एफिशिएंसी पावर इलेक्ट्रॉनिक्स।",
-      "डिस्ट्रीब्यूटर, डीलर और संस्थानों के लिए स्केलेबल सप्लाई।",
-      "प्रोडक्ट चयन और प्रोजेक्ट फिटमेंट के लिए तकनीकी मार्गदर्शन।",
-      "स्मूथ एग्जीक्यूशन के लिए सपोर्टिव पोस्ट-ऑर्डर कम्युनिकेशन।",
-    ],
+const hindi: ServicesContent = {
+  hero: {
+    badge: "निर्माण और सप्लाई",
+    title: "सोलर और ईवी",
+    highlight: "सेवाएं",
+    intro: "हम पूरे भारत में डीलरों, OEM पार्टनरों और संस्थानों के लिए सोलर और ईवी उपकरण बनाते हैं और उनकी सप्लाई करते हैं।",
   },
-  sectionNavItems: [
-    { id: "solar-inverters", label: "इन्वर्टर्स" },
-    { id: "solar-panels", label: "सोलर पैनल" },
-    { id: "ev-chargers", label: "ईवी चार्जर्स" },
-    { id: "charge-controllers", label: "चार्ज कंट्रोलर्स" },
-    { id: "oem-bulk-supply", label: "OEM सप्लाई" },
-    { id: "process", label: "प्रोसेस" },
-    { id: "faqs", label: "अक्सर पूछे जाने वाले प्रश्न" },
-  ],
-  trustMetrics: [
-    { value: "उच्च", label: "इन्वर्टर रेंज में कन्वर्ज़न एफिशिएंसी" },
-    { value: "OEM", label: "बल्क मैन्युफैक्चरिंग और डीलर सप्लाई क्षमता" },
-    { value: "टेस्टेड", label: "क्वालिटी-कंट्रोल्ड प्रोडक्शन स्टैंडर्ड" },
-    { value: "पैन इंडिया", label: "डिस्ट्रीब्यूशन-रेडी प्रोडक्ट सप्लाई" },
-  ],
-  processSteps: [
-    {
-      title: "आवश्यकता विश्लेषण",
-      description: "हम आपके प्रोजेक्ट लोड प्रोफाइल, उपयोग केस और सप्लाई वॉल्यूम जरूरतों को समझते हैं।",
-    },
-    {
-      title: "तकनीकी मैपिंग",
-      description: "हमारी टीम आपकी डिप्लॉयमेंट जरूरत के अनुसार इन्वर्टर, पैनल, चार्जर और कंट्रोलर विकल्प मैप करती है।",
-    },
-    {
-      title: "कमर्शियल स्ट्रक्चरिंग",
-      description: "एग्जीक्यूशन प्लानिंग के लिए आपको स्पष्ट प्राइसिंग, डीलर/OEM शर्तें और सप्लाई टाइमलाइन मिलती हैं।",
-    },
-    {
-      title: "फुलफिलमेंट और सपोर्ट",
-      description: "ऑर्डर स्ट्रक्चर्ड सप्लाई प्रोसेस से डिस्पैच किए जाते हैं और पोस्ट-ऑर्डर तकनीकी सहायता दी जाती है।",
-    },
-  ],
-  serviceSections: [
+  labels: {
+    services: "सेवा चुनें",
+    pricing: "बल्क कीमत जानें",
+    catalog: "प्रोडक्ट्स देखें",
+    dealer: "डीलर बनें",
+    quote: "कोटेशन पाएं",
+    process: "ऑर्डर की प्रक्रिया",
+    faq: "सवाल-जवाब",
+    support: "टीम से बात करें",
+    help: "बल्क में ऑर्डर करना चाहते हैं?",
+  },
+  bulkInquiry: "कृपया बल्क कीमत, न्यूनतम ऑर्डर और डिलीवरी के विकल्पों की जानकारी दें।",
+  dealerInquiry: "मैं फुजीटेक का डीलर बनना चाहता हूँ। कृपया शर्तों और आगे की प्रक्रिया के बारे में बताएं।",
+  services: [
     {
       id: "solar-inverters",
-      title: "ऑन-ग्रिड, ऑफ-ग्रिड और हाइब्रिड इन्वर्टर",
-      mainDescription:
-        "फुजीटेक भारतीय वोल्टेज स्थितियों, हाई-टेम्परेचर ऑपरेशन और लंबे समय की विश्वसनीयता के लिए इंजीनियर्ड ऑन-ग्रिड, ऑफ-ग्रिड और हाइब्रिड सोलर इन्वर्टर बनाती है। हमारी इन्वर्टर आर्किटेक्चर स्थिर कन्वर्ज़न एफिशिएंसी, सुरक्षा समन्वय और मॉनिटरिंग कम्पैटिबिलिटी पर केंद्रित है।",
-      featureTitle: "इन्वर्टर इंजीनियरिंग फोकस",
+      label: "सोलर इन्वर्टर",
+      title: "सोलर इन्वर्टर",
+      description: "अपने घर या व्यवसाय के लिए ऑन-ग्रिड, ऑफ-ग्रिड या हाइब्रिड इन्वर्टर चुनें। हम आपकी बिजली और बैकअप की ज़रूरत के हिसाब से मॉडल सुझाते हैं।",
       features: [
-        {
-          title: "ऑन-ग्रिड इन्वर्टर",
-          description: "बिल बचत और एक्सपोर्ट-रेडी कम्पैटिबिलिटी के लिए ग्रिड-सिंक सिस्टम हेतु डिज़ाइन किए गए।",
-          icon: "grid",
-        },
-        {
-          title: "हाइब्रिड इन्वर्टर",
-          description: "बैटरी-रेडी सिस्टम जिनमें बैकअप लॉजिक और स्केलेबल एक्सपेंशन क्षमता होती है।",
-          icon: "chart",
-        },
-        {
-          title: "प्रोटेक्शन और स्थिरता",
-          description: "वोल्टेज टॉलरेंस, सर्ज प्रोटेक्शन कम्पैटिबिलिटी और सेफ्टी कंट्रोल्स के साथ इंजीनियर्ड।",
-          icon: "shield",
-        },
+        "भारतीय ग्रिड और उच्च तापमान के लिए डिज़ाइन",
+        "हाइब्रिड सिस्टम के लिए बैटरी बैकअप के विकल्प",
+        "चुनिंदा मॉडलों में मॉनिटरिंग डैशबोर्ड",
       ],
-      highlightTitle: "इन्वर्टर प्रोडक्ट हाइलाइट्स",
-      highlightDescription: "विश्वसनीय कन्वर्ज़न और स्केलेबल आर्किटेक्चर।",
-      highlightItems: [
-        { label: "प्रकार", value: "ऑन-ग्रिड, ऑफ-ग्रिड, हाइब्रिड" },
-        { label: "एफिशिएंसी", value: "लोड पर हाई कन्वर्ज़न परफॉर्मेंस" },
-        { label: "मॉनिटरिंग", value: "डैशबोर्ड-रेडी मॉडल उपलब्ध" },
-        { label: "उपयोग", value: "रेजिडेंशियल और कमर्शियल कम्पैटिबिलिटी" },
-      ],
-      detailParagraphs: [
-        "हमारी इन्वर्टर रेंज उन डीलर्स और सिस्टम इंटीग्रेटर्स के लिए है जिन्हें भारतीय ग्रिड परिस्थितियों के अनुरूप विश्वसनीय पावर इलेक्ट्रॉनिक्स चाहिए।",
-      ],
+      inquiry: "कृपया सोलर इन्वर्टर चुनने में मेरी मदद करें और उपयुक्त मॉडलों की कीमत बताएं।",
     },
     {
       id: "solar-panels",
-      title: "सोलर पैनल और मॉड्यूल सप्लाई",
-      mainDescription:
-        "हम रेजिडेंशियल और कमर्शियल सिस्टम की परफॉर्मेंस और टिकाऊपन अपेक्षाओं के अनुरूप हाई-एफिशिएंसी सोलर पैनल सप्लाई करते हैं।",
-      featureTitle: "पैनल फोकस",
+      label: "सोलर पैनल",
+      title: "सोलर पैनल की सप्लाई",
+      description: "हम घरों और व्यावसायिक प्रोजेक्ट्स के लिए सोलर मॉड्यूल सप्लाई करते हैं, चाहे एक छत के लिए हों या कई साइटों के लिए।",
       features: [
-        { title: "हाई आउटपुट मॉड्यूल", description: "यील्ड और टिकाऊपन के लिए ऑप्टिमाइज़्ड।", icon: "chart" },
-        { title: "वारंटी सपोर्ट", description: "मैन्युफैक्चरर-बैक्ड कवरेज।", icon: "shield" },
-        { title: "स्केलेबल सप्लाई", description: "बल्क-रेडी डिस्ट्रीब्यूशन क्षमता।", icon: "grid" },
+        "ऑन-ग्रिड और हाइब्रिड सिस्टम के लिए उच्च दक्षता वाले मॉड्यूल",
+        "निर्माता की वारंटी",
+        "डिस्ट्रीब्यूटर और OEM पार्टनरों के लिए बल्क ऑर्डर",
       ],
-      highlightTitle: "पैनल क्षमताएं",
-      highlightDescription: "लंबे ऑपरेशनल जीवन के लिए तैयार।",
-      highlightItems: [
-        { label: "उपयोग", value: "रेजिडेंशियल और कमर्शियल" },
-        { label: "टिकाऊपन", value: "लंबी अवधि की परफॉर्मेंस स्थिरता" },
-        { label: "कम्पैटिबिलिटी", value: "ऑन-ग्रिड और हाइब्रिड सिस्टम के साथ कार्यशील" },
-        { label: "सप्लाई मॉडल", value: "डीलर और OEM रेडी" },
-      ],
-      detailParagraphs: [
-        "हमारी पैनल सप्लाई उन डिस्ट्रीब्यूटर्स और सिस्टम पार्टनर्स का समर्थन करती है जिन्हें निरंतर प्रोडक्ट उपलब्धता चाहिए।",
-      ],
+      inquiry: "कृपया सोलर पैनल की तकनीकी जानकारी, वारंटी और कीमत बताएं।",
     },
     {
       id: "ev-chargers",
-      title: "ईवी चार्जर और लिथियम व्हीकल चार्जर",
-      mainDescription:
-        "फुजीटेक ईवी चार्जिंग उपकरण बनाती है जिनमें लिथियम ई-रिक्शा चार्जर और इलेक्ट्रिक स्कूटी चार्जर शामिल हैं, जो सुरक्षा, टिकाऊपन और दैनिक उपयोग की विश्वसनीयता के लिए डिज़ाइन किए गए हैं।",
-      featureTitle: "ईवी चार्जिंग पोर्टफोलियो",
+      label: "ईवी चार्जर",
+      title: "ईवी चार्जिंग उपकरण",
+      description: "हम इलेक्ट्रिक स्कूटर और लिथियम बैटरी वाले ई-रिक्शा के लिए रोज़ाना इस्तेमाल होने वाले चार्जर बनाते हैं।",
       features: [
-        {
-          title: "ई-रिक्शा चार्जर",
-          description: "कमर्शियल इलेक्ट्रिक वाहनों के लिए लिथियम-कम्पैटिबल चार्जिंग समाधान।",
-          icon: "grid",
-        },
-        {
-          title: "स्कूटी चार्जर",
-          description: "इलेक्ट्रिक टू-व्हीलर्स के लिए सुरक्षित और कुशल बैटरी चार्जिंग।",
-          icon: "chart",
-        },
-        {
-          title: "प्रोटेक्शन स्टैंडर्ड",
-          description: "इलेक्ट्रिकल सुरक्षा और ऑपरेशनल स्थिरता को ध्यान में रखकर डिज़ाइन किए गए।",
-          icon: "shield",
-        },
+        "वाहन और बैटरी के अनुसार चार्जर का चयन",
+        "बैटरी की सुरक्षा के लिए डिज़ाइन",
+        "डीलरों और व्यवसायों के लिए बल्क सप्लाई",
       ],
-      highlightTitle: "ईवी चार्जर रेंज",
-      highlightDescription: "बढ़ती ईवी मांग के लिए विश्वसनीय हार्डवेयर।",
-      highlightItems: [
-        { label: "वाहन प्रकार", value: "ई-रिक्शा और इलेक्ट्रिक स्कूटर" },
-        { label: "उपयोग", value: "डीलर और कमर्शियल सप्लाई" },
-        { label: "फोकस", value: "सुरक्षा और बैटरी प्रोटेक्शन" },
-        { label: "उपलब्धता", value: "बल्क-रेडी डिस्ट्रीब्यूशन" },
-      ],
-      detailParagraphs: ["हमारे ईवी चार्जिंग उपकरण भारत के बढ़ते इलेक्ट्रिक मोबिलिटी इकोसिस्टम को सपोर्ट करते हैं।"],
+      inquiry: "कृपया मेरे वाहन के लिए ईवी चार्जर चुनने में मदद करें और कोटेशन भेजें।",
     },
     {
       id: "charge-controllers",
+      label: "चार्ज कंट्रोलर",
       title: "स्मार्ट PWM चार्ज कंट्रोलर",
-      mainDescription:
-        "हम बैटरी सिस्टम के लिए लो-कॉस्ट स्मार्ट PWM चार्ज कंट्रोलर बनाते हैं, जो OEM इंटीग्रेशन और विश्वसनीय ऑफ-ग्रिड उपयोग हेतु डिज़ाइन किए गए हैं।",
-      featureTitle: "कंट्रोलर इंजीनियरिंग",
+      description: "हमारे कंट्रोलर ऑफ-ग्रिड सिस्टम में बैटरी की सोलर चार्जिंग नियंत्रित करते हैं। हम निर्माताओं को उनके उपकरण के लिए सही मॉडल चुनने में मदद करते हैं।",
       features: [
-        { title: "बैटरी प्रोटेक्शन", description: "ओवरचार्ज और डीप डिस्चार्ज से सुरक्षा।", icon: "shield" },
-        { title: "स्थिर चार्जिंग लॉजिक", description: "बैटरी जीवन के लिए ऑप्टिमाइज़्ड चार्जिंग कर्व।", icon: "chart" },
-        { title: "OEM इंटीग्रेशन", description: "सिस्टम बिल्डर्स और निर्माताओं के लिए डिज़ाइन।", icon: "grid" },
+        "ओवरचार्ज और डीप डिस्चार्ज से सुरक्षा",
+        "बैटरी की उम्र बढ़ाने के लिए नियंत्रित चार्जिंग",
+        "OEM इंटीग्रेशन और बल्क कीमत",
       ],
-      highlightTitle: "कंट्रोलर लाभ",
-      highlightDescription: "बैटरी विश्वसनीयता के लिए स्मार्ट कंट्रोल।",
-      highlightItems: [
-        { label: "प्रकार", value: "स्मार्ट PWM" },
-        { label: "उपयोग", value: "ऑफ-ग्रिड और बैटरी सिस्टम" },
-        { label: "टारगेट मार्केट", value: "OEM और बल्क खरीदार" },
-        { label: "डिजाइन फोकस", value: "किफायती विश्वसनीयता" },
-      ],
-      detailParagraphs: [
-        "ये कंट्रोलर ऑफ-ग्रिड और बैटरी-आधारित सिस्टम में स्थिर चार्जिंग परफॉर्मेंस के लिए बनाए गए हैं।",
-      ],
+      inquiry: "कृपया स्मार्ट PWM सोलर चार्ज कंट्रोलर की तकनीकी जानकारी और कीमत भेजें।",
     },
     {
       id: "oem-bulk-supply",
-      title: "OEM और बल्क सप्लाई क्षमता",
-      mainDescription:
-        "फुजीटेक विभिन्न प्रोडक्ट कैटेगरी में डिस्ट्रीब्यूटर्स, डीलर्स और संस्थागत खरीदारों के लिए संरचित बल्क सप्लाई क्षमता उपलब्ध कराती है।",
-      featureTitle: "सप्लाई स्ट्रेंथ",
+      label: "OEM सप्लाई",
+      title: "OEM और बल्क सप्लाई",
+      description: "हम निर्माताओं, डीलरों और संस्थानों के साथ मिलकर उपकरण की ज़रूरत, ऑर्डर की मात्रा और डिलीवरी तय करते हैं।",
       features: [
-        { title: "डीलर नेटवर्क सपोर्ट", description: "डिस्ट्रीब्यूशन-फोकस्ड सप्लाई चेन मॉडल।", icon: "grid" },
-        { title: "बल्क प्राइसिंग स्ट्रक्चर", description: "वॉल्यूम-आधारित कमर्शियल मॉडल।", icon: "chart" },
-        { title: "क्वालिटी कंट्रोल", description: "प्रोडक्शन-लेवल टेस्टिंग स्टैंडर्ड।", icon: "shield" },
+        "ऑर्डर की मात्रा के हिसाब से कीमत",
+        "निर्माण के दौरान गुणवत्ता की जांच",
+        "पूरे भारत में डिलीवरी और उसके बाद तकनीकी सहायता",
       ],
-      highlightTitle: "बिजनेस मॉडल",
-      highlightDescription: "मैन्युफैक्चरिंग-बैक्ड स्केलेबिलिटी।",
-      highlightItems: [
-        { label: "सप्लाई", value: "पैन-इंडिया डिस्ट्रीब्यूशन" },
-        { label: "फोकस", value: "OEM और डीलर्स" },
-        { label: "क्वालिटी", value: "संरचित टेस्टिंग वर्कफ्लो" },
-        { label: "स्केलेबिलिटी", value: "बल्क मैन्युफैक्चरिंग रेडी" },
-      ],
-      detailParagraphs: [
-        "हम खुद को भारत के रिन्यूएबल एनर्जी इकोसिस्टम के लिए एक विश्वसनीय हार्डवेयर मैन्युफैक्चरिंग पार्टनर के रूप में स्थापित करते हैं।",
-      ],
+      inquiry: "कृपया OEM सप्लाई के विकल्प, कीमत और डिलीवरी के समय की जानकारी दें।",
     },
   ],
+  processTitle: "पूछताछ से डिलीवरी तक",
+  steps: [
+    { title: "अपनी ज़रूरत बताएं", description: "उपयोग, बिजली की ज़रूरत और ऑर्डर की मात्रा बताएं।" },
+    { title: "उपकरण चुनें", description: "हम उपयुक्त मॉडल सुझाते हैं और आपके साथ तकनीकी जानकारी की समीक्षा करते हैं।" },
+    { title: "कोटेशन की पुष्टि करें", description: "ऑर्डर से पहले कीमत, सप्लाई की शर्तें और डिलीवरी की तारीख देखें।" },
+    { title: "डिलीवरी और सहायता", description: "हम आपका ऑर्डर भेजते हैं और डिलीवरी के बाद तकनीकी सहायता देते हैं।" },
+  ],
+  faqHeading: "अक्सर पूछे जाने वाले सवाल",
   faqs: [
     {
       question: "क्या आप इंस्टॉलेशन सेवाएं देते हैं?",
@@ -525,51 +252,24 @@ const HI_CONTENT: ServicesContentBundle = {
       answer: "हाँ, हम लिथियम ई-रिक्शा चार्जर और इलेक्ट्रिक स्कूटी चार्जर सहित उत्पाद बनाते हैं।",
     },
   ],
-  serviceOverview: {
-    label: "सेवा अवलोकन",
-    description:
-      "हमारी सेवाएं लंबी अवधि की विश्वसनीयता के लिए तैयार की गई हैं और डीलर, OEM पार्टनर तथा कमर्शियल खरीदारों को व्यावहारिक प्रोडक्ट चयन, स्केलेबल सप्लाई और भरोसेमंद तकनीकी सपोर्ट प्रदान करती हैं।",
-  },
-  inverterFooter: {
-    prefix: "आप हमारे",
-    linkLabel: "पूर्ण प्रोडक्ट पोर्टफोलियो",
-    suffix: "को भी देख सकते हैं, जहां तकनीकी स्पेसिफिकेशन और मॉडल तुलना उपलब्ध हैं।",
-  },
-  sectionCta: {
-    title: "बल्क ऑर्डर या डीलर पार्टनरशिप चाहिए?",
-    description: "संरचित प्राइसिंग, OEM सप्लाई क्षमता और तकनीकी प्रोडक्ट गाइडेंस के लिए हमारी टीम से संपर्क करें।",
-    primaryLabel: "बल्क प्राइसिंग पाएं",
-    secondaryLabel: "डीलर बनें",
-  },
-  executionModel: {
-    label: "एक्जीक्यूशन मॉडल",
-    title: "हम प्रोजेक्ट और बल्क ऑर्डर कैसे डिलीवर करते हैं",
-    description:
-      "तकनीकी डिस्कवरी से लेकर कमर्शियल क्लोजर और फुलफिलमेंट तक, हम एक संरचित वर्कफ्लो अपनाते हैं जो संचार को स्पष्ट और डिलीवरी को पूर्वानुमेय बनाता है।",
-  },
-  faqHeading: "अक्सर पूछे जाने वाले प्रश्न",
-  finalCta: {
-    heading: "फुजीटेक सोलर एनर्जी के साथ साझेदारी करें",
-    supportingText:
-      "परफॉर्मेंस और स्केल के लिए बने विश्वसनीय सोलर इन्वर्टर, ईवी चार्जर, स्मार्ट चार्ज कंट्रोलर और पावर इलेक्ट्रॉनिक्स।",
-    ctaLabel: "सेल्स टीम से संपर्क करें",
-    ariaLabel: "अंतिम कॉल टू एक्शन",
-    benefits: [
-      "हाई-एफिशिएंसी प्रोडक्ट आर्किटेक्चर",
-      "बल्क सप्लाई और OEM पार्टनरशिप रेडीनेस",
-      "क्वालिटी-कंट्रोल्ड मैन्युफैक्चरिंग स्टैंडर्ड",
-      "प्रोडक्ट चयन के लिए तकनीकी मार्गदर्शन",
-      "संरचित पोस्ट-ऑर्डर कम्युनिकेशन",
-    ],
-  },
-  mobileCtaLabel: "प्राइसिंग अनुरोध करें",
 };
 
-const SERVICES_CONTENT_BY_LOCALE: Record<Locale, ServicesContentBundle> = {
-  en: EN_CONTENT,
-  hi: HI_CONTENT,
+export function getServicesContent(locale: Locale) {
+  return locale === "hi" ? hindi : english;
+}
+
+const categories: Record<Service["id"], string> = {
+  "solar-inverters": "Inverter",
+  "solar-panels": "Panel",
+  "ev-chargers": "EV Charger",
+  "charge-controllers": "Controller",
+  "oem-bulk-supply": "OEM",
 };
 
-export function getServicesContent(locale: Locale): ServicesContentBundle {
-  return SERVICES_CONTENT_BY_LOCALE[locale] ?? EN_CONTENT;
+export function getServiceInquiry(locale: Locale, id: string) {
+  const content = getServicesContent(locale);
+  if (id === "dealer") return { category: "Bulk", message: content.dealerInquiry };
+  if (id === "bulk") return { category: "Bulk", message: content.bulkInquiry };
+  const service = content.services.find(item => item.id === id);
+  if (service) return { category: categories[service.id], message: service.inquiry };
 }

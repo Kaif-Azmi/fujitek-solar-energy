@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { articleCover } from "@/lib/blog-display";
 import BlogPostPage from "@/app/blog/[slug]/page";
 import { getPublishedBlogBySlug, getPublishedBlogSlugs, toAbsoluteUrl } from "@/lib/blog";
 import { siteSeo } from "@/lib/seo";
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
 
   const title = post.metaTitle || `${post.title} | ${siteSeo.name}`;
   const description = post.metaDescription || post.excerpt;
-  const imageUrl = toAbsoluteUrl(post.featuredImage);
+  const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
   const base = buildLocalizedMetadata({
     locale,
     pathname: `/blog/${post.slug}`,
@@ -91,5 +92,5 @@ export default async function LocalizedBlogPostPage({ params }: LocalizedBlogPos
     notFound();
   }
 
-  return <BlogPostPage params={Promise.resolve({ slug })} />;
+  return <BlogPostPage params={Promise.resolve({ slug, locale })} />;
 }

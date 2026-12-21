@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Card, CardContent, Button, FaqAccordion, SectionHeader } from "./ui";
-import { Highlighter } from "@/components/ui/highlighter";
-import { PublicIcon } from "@/components/ui/icons";
+import { Button, FaqAccordion, SectionHeader } from "./ui";
+import { Headphones } from "lucide-react";
 
 interface FaqItem {
   question: string;
@@ -76,80 +75,23 @@ export default function FaqSection({
   supportCopy = DEFAULT_SUPPORT_COPY,
 }: FaqSectionProps) {
   return (
-    <section className="relative w-full bg-surface">
-      <div className="mx-auto max-w-7xl px-6 py-section">
-        <div className="grid grid-cols-1 items-center gap-14 md:grid-cols-5">
-          <div className="md:col-span-3">
-            <SectionHeader
-              badge={badgeLabel}
-              title={
-                <Highlighter
-                  action="underline"
-                  color="var(--accent)"
-                  strokeWidth={2}
-                  animationDuration={700}
-                  iterations={1}
-                >
-                  {heading}
-                </Highlighter>
-              }
-              description={description}
-              className="mb-12"
-              badgeClassName="text-sm font-medium normal-case tracking-normal"
-              titleClassName="md:text-4xl text-strong"
-            />
-
-            <FaqAccordion
-              items={items}
-              className="max-w-3xl"
-              singleOpen
-              defaultOpenIndex={0}
-            />
-          </div>
-
-          <div className="md:col-span-2 flex">
-            <Card className="flex w-full items-center justify-center rounded-3xl border border-primary/30 bg-primary-deep shadow-lg">
-              <CardContent className="flex w-full flex-col items-center justify-center p-8 text-center sm:p-10">
-                <div
-                  className="
-                    mb-6 flex h-16 w-16 items-center justify-center
-                    rounded-full
-                    border border-white/20
-                    bg-white/10 text-white
-                    shadow-sm
-                  "
-                >
-                  <PublicIcon name="support" className="h-9 w-9" />
-                </div>
-
-                <h3 className="text-3xl font-bold tracking-tight text-white">
-                  {supportCopy.title}
-                </h3>
-
-                <p className="mt-4 max-w-sm text-base leading-relaxed text-white/90">
-                  {supportCopy.description}
-                </p>
-
-                <div className="mt-8">
-                  <Button asChild variant="exploreInverse" size="lg">
-                    <Link href={supportCopy.ctaHref}>{supportCopy.ctaLabel}</Link>
-                  </Button>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-white/90">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                    {supportCopy.scheduleOne}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                    {supportCopy.scheduleTwo}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+    <section className="landing-faq py-section">
+      <div className="energy-container grid items-start gap-9 lg:grid-cols-[1.65fr_1fr] lg:gap-16">
+        <div>
+          <SectionHeader badge={badgeLabel} title={heading} description={description} className="mb-8" />
+          <FaqAccordion items={items} />
         </div>
+        <aside className="rounded-2xl p-7 sm:p-9 lg:self-center">
+          <Headphones size={32} aria-hidden className="text-primary" />
+          <h3 className="mt-6 text-2xl font-semibold tracking-tight">{supportCopy.title}</h3>
+          <p className="mt-3 leading-relaxed text-secondary">{supportCopy.description}</p>
+          <Button asChild variant="exploreInverse" className="mt-6">
+            <Link href={supportCopy.ctaHref}>{supportCopy.ctaLabel}</Link>
+          </Button>
+          <p className="mt-6 border-t pt-4 text-sm leading-6">
+            {supportCopy.scheduleOne}<br />{supportCopy.scheduleTwo}
+          </p>
+        </aside>
       </div>
     </section>
   );

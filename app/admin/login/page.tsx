@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Button, Alert, AlertDescription } from "@/components/ui";
-import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import Image from "next/image";
+import { Eye, EyeOff } from "lucide-react";
 
 function AdminLoginContent() {
   const router = useRouter();
@@ -112,24 +113,19 @@ function AdminLoginContent() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-surface px-6 py-section">
-      <div className="pointer-events-none absolute -left-16 top-20 h-52 w-52 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-16 h-56 w-56 rounded-full bg-accent/20 blur-3xl" />
-      <ScrollReveal>
+    <main className="inner-mast grid min-h-dvh place-items-center px-4 py-12">
         <form
           onSubmit={handleSubmit}
-          className="w-full max-w-md space-y-5 rounded-2xl border border-border/70 bg-background/95 p-8 shadow-xl shadow-primary/5 backdrop-blur-sm"
+          className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-white p-6 shadow-xl shadow-blue-950/5 sm:p-9"
         >
           <div className="text-center">
-            <p className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-              Secure Area
-            </p>
-            <h1 className="mt-3 text-2xl text-strong text-foreground">Admin Login</h1>
+            <Image className="mx-auto" src="/images/logos/fujitek-solar-energy-logo.svg" alt="Fujitek Solar Energy" width={167} height={53} priority />
+            <h1 className="mt-5 text-2xl font-semibold tracking-tight text-foreground">Admin Login</h1>
             <p className="mt-1 text-sm text-secondary">Sign in to manage products, banners, and content.</p>
           </div>
 
           {error && (
-            <Alert variant="destructive">
+            <Alert role="alert" variant="destructive">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -172,11 +168,9 @@ function AdminLoginContent() {
                 type="button"
                 onClick={() => setShowPassword((current) => !current)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2 top-1.5 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition hover:bg-hover hover:text-primary"
+                className="absolute right-2 top-1.5 inline-flex h-8 w-8 items-center justify-center rounded-md text-secondary transition hover:bg-hover hover:text-primary"
               >
-                <span className="text-[10px] font-semibold uppercase">
-                  {showPassword ? "Hide" : "Show"}
-                </span>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
@@ -193,7 +187,6 @@ function AdminLoginContent() {
             .
           </p>
         </form>
-      </ScrollReveal>
     </main>
   );
 }

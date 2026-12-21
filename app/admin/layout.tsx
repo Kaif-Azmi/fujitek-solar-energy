@@ -1,3 +1,4 @@
+import "../energy.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 
 // Root admin layout: no protection here; (protected) group has its own layout
 export default function AdminLayout({ children }: Props) {
-  return <>{children}</>;
+  return <div className="admin-site">{children}</div>;
 }

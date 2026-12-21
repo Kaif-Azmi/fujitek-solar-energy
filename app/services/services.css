@@ -1,0 +1,270 @@
+.services {
+  --section-gap:clamp(42px,5vw,76px);
+  color:var(--midnight);
+  padding-bottom:var(--section-gap);
+}
+.service-mast { position:relative; isolation:isolate; }
+.service-mast .solar-horizon { inset:0; }
+.service-mast .energy-container {
+  display:grid;
+  grid-template-columns:1.16fr 1fr;
+  align-items:center;
+  gap:3%;
+  padding-block:8px 42px;
+}
+.service-mast h1 {
+  margin:15px 0 12px;
+  line-height:1.08;
+  font-weight:650;
+  letter-spacing:-.055em;
+  font-size:clamp(36px,4.6vw,66px);
+}
+.service-mast h1 span { color:var(--brand); }
+@supports (background-clip:text) {
+  .service-mast h1 span {
+    background:linear-gradient(100deg,#104ace,#1666e1 68%,#087ba2);
+    background-clip:text;
+    color:transparent;
+  }
+}
+.service-mast h1 + p {
+  max-width:54ch;
+  color:var(--text-secondary);
+  line-height:1.55;
+  font-size:clamp(16px,1.3vw,19px);
+}
+.service-mast img {
+  width:100%;
+  height:auto;
+  justify-self:center;
+  filter:drop-shadow(0 15px 12px #18386021);
+}
+.supply-actions { display:flex; gap:12px; align-items:center; margin-top:24px; flex-wrap:wrap; }
+.supply-tabs, .supply-panel {
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:0 6px 22px #214e8310;
+  background:white;
+}
+.supply-tabs {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  position:relative;
+  gap:6px;
+  padding:12px;
+  margin-top:-39px;
+  box-shadow:0 8px 28px #15428711,0 2px 4px #15428706;
+}
+.services :is([role=tab],#process,#faqs) { scroll-margin-top:108px; }
+.supply-tabs button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-size:clamp(14px,1.12vw,16px);
+  font-weight:600;
+  min-height:52px;
+  border-radius:12px;
+  color:#354b69;
+  line-height:1.25;
+  padding:6px 3px;
+  cursor:pointer;
+}
+.supply-tabs button svg { color:var(--brand); flex:none; }
+.supply-tabs button:hover { color:var(--brand); background:#f0f6ff; }
+.supply-tabs button[aria-selected=true] {
+  color:white;
+  background:var(--brand);
+  box-shadow:var(--button-shadow);
+}
+.supply-tabs [aria-selected=true] svg { color:white; }
+
+.supply-panel:not([hidden]) {
+  margin-top:26px;
+  display:grid;
+  grid-template-columns:41% minmax(0,1fr);
+  gap:clamp(30px,4vw,64px);
+  padding:14px;
+  align-items:stretch;
+}
+.supply-art {
+  --tint:#cce5ff;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  position:relative;
+  border-radius:15px;
+  background:radial-gradient(ellipse at 45% 35%,#ffffffbc,transparent 70%),
+    linear-gradient(145deg,var(--tint),#f4faff);
+}
+#panel-solar-panels .supply-art { --tint:#b6eee1; }
+#panel-ev-chargers .supply-art { --tint:#d6ccff; }
+#panel-charge-controllers .supply-art { --tint:#b8efff; }
+.supply-art::before, .supply-art::after {
+  content:"";
+  position:absolute;
+  width:78%;
+  aspect-ratio:1;
+  border:1px solid #ffffffd6;
+  border-radius:50%;
+  box-shadow:0 0 0 36px #ffffff36, 0 0 0 74px #ffffff2b;
+}
+.supply-art::after { width:56%; box-shadow:none; }
+.supply-art .range-art {
+  width:min(74%,330px);
+  max-width:none;
+  margin:0;
+  z-index:1;
+  filter:drop-shadow(0 18px 12px #12356729);
+}
+#panel-solar-inverters .range-art { width:min(82%,370px); }
+#panel-oem-bulk-supply .range-art { position:absolute; width:53%; left:4%; top:8%; }
+#panel-oem-bulk-supply .range-art:nth-child(2) { left:auto; right:5%; width:41%; top:25%; }
+#panel-oem-bulk-supply .range-art:last-child { top:35%; left:27%; width:49%; }
+.supply-copy { padding:clamp(18px,2vw,34px) clamp(16px,3vw,44px) clamp(18px,2vw,34px) 0; align-self:center; }
+.services h2 {
+  font-weight:630;
+  letter-spacing:-.04em;
+  font-size:clamp(27px,2.55vw,38px);
+  line-height:1.18;
+}
+.supply-copy > p { margin:12px 0 20px; color:var(--text-secondary); font-size:clamp(16px,1.15vw,18px); line-height:1.6; }
+.supply-copy ul { display:grid; gap:10px; }
+.supply-copy li { display:flex; gap:10px; align-items:flex-start; color:#2b4261; font-size:15px; line-height:1.55; }
+.supply-copy li svg { flex:none; padding:3px; background:#d6f7e9; stroke-width:3; color:#067153; border-radius:50%; margin-top:2px; }
+.supply-copy .supply-actions { gap:24px; }
+.supply-heading a, .supply-copy a + a, .supply-faq a, .supply-help a + a {
+  display:inline-flex;
+  align-items:center;
+  color:var(--brand);
+  font-size:15px;
+  font-weight:600;
+  gap:7px;
+  min-height:44px;
+}
+.services a:not(.energy-button,.energy-outline):hover { text-decoration:underline; text-underline-offset:4px; }
+
+.supply-process { margin-block:var(--section-gap); }
+.supply-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.supply-heading a { flex:none; }
+.supply-steps {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(22px,3vw,54px);
+  margin-top:28px;
+}
+.supply-steps li { position:relative; }
+.supply-steps li:not(:last-child)::before {
+  content:"";
+  position:absolute;
+  height:1px;
+  left:70px;
+  right:-4%;
+  top:25px;
+  border-top:2px dashed #c8d8ef;
+}
+.supply-steps span {
+  display:grid;
+  place-items:center;
+  width:50px;
+  height:50px;
+  border-radius:15px;
+  background:#e2edff;
+  color:var(--brand);
+}
+.supply-steps h3 { font-weight:620; letter-spacing:-.025em; font-size:19px; line-height:1.3; margin:16px 0 7px; }
+.supply-steps p { color:var(--text-secondary); font-size:15px; line-height:1.6; }
+.supply-faq {
+  display:grid;
+  grid-template-columns:1fr 1.85fr;
+  gap:5%;
+  border-top:1px solid var(--line);
+  padding-top:var(--section-gap);
+  margin-bottom:var(--section-gap);
+}
+.supply-faq a { margin-top:12px; }
+.supply-faq > div:last-child { margin-top:0; }
+.supply-help {
+  display:flex;
+  gap:18px;
+  align-items:center;
+  background:radial-gradient(ellipse at top right,#174484,transparent 70%),var(--midnight);
+  border-radius:24px;
+  padding:clamp(24px,3vw,44px);
+}
+.supply-help > svg { flex:none; color:var(--leaf); }
+.supply-help h2 { color:white; font-size:clamp(24px,2.1vw,30px); }
+.supply-help > div { margin-left:auto; display:flex; align-items:center; gap:24px; flex:none; }
+.supply-help a + a { color:white; }
+@media (prefers-reduced-motion:no-preference) {
+  .supply-panel:not([hidden]) .supply-copy { animation:fade-in .24s ease-out; }
+  .supply-panel:not([hidden]) .range-art { animation:lift-in .26s ease-out; }
+  .supply-tabs svg { transition:translate .18s ease-out; }
+  .supply-tabs button:hover svg { translate:0 -2px; }
+}
+@media(max-width:1050px) {
+  .service-mast .energy-container { padding-block:36px 78px; }
+  .supply-actions :is(.energy-button,.energy-outline) { font-size:14px; min-height:46px; padding:10px 14px; }
+  .supply-panel:not([hidden]) { grid-template-columns:36% minmax(0,1fr); gap:24px; }
+  .supply-tabs button { gap:7px; }
+  .supply-tabs button svg { width:19px; }
+  .supply-steps h3 { font-size:17px; }
+}
+@media(max-width:860px) {
+  .service-mast .energy-container { grid-template-columns:1.25fr 1fr; gap:0; }
+  .service-mast h1 { font-size:clamp(30px,4.4vw,38px); }
+  .supply-actions { gap:8px; }
+  .supply-tabs button { flex-direction:column; gap:6px; min-height:66px; font-size:13px; }
+  .supply-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .supply-steps li:nth-child(2)::before { display:none; }
+  .supply-help > div { flex-direction:column; gap:3px; }
+}
+@media(max-width:700px) {
+  .service-mast .energy-container { display:block; text-align:center; padding-block:24px 44px; }
+  .service-mast .energy-kicker { margin:auto; font-size:12px; padding:4px 10px; }
+  .service-mast h1 { margin-block:11px 8px; font-size:clamp(28px,9vw,46px); }
+  .service-mast h1 + p { font-size:15px; max-width:42ch; margin:auto; }
+  .service-mast img { width:min(66vw,285px); margin:0 auto; }
+  .supply-actions { margin-top:16px; }
+  .service-mast .supply-actions { justify-content:center; }
+  .supply-actions :is(.energy-button,.energy-outline) { font-size:13px; min-height:44px; gap:6px; padding:10px 12px; }
+  .supply-tabs { padding:6px; gap:2px; border-radius:17px; margin-top:-46px; }
+  .supply-tabs button { font-size:clamp(11px,3vw,13px); font-weight:600; padding:7px 1px; justify-content:flex-start; border-radius:11px; }
+  .supply-tabs button svg { margin-top:2px; }
+  .supply-panel:not([hidden]) { grid-template-columns:minmax(0,1fr); margin-top:16px; padding:7px; gap:0; border-radius:18px; }
+  .supply-art { height:clamp(145px,42vw,205px); border-radius:12px; }
+  .supply-art::before { width:55%; }
+  #panel-ev-chargers .range-art { width:min(35vw,171px); }
+  .supply-art::after { width:35%; }
+  .supply-art .range-art { width:min(40vw,196px); }
+  #panel-solar-inverters .range-art { width:min(55vw,258px); align-self:center; }
+  #panel-solar-inverters .supply-art { grid-template-rows:100%; }
+  #panel-oem-bulk-supply .range-art { width:min(38vw,170px); left:15%; top:3%; }
+  #panel-oem-bulk-supply .range-art:nth-child(2) { width:min(27vw,122px); right:15%; top:12%; }
+  #panel-oem-bulk-supply .range-art:last-child { width:min(33vw,155px); top:27%; left:32%; }
+  .supply-copy { padding:18px 12px 14px; }
+  .services h2 { font-size:25px; }
+  .supply-copy > p { margin-block:9px 15px; font-size:15px; }
+  .supply-copy li { font-size:14px; gap:8px; }
+  .supply-copy .supply-actions { gap:18px; margin-top:20px; }
+  .supply-copy a + a { font-size:14px; }
+  .supply-heading a { font-size:14px; }
+  .supply-steps { grid-template-columns:1fr; gap:22px; margin-top:20px; }
+  .supply-steps li { padding-left:62px; }
+  .supply-steps span { position:absolute; top:0; left:0; width:44px; height:44px; border-radius:13px; }
+  .supply-steps li:not(:last-child)::before { display:block; top:52px; left:21px; right:auto; bottom:-13px; height:auto; border-top:none; border-left:2px dashed #c8d8ef; }
+  .supply-steps h3 { margin:0 0 4px; }
+  .supply-steps p { font-size:14px; }
+  .supply-faq { display:block; }
+  .supply-faq a { margin:3px 0 12px; }
+  .supply-help { flex-direction:column; text-align:center; gap:12px; }
+  .supply-help > div { margin:4px auto 0; }
+}
+@media(max-width:370px) {
+  .supply-actions :is(.energy-button,.energy-outline) { padding-inline:9px; font-size:12px; }
+  .supply-actions .energy-button svg { display:none; }
+  .supply-tabs { margin-inline:-6px; padding:4px; }
+  .supply-tabs button { font-size:10.5px; }
+  .supply-copy .supply-actions { gap:12px; }
+}
+

@@ -40,7 +40,8 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "svg-dotted-map": "^2.1.0",
-    "tailwind-merge": "^3.4.1"
+    "tailwind-merge": "^3.4.1",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.x",
@@ -49,6 +50,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.180.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.5",
     "mongodb-memory-server": "^8.16.1",

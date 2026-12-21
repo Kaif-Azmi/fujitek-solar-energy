@@ -97,7 +97,8 @@
   /* ===============================
      BASE ELEMENTS
      =============================== */
-  html, body {
+  html,
+  body {
     height: 100%;
   }
 
@@ -117,7 +118,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     color: var(--text-primary);
     font-weight: 700;
     line-height: 1.2;
@@ -155,7 +161,8 @@
     text-wrap: pretty;
   }
 
-  small, .muted {
+  small,
+  .muted {
     color: var(--text-muted);
     font-size: 0.875rem;
   }
@@ -170,7 +177,10 @@
     text-decoration: none;
   }
 
-  code, pre, kbd, samp {
+  code,
+  pre,
+  kbd,
+  samp {
     font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   }
 }
@@ -190,10 +200,8 @@
     inset: 0;
     pointer-events: none;
     z-index: -1;
-    background-image: radial-gradient(
-      rgba(0, 0, 0, var(--bg-pattern-opacity)) 1px,
-      transparent 1px
-    );
+    background-image: radial-gradient(rgba(0, 0, 0, var(--bg-pattern-opacity)) 1px,
+        transparent 1px);
     background-size: 48px 48px;
   }
 
@@ -210,8 +218,8 @@
     background-color: var(--bg-subtle);
     border-color: var(--border-subtle);
     transition: box-shadow 0.25s ease,
-                transform 0.25s ease,
-                border-color 0.25s ease;
+      transform 0.25s ease,
+      border-color 0.25s ease;
   }
 
   .card:hover {
@@ -234,7 +242,7 @@
     color: #ffffff;
     box-shadow: 0 1px 2px rgba(2, 6, 23, 0.06);
     transition: background-color 0.2s ease,
-                box-shadow 0.2s ease;
+      box-shadow 0.2s ease;
   }
 
   .icon--solar {
@@ -282,74 +290,9 @@
      Dot Pattern
      =============================== */
   .bg-dot-pattern {
-    background-image: radial-gradient(
-      rgba(29, 92, 156, 0.12) 4px,
-      transparent 30px
-    );
+    background-image: radial-gradient(rgba(29, 92, 156, 0.12) 4px,
+        transparent 30px);
     background-size: 28px 28px;
-  }
-
-  /* ===============================
-     Infinite Marquee
-     =============================== */
-  @keyframes marquee-ltr {
-    0% { transform: translateX(-15%); }
-    100% { transform: translateX(0); }
-  }
-
-  @keyframes marquee-rtl {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-15%); }
-  }
-
-  .marquee-ltr {
-    animation: marquee-ltr 10s linear infinite;
-  }
-
-  .marquee-rtl {
-    animation: marquee-rtl 10s linear infinite;
-  }
-
-  .marquee-ltr:hover,
-  .marquee-rtl:hover {
-    animation-play-state: paused;
-  }
-
-  @keyframes testimonial-marquee {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(calc(-50% - var(--marquee-gap) / 2)); }
-  }
-
-  .testimonial-marquee {
-    --marquee-gap: 1.5rem;
-    gap: var(--marquee-gap);
-    animation: testimonial-marquee 42s linear infinite;
-    will-change: transform;
-  }
-
-  .testimonial-fade {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 20%,
-      #000 80%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 20%,
-      #000 80%,
-      transparent 100%
-    );
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .testimonial-marquee {
-      animation: none;
-    }
   }
 
   .blog-rich-content {
@@ -358,11 +301,11 @@
     line-height: 1.85;
   }
 
-  .blog-rich-content > :first-child {
+  .blog-rich-content> :first-child {
     margin-top: 0;
   }
 
-  .blog-rich-content > :last-child {
+  .blog-rich-content> :last-child {
     margin-bottom: 0;
   }
 
@@ -495,3 +438,26 @@
   }
 }
 
+.sales-form :is(input, select, textarea) {
+  min-height: 46px;
+  background: white;
+  color: var(--color-ink-900);
+  font-size: 1rem;
+  scroll-margin-block: 8rem;
+}
+
+.sales-form :is(input, textarea)::placeholder {
+  color: var(--color-ink-700);
+}
+
+.sales-form :focus-visible {
+  outline: 3px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  main h2 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}

@@ -185,7 +185,7 @@ export function buildLocalizedMetadata(options: {
 
   return {
     metadataBase: new URL(getSiteUrl()),
-    title,
+    title: /Fujitek Solar Energy|फुजीटेक सोलर एनर्जी/i.test(title) ? { absolute: title } : title,
     description,
     keywords,
     alternates: {

@@ -29,5 +29,5 @@ export default async function LocalizedAboutPage({ params }: LocalizedPageProps)
     notFound();
   }
 
-  return <AboutPage />;
+  return <AboutPage locale={locale} />;
 }

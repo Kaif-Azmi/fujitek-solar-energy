@@ -1,84 +1,90 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Check, ChevronDown, Link2, List } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
+import { blogText } from "@/lib/blog-display";
 import type { BlogDetailItem } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
 type BlogContentProps = {
   post: BlogDetailItem;
+  locale: Locale;
 };
 
-const HEADING_SCROLL_OFFSET = 116;
-const MOBILE_PROGRESS_TOP = 56;
+export function CopyArticleLink({ locale }: { locale: Locale }) {
+  const t = blogText[locale];
+  const [status, setStatus] = useState<"copy" | "copied" | "failed">("copy");
+  useEffect(() => {
+    if (status === "copy") return;
+    const timer = setTimeout(() => setStatus("copy"), 3000);
+    return () => clearTimeout(timer);
+  }, [status]);
 
-export default function BlogContent({ post }: BlogContentProps) {
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    <button type="button" onClick={copy} aria-live="polite">
+      {status === "copied" ? <Check size={16} /> : <Link2 size={16} />}{t[status]}
+    </button>
+  );
+}
+
+export default function BlogContent({ post, locale }: BlogContentProps) {
+  const t = blogText[locale];
   const articleRef = useRef<HTMLElement | null>(null);
-  const frameRef = useRef<number | null>(null);
-  const articleMetricsRef = useRef({ top: 0, height: 0 });
+  // Preserve article DOM while the active heading changes.
+  const articleHtml = useMemo(() => ({ __html: post.contentHtml }), [post.contentHtml]);
+  const articleMetricsRef = useRef({ offset: 0, top: 0, height: 0, headings: [] as { id: string; y: number }[] });
   const tocIds = useMemo(() => post.toc.map((item) => item.id), [post.toc]);
   const [activeHeadingId, setActiveHeadingId] = useState<string>(tocIds[0] ?? "");
-  const [readingProgress, setReadingProgress] = useState(0);
+  const activeId = useRef(activeHeadingId);
+  const progressRef = useRef<HTMLDivElement>(null);
   const [isTocOpen, setIsTocOpen] = useState(false);
 
   const updateReadingProgress = useCallback(() => {
-    const { top, height } = articleMetricsRef.current;
+    const { top, height, headings, offset } = articleMetricsRef.current;
     if (!height) return;
-    const articleStart = top - HEADING_SCROLL_OFFSET;
-    const articleEnd = articleStart + Math.max(height, 1);
-    const current = window.scrollY + HEADING_SCROLL_OFFSET;
-    const rawProgress = ((current - articleStart) / Math.max(articleEnd - articleStart, 1)) * 100;
-    const nextProgress = Math.min(100, Math.max(0, rawProgress));
+    const start = top - offset;
+    const distance = Math.max(1, height - window.innerHeight + offset);
+    const ratio = Math.min(1, Math.max(0, (window.scrollY - start) / distance));
+    if (progressRef.current) progressRef.current.style.transform = `scaleX(${ratio})`;
 
-    setReadingProgress((previous) => (Math.abs(previous - nextProgress) < 0.5 ? previous : nextProgress));
+    // Use cached offsets so scrolling only reads scrollY, even in long articles.
+    const cursor = window.scrollY + offset + 8;
+    let current = headings[0]?.id;
+    for (const heading of headings) {
+      if (heading.y > cursor) break;
+      current = heading.id;
+    }
+    if (current && current !== activeId.current) {
+      activeId.current = current;
+      setActiveHeadingId(current);
+    }
   }, []);
-
-  useEffect(() => {
-    const nextActive = tocIds[0] ?? "";
-    setActiveHeadingId((previous) => (previous === nextActive ? previous : nextActive));
-  }, [tocIds]);
-
-  useEffect(() => {
-    if (tocIds.length === 0) return;
-
-    const headings = tocIds
-      .map((id) => document.getElementById(id))
-      .filter((element): element is HTMLElement => Boolean(element));
-
-    if (headings.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible[0]?.target?.id) {
-          const nextActiveId = visible[0].target.id;
-          setActiveHeadingId((previous) => (previous === nextActiveId ? previous : nextActiveId));
-        }
-      },
-      {
-        rootMargin: `-${HEADING_SCROLL_OFFSET}px 0px -65% 0px`,
-        threshold: [0.1, 0.25, 0.5, 0.75, 1],
-      },
-    );
-
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
-  }, [tocIds]);
 
   const updateArticleMetrics = useCallback(() => {
     const articleElement = articleRef.current;
     if (!articleElement) return;
     const rect = articleElement.getBoundingClientRect();
     articleMetricsRef.current = {
+      offset: window.innerWidth <= 900 && tocIds.length ? 146 : 104,
       top: rect.top + window.scrollY,
       height: rect.height,
+      headings: tocIds.flatMap(id => {
+        const heading = document.getElementById(id);
+        return heading ? [{ id, y: heading.getBoundingClientRect().top + window.scrollY }] : [];
+      }),
     };
     updateReadingProgress();
-  }, [updateReadingProgress]);
+  }, [tocIds, updateReadingProgress]);
 
   useEffect(() => {
     const articleElement = articleRef.current;
@@ -104,17 +110,18 @@ export default function BlogContent({ post }: BlogContentProps) {
       resizeObserver?.disconnect();
       window.removeEventListener("resize", updateMetrics);
     };
-  }, [updateArticleMetrics]);
+  }, [updateArticleMetrics, isTocOpen]);
 
   useEffect(() => {
+    let frame: number | null = null;
     const onFrame = () => {
-      frameRef.current = null;
+      frame = null;
       updateReadingProgress();
     };
 
     const onScroll = () => {
-      if (frameRef.current !== null) return;
-      frameRef.current = window.requestAnimationFrame(onFrame);
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(onFrame);
     };
 
     onScroll();
@@ -122,139 +129,74 @@ export default function BlogContent({ post }: BlogContentProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      if (frameRef.current !== null) {
-        window.cancelAnimationFrame(frameRef.current);
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame);
       }
       window.removeEventListener("scroll", onScroll);
     };
   }, [updateReadingProgress]);
 
   const handleTocNavigate = useCallback((event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
 
-    const element = document.getElementById(id);
-    if (!element) return;
-
-    const target = Math.max(0, element.getBoundingClientRect().top + window.scrollY - HEADING_SCROLL_OFFSET);
-    window.scrollTo({ top: target, behavior: "smooth" });
-    window.history.replaceState(null, "", `#${id}`);
-
-    setActiveHeadingId(id);
     setIsTocOpen(false);
+    requestAnimationFrame(() => {
+      const heading = document.getElementById(id);
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+      window.history.replaceState(null, "", `#${id}`);
+    });
   }, []);
 
+  useEffect(() => {
+    const nav = document.getElementById("blog-toc-nav");
+    const link = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (!nav || !link || nav.clientHeight === 0) return;
+    if (isTocOpen && nav.getBoundingClientRect().bottom > window.innerHeight) {
+      nav.parentElement?.scrollIntoView({ block: "start" });
+    }
+    if (link.offsetTop < nav.scrollTop || link.offsetTop + link.offsetHeight > nav.scrollTop + nav.clientHeight) {
+      nav.scrollTop = link.offsetTop - nav.clientHeight / 3;
+    }
+  }, [activeHeadingId, isTocOpen]);
+
   return (
-    <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[260px_1fr] lg:gap-12">
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-xl border border-border bg-background p-4">
-          <button
-            type="button"
-            onClick={() => setIsTocOpen((value) => !value)}
-            className="flex w-full items-center justify-between text-sm font-semibold uppercase tracking-[0.12em] text-primary lg:hidden"
-            aria-expanded={isTocOpen}
-            aria-controls="blog-toc-nav"
-          >
-            Table of Contents
-            <span
-              aria-hidden
-              className={cn("text-xs font-semibold transition-transform", isTocOpen ? "rotate-180" : "")}
-            >
-              v
-            </span>
+    <div className="story-layout">
+      {post.toc.length > 0 && (
+        <aside className="story-toc" onKeyDown={event => {
+          if (event.key === "Escape" && isTocOpen) {
+            setIsTocOpen(false);
+            event.currentTarget.querySelector("button")?.focus();
+          }
+        }}>
+          <button type="button" onClick={() => setIsTocOpen(value => !value)}
+            aria-expanded={isTocOpen} aria-controls="blog-toc-nav">
+            <List size={18} aria-hidden />{t.contents}
+            <ChevronDown size={17} aria-hidden className={cn(isTocOpen && "rotate-180")} />
           </button>
-          <h2 className="hidden text-sm font-semibold uppercase tracking-[0.12em] text-primary lg:block">
-            Table of Contents
-          </h2>
-          <nav
-            id="blog-toc-nav"
-            aria-label="Blog table of contents"
-            className={cn("mt-3", isTocOpen ? "block" : "hidden lg:block")}
-          >
-            <ol className="space-y-2">
-              {post.toc.length > 0 ? (
-                post.toc.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      onClick={(event) => handleTocNavigate(event, item.id)}
-                      aria-current={activeHeadingId === item.id ? "location" : undefined}
-                      className={cn(
-                        "inline-flex border-l-2 text-sm leading-6 transition-colors",
-                        activeHeadingId === item.id
-                          ? "border-primary pl-3 font-semibold text-primary"
-                          : "border-transparent pl-3 text-secondary hover:text-primary",
-                        item.level === 2 ? "ml-2" : "",
-                        item.level === 3 ? "ml-4" : "",
-                      )}
-                    >
-                      {item.text}
-                    </a>
-                  </li>
-                ))
-              ) : (
-                <li className="text-sm text-secondary">No headings available.</li>
-              )}
+          <h2><List size={19} aria-hidden />{t.contents}</h2>
+          <nav id="blog-toc-nav" aria-label={t.contents}>
+            <ol>
+              {post.toc.map(item => (
+                <li key={item.id}>
+                  <a href={`#${item.id}`} data-level={item.level}
+                    onClick={event => handleTocNavigate(event, item.id)}
+                    aria-current={activeHeadingId === item.id ? "location" : undefined}>
+                    {item.text}
+                  </a>
+                </li>
+              ))}
             </ol>
           </nav>
-        </div>
-      </aside>
-
-      <article className="space-y-10">
-        <div
-          className="pointer-events-none fixed bottom-6 right-2 z-40 w-1 overflow-hidden rounded-full bg-primary/10 lg:hidden"
-          style={{ top: MOBILE_PROGRESS_TOP + 8 }}
-        >
-          <div className="absolute inset-x-0 bottom-0 bg-primary transition-[height] duration-200" style={{ height: `${readingProgress}%` }} />
-        </div>
-
-        <div className="sticky top-20 z-20 hidden rounded-full border border-border bg-background/90 p-1 backdrop-blur lg:block">
-          <div className="h-1.5 rounded-full bg-primary/10">
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-200"
-              style={{ width: `${readingProgress}%` }}
-              role="presentation"
-            />
-          </div>
-        </div>
-
-        <section ref={articleRef} className="blog-rich-content" dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
-
-        <section className="rounded-xl border border-border bg-surface p-5">
-          <h2 className="text-lg font-semibold text-foreground">Internal Resources</h2>
-          <ul className="mt-3 space-y-2">
-            <li>
-              <Link href="/services" className="text-sm text-primary underline-offset-4 hover:underline">
-                Explore solar installation and maintenance services
-              </Link>
-            </li>
-            <li>
-              <Link href="/products" className="text-sm text-primary underline-offset-4 hover:underline">
-                Browse solar panels, inverters, batteries, and EV solutions
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className="text-sm text-primary underline-offset-4 hover:underline">
-                Contact Fujitek Solar Energy for project consultation
-              </Link>
-            </li>
-          </ul>
-        </section>
-
-        <section className="rounded-2xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
-          <h2 className="text-2xl font-bold text-foreground">Need Help Planning Your Solar Project?</h2>
-          <p className="mt-3 max-w-3xl text-base leading-8 text-secondary">
-            Discuss your technical scope, component strategy, and execution timeline with the Fujitek engineering team.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild variant="explore">
-              <Link href="/contact">Get Solar Quote</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/contact">Contact Our Experts</Link>
-            </Button>
-          </div>
-        </section>
-      </article>
+        </aside>
+      )}
+      <div aria-hidden ref={progressRef} className="story-progress" style={{ transform: "scaleX(0)" }} />
+      <article ref={articleRef} className="blog-rich-content" dangerouslySetInnerHTML={articleHtml} />
     </div>
   );
 }

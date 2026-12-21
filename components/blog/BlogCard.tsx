@@ -1,68 +1,56 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { formatBlogDate } from "@/lib/blog";
+import { ArrowRight, CalendarDays, Clock3, Headphones } from "lucide-react";
+import { formatBlogDate, type BlogListItem } from "@/lib/blog";
+import { articleCover, blogText, topicName } from "@/lib/blog-display";
+import type { Locale } from "@/lib/i18n";
 
-type BlogCardProps = {
-  post: {
-    slug: string;
-    title: string;
-    excerpt: string;
-    category: string;
-    readTime: string;
-    publishedAt: string;
-    featuredImage: string;
-  };
-};
+type Props = { post: BlogListItem; locale: Locale };
 
-export default function BlogCard({ post }: BlogCardProps) {
-  const postUrl = `/blog/${post.slug}`;
-
+export function ArticleMeta({ post, locale }: Props) {
   return (
-    <article className="h-full">
-      <Card className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-background">
-        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/70">
-          <Image
-            src={post.featuredImage}
-            alt={`${post.title} featured image`}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-            className="object-cover"
-            quality={72}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
+    <div className="journal-meta">
+      <time dateTime={post.publishedAt}>
+        <CalendarDays size={15} aria-hidden />{formatBlogDate(post.publishedAt, locale)}
+      </time>
+      <span><Clock3 size={15} aria-hidden />{parseInt(post.readTime, 10)} {blogText[locale].min}</span>
+    </div>
+  );
+}
 
-        <CardContent className="flex flex-1 flex-col p-6">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              {post.category}
-            </span>
-            <time className="text-xs text-secondary" dateTime={post.publishedAt}>
-              {formatBlogDate(post.publishedAt)}
-            </time>
-            <span className="text-xs text-secondary">• {post.readTime}</span>
-          </div>
-
-          <CardTitle className="text-xl leading-snug">
-            <Link href={postUrl} className="hover:text-primary">
-              {post.title}
-            </Link>
-          </CardTitle>
-
-          <p className="mt-3 flex-1 text-sm leading-7 text-secondary">{post.excerpt}</p>
-
-          <div className="mt-5">
-            <Button asChild variant="outline">
-              <Link href={postUrl} aria-label={`Read full article: ${post.title}`}>
-                Read More
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+export default function BlogCard({ post, locale, eager }: Props & { eager?: boolean }) {
+  return (
+    <article className="blog-card">
+      <div className="journal-cover">
+        <Image src={articleCover(post.featuredImage)} alt="" fill sizes="(max-width: 760px) 90vw, 600px"
+          quality={72} loading={eager ? "eager" : "lazy"} />
+        <span className="journal-topic">{topicName(post.category, locale)}</span>
+      </div>
+      <div className="journal-summary">
+        <ArticleMeta post={post} locale={locale} />
+        <h3>
+          <Link href={`/${locale}/blog/${post.slug}`}>{post.title}</Link>
+        </h3>
+        <p>{post.excerpt}</p>
+        <span>{blogText[locale].read} <ArrowRight size={17} aria-hidden /></span>
+      </div>
     </article>
+  );
+}
+
+export function BlogHelp({ locale }: { locale: Locale }) {
+  const t = blogText[locale];
+  return (
+    <section className="journal-help">
+      <Headphones size={32} aria-hidden />
+      <h2>{t.help}</h2>
+      <div>
+        <Link className="energy-button" href={`/${locale}/contact`}>
+          {t.contact} <ArrowRight size={17} aria-hidden />
+        </Link>
+        <Link href={`/${locale}/products`}>{t.products}</Link>
+        <Link href={`/${locale}/services`}>{t.services}</Link>
+      </div>
+    </section>
   );
 }

@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Button } from "@/components/ui";
-import ProductCard from "@/components/ProductCard";
-import HeroSection from "@/components/HeroSection";
-import FinalCTA from "@/components/FinalCTA";
-import { InfiniteGrid } from "@/components/ui/infinite-grid";
+import ProductGrid from "@/components/ProductGrid";
+import Image from "next/image";
+import { ArrowRight, Headphones, Sun } from "lucide-react";
+import "./catalog.css";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import JsonLd from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
@@ -70,90 +69,52 @@ export default async function ProductsPage({ locale = defaultLocale }: ProductsP
       : null;
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="catalog">
       {productListSchema ? <JsonLd data={productListSchema} /> : null}
-      <HeroSection
-        badge={t("productsPage.hero.badge")}
-        title={t("productsPage.hero.title")}
-        highlight={t("productsPage.hero.highlight")}
-        description={t("productsPage.hero.description")}
-      />
-
-      <section className="relative overflow-hidden">
-        <InfiniteGrid className="z-0 opacity-35" />
-        <div className="relative z-10 mx-auto max-w-6xl px-6 py-section">
-          {products.length === 0 ? (
-            <ScrollReveal>
-              <div className="rounded-2xl border border-dashed border-border bg-background p-10 text-center">
-                <p className="text-lg font-semibold text-foreground">{t("productsPage.empty.title")}</p>
-                <p className="mt-2 text-sm text-secondary">
-                  {t("productsPage.empty.description")}
-                </p>
-              </div>
-            </ScrollReveal>
-          ) : (
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((product) => (
-                <ScrollReveal key={product.id}>
-                  <ProductCard
-                    name={product.name}
-                    category={product.category}
-                    price={product.price}
-                    imageUrl={product.imageUrl}
-                    locale={locale}
-                    contactHref={withLocalePath(locale, "/contact")}
-                    labels={{
-                      categoryPanel: t("productsPage.card.categoryPanel"),
-                      categoryInverter: t("productsPage.card.categoryInverter"),
-                      categoryBattery: t("productsPage.card.categoryBattery"),
-                      categoryEvCharger: t("productsPage.card.categoryEvCharger"),
-                      installationReady: t("productsPage.card.installationReady"),
-                      getQuote: t("productsPage.card.getQuote"),
-                    }}
-                  />
-                </ScrollReveal>
-              ))}
-            </div>
-          )}
-
-          <ScrollReveal delay={0.08}>
-            <div className="mt-16 text-center">
-              <p className="mb-4 text-secondary">
-                {t("productsPage.assistance.prefix")}{" "}
-                <Link
-                  href={withLocalePath(locale, "/services")}
-                  className="text-primary underline-offset-4 hover:underline"
-                >
-                  {t("productsPage.assistance.linkLabel")}
-                </Link>{" "}
-                {t("productsPage.assistance.suffix")}
-              </p>
-
-              <Link href={withLocalePath(locale, "/contact")}>
-                <Button variant="default" size="lg">
-                  {t("productsPage.assistance.buttonLabel")}
-                </Button>
-              </Link>
-            </div>
-          </ScrollReveal>
+      <section className="catalog-hero">
+        <div className="solar-horizon" aria-hidden />
+        <div className="energy-container">
+          <div>
+            <p className="energy-kicker"><Sun size={17} aria-hidden />{t("productsPage.hero.badge")}</p>
+            <h1>{t("productsPage.hero.title")} <span>{t("productsPage.hero.highlight")}</span></h1>
+            <p>{t("productsPage.hero.description")}</p>
+          </div>
+          <div className="catalog-lineup" aria-hidden>
+            {["panels", "inverter", "battery"].map((item, index) => (
+              <span key={item} className={`lineup-${item}`}>
+                <Image src="/images/solar-components.png" width={1254} height={1254} alt=""
+                  loading="eager" sizes="(max-width: 600px) 56vw, 520px"
+                  style={{ left: index === 1 ? "-100%" : 0, top: index === 2 ? "-100%" : 0 }} />
+              </span>
+            ))}
+          </div>
         </div>
-      <ScrollReveal delay={0.12}>
-        <FinalCTA
-          heading={t("productsPage.finalCta.heading")}
-          supportingText={t("productsPage.finalCta.supportingText")}
-          ctaLabel={t("productsPage.finalCta.ctaLabel")}
-          ctaHref={withLocalePath(locale, "/contact")}
-          ariaLabel={t("productsPage.finalCta.ariaLabel")}
-          benefits={[
-            t("productsPage.finalCta.benefit1"),
-            t("productsPage.finalCta.benefit2"),
-            t("productsPage.finalCta.benefit3"),
-            t("productsPage.finalCta.benefit4"),
-            t("productsPage.finalCta.benefit5"),
-          ]}
-        />
-      </ScrollReveal>
       </section>
+
+      <div className="energy-container">
+        {products.length ? <ProductGrid products={products} /> : (
+          <div className="catalog-empty">
+            <h2>{t("productsPage.empty.title")}</h2>
+            <p>{t("productsPage.empty.description")}</p>
+          </div>
+        )}
+
+        <ScrollReveal>
+          <section className="catalog-help">
+            <Headphones size={32} aria-hidden />
+            <div>
+              <h2>{t("productsPage.assistance.heading")}</h2>
+              <p>{t("productsPage.assistance.description")}</p>
+            </div>
+            <div>
+              <Link className="energy-button" href={withLocalePath(locale, "/contact")}>
+                {t("productsPage.assistance.buttonLabel")} <ArrowRight size={17} />
+              </Link>
+              <Link href={withLocalePath(locale, "/services")}>{t("productsPage.assistance.linkLabel")}</Link>
+            </div>
+          </section>
+        </ScrollReveal>
+      </div>
     </div>
   );
 }
