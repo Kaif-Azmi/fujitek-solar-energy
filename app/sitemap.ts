@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { siteSeo } from "@/lib/seo";
 import { getPublishedBlogSitemapEntries } from "@/lib/blog";
+import { articlePath } from "@/lib/blog-display";
 import { locales, withLocalePath } from "@/lib/i18n";
+
+export const revalidate = 900;
 
 const STATIC_ROUTE_CONFIG: Array<{
   path: string;
@@ -16,27 +19,43 @@ const STATIC_ROUTE_CONFIG: Array<{
   { path: "/blog", changeFrequency: "weekly", priority: 0.85 },
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const blogPosts = await getPublishedBlogSitemapEntries();
+async function publishedArticles() {
+  // Do not let a database outage block the public pages during regeneration.
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      getPublishedBlogSitemapEntries(),
+      new Promise<never>((_, reject) => {
+        deadline = setTimeout(() => reject(new Error("Sitemap query timeout")), 5000);
+      }),
+    ]);
+  } catch (error) {
+    console.error("Sitemap: serving static URLs only", error instanceof Error ? error.name : "Blog query failed");
+    return [];
+  } finally {
+    clearTimeout(deadline);
+  }
+}
 
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const localizedStaticEntries = STATIC_ROUTE_CONFIG.flatMap((route) =>
     locales.map((locale) => ({
       url: `${siteSeo.url}${withLocalePath(locale, route.path)}`,
-      lastModified: now,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
     })),
   );
 
-  const localizedBlogEntries = blogPosts.flatMap((post) =>
-    locales.map((locale) => ({
-      url: `${siteSeo.url}${withLocalePath(locale, `/blog/${post.slug}`)}`,
-      lastModified: new Date(post.updatedAt),
-      changeFrequency: "monthly" as const,
+  const articles: MetadataRoute.Sitemap = [];
+  for (const post of await publishedArticles()) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) continue;
+    const modified = new Date(post.updatedAt);
+    articles.push({
+      url: siteSeo.url + articlePath(post.slug),
+      lastModified: Number.isFinite(modified.getTime()) ? modified : undefined,
+      changeFrequency: "monthly",
       priority: 0.75,
-    })),
-  );
-
-  return [...localizedStaticEntries, ...localizedBlogEntries];
+    });
+  }
+  return [...localizedStaticEntries, ...articles];
 }

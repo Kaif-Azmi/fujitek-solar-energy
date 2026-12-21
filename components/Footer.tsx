@@ -67,7 +67,7 @@ export default async function Footer({ locale = defaultLocale }: { locale?: Loca
 
         <div className="footer-base">
           <small>© {new Date().getFullYear()} {siteSeo.name}. {t("footer.rights")}</small>
-          <LanguageSwitcher />
+          <LanguageSwitcher asLink />
           <a href="#top">{t("footer.top")}<ArrowUp size={16} aria-hidden /></a>
         </div>
       </div>

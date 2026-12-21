@@ -52,10 +52,14 @@ function normalizePathname(pathname: string): string {
   return pathname.startsWith("/") ? pathname : `/${pathname}`;
 }
 
+export const productionOrigin = "https://www.fujiteksolar.com";
+
 export function getSiteUrl(): string {
-  const urlFromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!urlFromEnv) return "https://www.fujiteksolar.com";
-  return urlFromEnv.endsWith("/") ? urlFromEnv.slice(0, -1) : urlFromEnv;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!configured) return productionOrigin;
+  const url = new URL(configured);
+  if (url.hostname === "fujiteksolar.com" || url.hostname === "www.fujiteksolar.com") return productionOrigin;
+  return url.origin;
 }
 
 function absoluteUrl(pathname: string): string {

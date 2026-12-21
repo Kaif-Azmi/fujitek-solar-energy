@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n";
+import { defaultLocale, withLocalePath, type Locale } from "@/lib/i18n";
 import type { BlogDetailItem } from "@/lib/blog";
 
 export type BlogQuery = { page?: string; topic?: string; q?: string; sort?: string };
@@ -14,6 +14,11 @@ export function parseBlogQuery(params: BlogQuery) {
 }
 
 export type BlogFilters = ReturnType<typeof parseBlogQuery>;
+
+// Posts have a single body. Only the blog index and navigation are translated.
+export function articlePath(slug: string) {
+  return withLocalePath(defaultLocale, `/blog/${slug}`);
+}
 
 export function blogHref(locale: Locale, filters: Partial<BlogFilters> = {}) {
   const params = new URLSearchParams();

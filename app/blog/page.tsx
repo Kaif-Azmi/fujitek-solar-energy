@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Sun } from "lucide-react";
 import BlogTools from "@/components/blog/BlogTools";
 import BlogCard, { BlogHelp } from "@/components/blog/BlogCard";
-import { blogHref, blogText, parseBlogQuery, type BlogQuery } from "@/lib/blog-display";
+import { articlePath, blogHref, blogText, parseBlogQuery, type BlogQuery } from "@/lib/blog-display";
 import { defaultLocale, type Locale } from "@/lib/i18n";
 import "./blog.css";
 import JsonLd from "@/components/seo/JsonLd";
@@ -118,7 +118,7 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
       itemListElement: items.map((post, index) => ({
         "@type": "ListItem",
         position: (currentPage - 1) * BLOG_PAGE_SIZE + index + 1,
-        url: toAbsoluteUrl(`/${locale}/blog/${post.slug}`),
+        url: toAbsoluteUrl(articlePath(post.slug)),
         name: post.title,
       })),
     },
@@ -132,7 +132,7 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: siteSeo.url,
+        item: toAbsoluteUrl(`/${locale}`),
       },
       {
         "@type": "ListItem",

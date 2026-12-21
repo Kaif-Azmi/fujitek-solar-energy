@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articleCover } from "@/lib/blog-display";
+import { articleCover, articlePath } from "@/lib/blog-display";
 import BlogPostPage from "@/app/blog/[slug]/page";
 import { getPublishedBlogBySlug, getPublishedBlogSlugs, toAbsoluteUrl } from "@/lib/blog";
 import { siteSeo } from "@/lib/seo";
-import { buildLocalizedMetadata, isLocale, locales } from "@/lib/i18n";
+import { buildLocalizedMetadata, defaultLocale, isLocale, locales } from "@/lib/i18n";
 
 export const revalidate = 900;
 
@@ -52,8 +52,8 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
   const description = post.metaDescription || post.excerpt;
   const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
   const base = buildLocalizedMetadata({
-    locale,
-    pathname: `/blog/${post.slug}`,
+    locale: defaultLocale,
+    pathname: articlePath(post.slug),
     title,
     description,
     keywords: Array.from(new Set([...post.tags, post.category, "solar blog", "rooftop solar"])),
@@ -61,10 +61,12 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
 
   return {
     ...base,
+    alternates: { canonical: base.alternates?.canonical },
     authors: [{ name: post.author }],
     category: post.category,
     openGraph: {
       ...base.openGraph,
+      alternateLocale: undefined,
       type: "article",
       authors: [post.author],
       section: post.category,

@@ -12,7 +12,7 @@ type BlogContentProps = {
   locale: Locale;
 };
 
-export function CopyArticleLink({ locale }: { locale: Locale }) {
+export function CopyArticleLink({ locale, canonicalUrl }: { locale: Locale; canonicalUrl: string }) {
   const t = blogText[locale];
   const [status, setStatus] = useState<"copy" | "copied" | "failed">("copy");
   useEffect(() => {
@@ -23,7 +23,7 @@ export function CopyArticleLink({ locale }: { locale: Locale }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
+      await navigator.clipboard.writeText(canonicalUrl);
       setStatus("copied");
     } catch {
       setStatus("failed");

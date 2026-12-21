@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/i18n";
 
 type SeoPage = {
   title: string;
@@ -45,7 +46,7 @@ function getOptionalPublicUrl(
 
 export const siteSeo: SiteSeo = {
   name: "Fujitek Solar Energy",
-  url: "https://www.fujiteksolar.com",
+  url: getSiteUrl(),
   description:
     "Fujitek Solar Energy manufactures solar inverters, solar panels, batteries, smart charge controllers, and EV chargers in India.",
   keywords: [

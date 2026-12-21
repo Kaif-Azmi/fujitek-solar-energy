@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import BlogCard, { ArticleMeta, BlogHelp } from "@/components/blog/BlogCard";
 import BlogContent, { CopyArticleLink } from "@/components/blog/BlogContent";
 import { ArrowLeft } from "lucide-react";
-import { articleBody, articleCover, blogHref, blogText, topicName } from "@/lib/blog-display";
+import { articleBody, articleCover, articlePath, blogHref, blogText, topicName } from "@/lib/blog-display";
 import { defaultLocale, type Locale } from "@/lib/i18n";
 import "../blog.css";
 import JsonLd from "@/components/seo/JsonLd";
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     };
   }
 
-  const canonicalPath = `/blog/${post.slug}`;
+  const canonicalPath = articlePath(post.slug);
   const canonicalUrl = toAbsoluteUrl(canonicalPath);
   const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
   const title = post.metaTitle || `${post.title} | ${siteSeo.name}`;
@@ -102,7 +102,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const body = articleBody(post);
-  const canonicalUrl = toAbsoluteUrl(`/${locale}/blog/${post.slug}`);
+  const canonicalUrl = toAbsoluteUrl(articlePath(post.slug));
   const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
   const relatedPosts = await getRelatedPublishedBlogs(post.category, post.slug, 3);
 
@@ -143,7 +143,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: siteSeo.url,
+        item: toAbsoluteUrl(`/${locale}`),
       },
       {
         "@type": "ListItem",
@@ -170,7 +170,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <div>
             <div className="story-actions">
               <Link href={blogHref(locale)}><ArrowLeft size={17} aria-hidden />{t.back}</Link>
-              <CopyArticleLink locale={locale} />
+              <CopyArticleLink locale={locale} canonicalUrl={canonicalUrl} />
             </div>
             <Link className="journal-topic" href={blogHref(locale, { category: post.category })}>
               {topicName(post.category, locale)}

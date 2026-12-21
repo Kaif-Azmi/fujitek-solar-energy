@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, Headphones } from "lucide-react";
 import { formatBlogDate, type BlogListItem } from "@/lib/blog";
-import { articleCover, blogText, topicName } from "@/lib/blog-display";
+import { articleCover, articlePath, blogText, topicName } from "@/lib/blog-display";
 import type { Locale } from "@/lib/i18n";
 
 type Props = { post: BlogListItem; locale: Locale };
@@ -29,7 +29,7 @@ export default function BlogCard({ post, locale, eager }: Props & { eager?: bool
       <div className="journal-summary">
         <ArticleMeta post={post} locale={locale} />
         <h3>
-          <Link href={`/${locale}/blog/${post.slug}`}>{post.title}</Link>
+          <Link href={articlePath(post.slug)}>{post.title}</Link>
         </h3>
         <p>{post.excerpt}</p>
         <span>{blogText[locale].read} <ArrowRight size={17} aria-hidden /></span>
