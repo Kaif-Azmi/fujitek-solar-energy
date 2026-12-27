@@ -6,6 +6,40 @@ import { subsidyHindi } from "@/lib/subsidy-hindi";
 import { inverterHindi } from "@/lib/inverter-hindi";
 import { controllerHindi } from "@/lib/controller-hindi";
 import { injectHeadingIds, sanitizeBlogHtml } from "@/lib/blog-sanitize";
+import { costHindi } from "@/lib/cost-hindi";
+import { gridHindi, restoreGridTable } from "@/lib/grid-hindi";
+import { capacities, priceRange, prices } from "@/lib/solar-costs";
+
+describe("System comparisons", () => {
+  it("keeps the original historical price coverage and Indian number formatting", () => {
+    expect(capacities).toEqual([1, 2, 3, 5, 8, 10]);
+    expect(prices[8]).toEqual([[395, 440], null, null]);
+    expect(priceRange(prices[3][0])).toBe("₹1,65,000 – ₹1,85,000");
+    for (const kw of capacities) {
+      for (const range of prices[kw]) {
+        if (range) expect(costHindi.content).toContain(priceRange(range));
+      }
+    }
+  });
+
+  it("repairs only the flattened English table and leaves a replacement alone", () => {
+    const raw = "Feature On-Grid Off-Grid Hybrid Battery Required No Yes Optional Power Backup No Yes Yes Net Metering Yes No Yes Cost Low Medium High Best Use Case City Homes Remote Areas Smart Energy Users";
+    const repaired = restoreGridTable(raw);
+    expect(repaired.match(/<tr>/g)).toHaveLength(6);
+    expect(restoreGridTable(repaired)).toBe(repaired);
+    expect(restoreGridTable("New table")).toBe("New table");
+  });
+
+  it("preserves Hindi headings, navigation and comparison rows", () => {
+    for (const guide of [gridHindi, costHindi]) {
+      const { toc, html } = injectHeadingIds(sanitizeBlogHtml(guide.content, { allowTables: true }));
+      expect(toc.filter(item => item.level === 2)).toHaveLength(guide === gridHindi ? 7 : 9);
+      expect(new Set(toc.map(item => item.id)).size).toBe(toc.length);
+      expect(html).toContain('href="/hi/blog/');
+      if (guide === gridHindi) expect(html.match(/<tr>/g)).toHaveLength(6);
+    }
+  });
+});
 
 describe("Controller guide", () => {
   it("links to both editions with unique sections, all comparison rows and sources", () => {

@@ -19,7 +19,9 @@ export const subsidySlug = "pm-surya-ghar-solar-subsidy";
 export const inverterGuideSlug = "how-to-choose-solar-inverter-size-for-home";
 export const controllerGuideSlug = "mppt-vs-pwm-solar-charge-controller";
 
-export const bilingualSlugs = [subsidySlug, inverterGuideSlug, controllerGuideSlug] as const;
+export const gridSlug = "on-grid-vs-off-grid-vs-hybrid-solar-inverter-difference";
+export const costSlug = "solar-system-installation-cost-in-india-2025-on-grid-off-grid-and-hybrid-complete-price-guide-1kw-to-10kw";
+export const bilingualSlugs = [subsidySlug, inverterGuideSlug, controllerGuideSlug, gridSlug, costSlug] as const;
 
 export function isBilingual(slug: string) {
   return bilingualSlugs.some(value => value === slug);
@@ -43,8 +45,8 @@ export function blogHref(locale: Locale, filters: Partial<BlogFilters> = {}) {
 // Substitute only these legacy uploads. Any new cover chosen in the editor takes precedence.
 export function articleCover(source: string) {
   if (source.endsWith("/fujitek/blog/pm-surya-ghar-solar-subsidy.webp")) return "/images/surya-ghar-rooftop.webp";
-  if (source.endsWith("/kwah2jm2fdglnjabtrhl.webp")) return "/images/inverter-guide.png";
-  if (source.endsWith("/pq70tblvxmy3w8zg8a3i.webp")) return "/images/installation-guide.png";
+  if (source.endsWith("/kwah2jm2fdglnjabtrhl.webp")) return "/images/solar-grid-guide.webp";
+  if (source.endsWith("/pq70tblvxmy3w8zg8a3i.webp")) return "/images/solar-cost-guide.webp";
   return source;
 }
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Check, ChevronDown, Link2, List } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
-import { blogText, controllerGuideSlug, inverterGuideSlug, isBilingual, subsidySlug } from "@/lib/blog-display";
+import { blogText, controllerGuideSlug, costSlug, gridSlug, inverterGuideSlug, isBilingual, subsidySlug } from "@/lib/blog-display";
 import dynamic from "next/dynamic";
 import SubsidyComparison from "./SubsidyComparison";
 import type { BlogDetailItem } from "@/lib/blog";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 const InverterExample = dynamic(() => import("./InverterExample"));
 const ControllerComparison = dynamic(() => import("./ControllerComparison"));
+const SystemComparison = dynamic(() => import("./SystemComparison"));
 
 type BlogContentProps = {
   post: BlogDetailItem;
@@ -202,7 +203,11 @@ export default function BlogContent({ post, locale }: BlogContentProps) {
       )}
       <div aria-hidden ref={progressRef} className="story-progress" style={{ transform: "scaleX(0)" }} />
       {isBilingual(post.slug) ? (
-        <article ref={articleRef} className={cn("guide-article", post.slug === inverterGuideSlug && "inverter-article")}>
+        <article ref={articleRef} className={cn("guide-article", post.slug === inverterGuideSlug && "inverter-article",
+          post.slug === gridSlug && "grid-article", post.slug === costSlug && "cost-article")}>
+          {(post.slug === gridSlug || post.slug === costSlug) && (
+            <SystemComparison locale={locale} cost={post.slug === costSlug} />
+          )}
           {post.slug === subsidySlug && <SubsidyComparison locale={locale} />}
           {post.slug === inverterGuideSlug && <InverterExample locale={locale} />}
           {post.slug === controllerGuideSlug && <ControllerComparison locale={locale} />}

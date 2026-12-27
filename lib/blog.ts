@@ -4,7 +4,9 @@ import BlogModel, { DEFAULT_BLOG_AUTHOR, type Blog } from "@/models/Blog";
 import { siteSeo } from "@/lib/seo";
 import { inverterHindi } from "@/lib/inverter-hindi";
 import { controllerHindi } from "@/lib/controller-hindi";
-import { controllerGuideSlug, inverterGuideSlug, subsidySlug } from "@/lib/blog-display";
+import { controllerGuideSlug, costSlug, gridSlug, inverterGuideSlug, subsidySlug } from "@/lib/blog-display";
+import { gridHindi, restoreGridTable } from "@/lib/grid-hindi";
+import { costHindi } from "@/lib/cost-hindi";
 import { subsidyHindi } from "@/lib/subsidy-hindi";
 import { defaultLocale, type Locale } from "@/lib/i18n";
 import {
@@ -119,6 +121,8 @@ function toIsoDate(value?: Date | null) {
 }
 
 const translations = new Map<string, typeof subsidyHindi>([
+  [gridSlug, gridHindi],
+  [costSlug, costHindi],
   [subsidySlug, subsidyHindi],
   [inverterGuideSlug, inverterHindi],
   [controllerGuideSlug, controllerHindi],
@@ -236,7 +240,8 @@ export async function getPublishedBlogBySlug(slug: string, locale: Locale = defa
   if (!post) return null;
 
   const localized = localize(post, locale);
-  const sanitized = sanitizeBlogHtml(localized.content, { allowTables: true });
+  const content = slug === gridSlug && locale === "en" ? restoreGridTable(localized.content) : localized.content;
+  const sanitized = sanitizeBlogHtml(content, { allowTables: true });
   const { html, toc } = injectHeadingIds(sanitized);
   return {
     ...toBlogListItem(localized),

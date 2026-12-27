@@ -50,6 +50,8 @@ describe("public discovery", () => {
     "pm-surya-ghar-solar-subsidy",
     "how-to-choose-solar-inverter-size-for-home",
     "mppt-vs-pwm-solar-charge-controller",
+    "on-grid-vs-off-grid-vs-hybrid-solar-inverter-difference",
+    "solar-system-installation-cost-in-india-2025-on-grid-off-grid-and-hybrid-complete-price-guide-1kw-to-10kw",
   ])("includes both editions for %s", async slug => {
     const updatedAt = "2026-12-27T09:28:36.185Z";
     published.mockResolvedValueOnce([{ slug, updatedAt }, { slug: "other", updatedAt }]);

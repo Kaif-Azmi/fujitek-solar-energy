@@ -1,0 +1,78 @@
+.system-comparison h2 + p { margin-top:10px; font-size:15px; }
+.system-comparison .capacity-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.system-comparison .cost-options { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.system-comparison .capacity-options button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:10px 3px;
+  font-size:15px;
+  line-height:1.45;
+}
+.system-flows { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+.system-prices > div, .system-flows > div { --amount-color:#88cbff; }
+.system-prices > div:nth-child(2), .system-flows > div:nth-child(2) { --amount-color:#73e6ca; }
+.system-prices > div:nth-child(3), .system-flows > div:nth-child(3) { --amount-color:#ffd68b; }
+.system-flows > div {
+  border:1px solid #acd6ff38;
+  border-radius:15px;
+  padding:16px;
+  background:#ffffff0b;
+}
+.system-flows strong { font-size:17px; color:var(--amount-color); }
+.system-comparison .system-flows p { margin:0; color:#eff7ff; }
+.system-line { display:flex; align-items:center; gap:8px; color:var(--amount-color); margin:14px 0; }
+.system-line i { position:relative; flex:1; height:2px; background:currentColor; }
+.system-line i::after {
+  content:""; position:absolute; right:0; top:-3px; width:8px; height:8px;
+  border-top:2px solid; border-right:2px solid; transform:rotate(45deg);
+}
+.system-flows .flow-off { --amount-color:#ffc1ac; }
+.flow-off .system-line i { height:0; background:none; border-top:2px dashed; }
+.flow-off .system-line i::after { display:none; }
+.system-prices { display:grid; gap:21px; }
+.price-heading, .price-heading span { display:flex; align-items:center; gap:7px; }
+.price-heading { flex-wrap:wrap; justify-content:space-between; }
+.price-heading span { font-size:15px; color:var(--amount-color); font-weight:600; }
+.price-heading strong { font-variant-numeric:tabular-nums; font-size:clamp(16px,1.6vw,21px); }
+:is(.grid-article,.cost-article) .blog-rich-content hr { display:none; }
+:is(.grid-article,.cost-article) .blog-rich-content h3:has(+ ul, + p + ul) { padding-left:0; }
+:is(.grid-article,.cost-article) .blog-rich-content h3:has(+ ul, + p + ul)::before,
+.grid-article .blog-rich-content h3::before { display:none; }
+.grid-article .blog-rich-content h3 { padding-left:0; }
+.grid-article .blog-rich-content h3 + p, .cost-article .blog-rich-content h3:has(+ p + ul) + p { margin-left:0; padding-bottom:0; }
+.cost-article .blog-rich-content ul:has(strong) { border-radius:14px; border:1px solid #dae6f7; overflow:hidden; }
+.cost-article .blog-rich-content ul:has(strong) li {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px;
+  padding:11px 16px; font-variant-numeric:tabular-nums;
+}
+.cost-article .blog-rich-content ul:has(strong) li:nth-child(odd) { background:#f1f7ff; }
+.grid-article .blog-rich-content thead th:first-child { width:23%; }
+.grid-article .blog-rich-content thead th:nth-child(3) { background:#09695d; }
+.grid-article .blog-rich-content thead th:last-child { background:#895314; }
+.grid-article .blog-rich-content tbody td:nth-child(3) { background:#effbf7; }
+.grid-article .blog-rich-content tbody td:last-child { background:#fff8ea; }
+@media (max-width:700px) {
+  .system-comparison .cost-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .system-comparison .capacity-options button { flex-direction:column; gap:4px; font-size:14px; }
+  .system-flows { grid-template-columns:1fr; }
+  .system-flows > div { display:grid; grid-template-columns:1fr 44%; gap:5px; align-items:center; padding:13px; }
+  .system-flows p { grid-column:1/-1; }
+  .system-line { margin:0; }
+  .system-prices { gap:16px; }
+  .grid-article .blog-rich-content :is(th,td) { padding:10px 5px; font-size:13px; }
+  .grid-article .blog-rich-content table { hyphens:auto; }
+}
+@media (max-width:430px) {
+  .price-heading { flex-direction:column; align-items:flex-start; gap:2px; }
+  .cost-article .blog-rich-content ul:has(strong) li { padding:10px 12px; font-size:.94em; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .system-flows > div, .price-heading strong { animation:system-in .32s ease-out both; }
+  .system-flows > div:nth-child(2) { animation-delay:.06s; }
+  .system-flows > div:nth-child(3) { animation-delay:.12s; }
+  .system-flows > :not(.flow-off) .system-line i { animation:system-power .65s ease-out both; transform-origin:left; }
+}
+@keyframes system-in { from { opacity:.35; transform:translateY(5px); } }
+@keyframes system-power { from { transform:scaleX(.05); } }
