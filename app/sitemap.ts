@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteSeo } from "@/lib/seo";
 import { getPublishedBlogSitemapEntries } from "@/lib/blog";
-import { articlePath, subsidySlug } from "@/lib/blog-display";
+import { articlePath, isBilingual } from "@/lib/blog-display";
 import { locales, withLocalePath } from "@/lib/i18n";
 
 export const revalidate = 900;
@@ -50,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const post of await publishedArticles()) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) continue;
     const modified = new Date(post.updatedAt);
-    for (const locale of post.slug === subsidySlug ? locales : ["en"] as const) {
+    for (const locale of isBilingual(post.slug) ? locales : ["en"] as const) {
       articles.push({
         url: siteSeo.url + articlePath(post.slug, locale),
         lastModified: Number.isFinite(modified.getTime()) ? modified : undefined,

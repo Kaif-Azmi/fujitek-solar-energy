@@ -5,8 +5,7 @@ import { notFound } from "next/navigation";
 import BlogCard, { ArticleMeta, BlogHelp } from "@/components/blog/BlogCard";
 import BlogContent, { CopyArticleLink } from "@/components/blog/BlogContent";
 import { ArrowLeft, Languages } from "lucide-react";
-import { articleBody, articleCover, articlePath, blogHref, blogText, isLocalDraft, subsidySlug, topicName } from "@/lib/blog-display";
-import { localGuide, previewMetadata } from "@/lib/local-blog-preview";
+import { articleBody, articleCover, articlePath, blogHref, blogText, isBilingual, topicName } from "@/lib/blog-display";
 import { defaultLocale, type Locale } from "@/lib/i18n";
 import "../blog.css";
 import JsonLd from "@/components/seo/JsonLd";
@@ -35,7 +34,6 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (isLocalDraft(slug)) return previewMetadata(defaultLocale, slug);
   const post = await getPublishedBlogBySlug(slug);
 
   if (!post) {
@@ -97,15 +95,14 @@ export const revalidate = 900;
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug, locale = defaultLocale } = await params;
   const t = blogText[locale];
-  const preview = isLocalDraft(slug);
-  const post = preview ? await localGuide(locale, slug) : await getPublishedBlogBySlug(slug, locale);
+  const post = await getPublishedBlogBySlug(slug, locale);
 
   if (!post) {
     notFound();
   }
 
   const body = articleBody(post);
-  const isGuide = post.slug === subsidySlug || preview;
+  const isGuide = isBilingual(post.slug);
   const other = locale === "en" ? "hi" : "en";
   const canonicalUrl = toAbsoluteUrl(articlePath(post.slug, locale));
   const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
@@ -168,15 +165,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <div className={isGuide ? "journal journal-post subsidy-guide" : "journal journal-post"}>
-      {!preview && <JsonLd data={blogPostingSchema} />}
-      {!preview && <JsonLd data={breadcrumbSchema} />}
+      <JsonLd data={blogPostingSchema} />
+      <JsonLd data={breadcrumbSchema} />
       <section className="story-hero">
         <div className="solar-horizon" aria-hidden />
         <div className="energy-container">
           <div>
             <div className="story-actions">
               <Link href={blogHref(locale)}><ArrowLeft size={17} aria-hidden />{t.back}</Link>
-              {!preview && <CopyArticleLink locale={locale} canonicalUrl={canonicalUrl} />}
+              <CopyArticleLink locale={locale} canonicalUrl={canonicalUrl} />
             </div>
             <Link className="journal-topic" href={blogHref(locale, { category: post.category })}>
               {topicName(post.category, locale)}

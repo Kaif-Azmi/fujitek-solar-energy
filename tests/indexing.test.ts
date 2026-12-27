@@ -46,8 +46,11 @@ describe("public discovery", () => {
     expect(robots().sitemap).toBe(origin + "/sitemap.xml");
   });
 
-  it("includes a second article URL only when the full Hindi edition exists", async () => {
-    const slug = "pm-surya-ghar-solar-subsidy";
+  it.each([
+    "pm-surya-ghar-solar-subsidy",
+    "how-to-choose-solar-inverter-size-for-home",
+    "mppt-vs-pwm-solar-charge-controller",
+  ])("includes both editions for %s", async slug => {
     const updatedAt = "2026-12-27T09:28:36.185Z";
     published.mockResolvedValueOnce([{ slug, updatedAt }, { slug: "other", updatedAt }]);
     const articles = (await sitemap()).map(item => item.url).filter(url => url.includes("/blog/"));

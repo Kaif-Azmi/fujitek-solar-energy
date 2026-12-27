@@ -3,18 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Check, ChevronDown, Link2, List } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
-import { blogText, controllerGuideSlug, inverterGuideSlug, isLocalDraft, subsidySlug } from "@/lib/blog-display";
+import { blogText, controllerGuideSlug, inverterGuideSlug, isBilingual, subsidySlug } from "@/lib/blog-display";
 import dynamic from "next/dynamic";
 import SubsidyComparison from "./SubsidyComparison";
 import type { BlogDetailItem } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
-const InverterExample = process.env.NODE_ENV === "development"
-  ? dynamic(() => import("./InverterExample"))
-  : null;
-const ControllerComparison = process.env.NODE_ENV === "development"
-  ? dynamic(() => import("./ControllerComparison"))
-  : null;
+const InverterExample = dynamic(() => import("./InverterExample"));
+const ControllerComparison = dynamic(() => import("./ControllerComparison"));
 
 type BlogContentProps = {
   post: BlogDetailItem;
@@ -205,11 +201,11 @@ export default function BlogContent({ post, locale }: BlogContentProps) {
         </aside>
       )}
       <div aria-hidden ref={progressRef} className="story-progress" style={{ transform: "scaleX(0)" }} />
-      {post.slug === subsidySlug || isLocalDraft(post.slug) ? (
+      {isBilingual(post.slug) ? (
         <article ref={articleRef} className={cn("guide-article", post.slug === inverterGuideSlug && "inverter-article")}>
           {post.slug === subsidySlug && <SubsidyComparison locale={locale} />}
-          {post.slug === inverterGuideSlug && InverterExample && <InverterExample locale={locale} />}
-          {post.slug === controllerGuideSlug && ControllerComparison && <ControllerComparison locale={locale} />}
+          {post.slug === inverterGuideSlug && <InverterExample locale={locale} />}
+          {post.slug === controllerGuideSlug && <ControllerComparison locale={locale} />}
           <div className="blog-rich-content" dangerouslySetInnerHTML={articleHtml} />
         </article>
       ) : (

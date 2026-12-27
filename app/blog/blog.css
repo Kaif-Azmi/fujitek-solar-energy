@@ -223,7 +223,7 @@
 }
 .guide-article { min-width:0; max-width:780px; }
 .subsidy-guide:lang(hi) :is(h1,h2,h3,.story-toc a) { letter-spacing:normal; line-height:1.5; }
-/* PM Surya Ghar article body only */
+/* Interactive guides */
 .subsidy-panel {
   position:relative;
   isolation:isolate;
@@ -483,13 +483,6 @@
 @keyframes subsidy-fill { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
 @keyframes subsidy-zoom { from { transform:scale(1.05); } }
 
-.journal-meta .draft-label {
-  background:#fff3d5;
-  color:#82520a;
-  padding:3px 10px;
-  border-radius:20px;
-  font-weight:600;
-}
 .guide-article .blog-rich-content table {
   width:100%;
   table-layout:fixed;
@@ -737,4 +730,3 @@
   .journal-heading label svg:first-child { display:none; }
   .journal-help { padding-inline:12px; }
 }
-

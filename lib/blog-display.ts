@@ -19,17 +19,15 @@ export const subsidySlug = "pm-surya-ghar-solar-subsidy";
 export const inverterGuideSlug = "how-to-choose-solar-inverter-size-for-home";
 export const controllerGuideSlug = "mppt-vs-pwm-solar-charge-controller";
 
-export function localDraftSlugs() {
-  return process.env.NODE_ENV === "development" ? [controllerGuideSlug, inverterGuideSlug] : [];
-}
+export const bilingualSlugs = [subsidySlug, inverterGuideSlug, controllerGuideSlug] as const;
 
-export function isLocalDraft(slug: string) {
-  return localDraftSlugs().includes(slug);
+export function isBilingual(slug: string) {
+  return bilingualSlugs.some(value => value === slug);
 }
 
 // Only route to a Hindi article when its full translation is available.
 export function articlePath(slug: string, locale: Locale = defaultLocale) {
-  const translated = slug === subsidySlug || isLocalDraft(slug);
+  const translated = isBilingual(slug);
   return withLocalePath(translated ? locale : defaultLocale, `/blog/${slug}`);
 }
 
@@ -104,4 +102,3 @@ export function topicName(category: string, locale: Locale) {
   }
   return category;
 }
-

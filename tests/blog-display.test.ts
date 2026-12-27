@@ -1,42 +1,21 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { articleBody, articleCover, articlePath, blogHref, controllerGuideSlug, inverterGuideSlug, isLocalDraft, localDraftSlugs, parseBlogQuery, subsidySlug } from "@/lib/blog-display";
-import { localGuide, matchingGuides, previewMetadata } from "@/lib/local-blog-preview";
-import { injectHeadingIds, sanitizeBlogHtml } from "@/lib/blog-sanitize";
-import { subsidyHindi } from "@/lib/subsidy-hindi";
+import { describe, expect, it } from "vitest";
+import { articleBody, articleCover, articlePath, controllerGuideSlug, inverterGuideSlug, subsidySlug, blogHref, parseBlogQuery } from "@/lib/blog-display";
 import type { BlogDetailItem } from "@/lib/blog";
 
-describe("Local blog drafts", () => {
-  afterEach(() => { vi.unstubAllEnvs(); });
+import { subsidyHindi } from "@/lib/subsidy-hindi";
+import { inverterHindi } from "@/lib/inverter-hindi";
+import { controllerHindi } from "@/lib/controller-hindi";
+import { injectHeadingIds, sanitizeBlogHtml } from "@/lib/blog-sanitize";
 
-  it("keeps all previews out of production", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    expect(isLocalDraft(inverterGuideSlug)).toBe(false);
-    expect(localDraftSlugs()).toEqual([]);
-    expect(await localGuide("hi", controllerGuideSlug)).toBeNull();
-    expect(await localGuide("hi", inverterGuideSlug)).toBeNull();
-    expect(await localGuide("en", inverterGuideSlug)).toBeNull();
-    expect(await localGuide("en", controllerGuideSlug)).toBeNull();
-  });
-
-  it.each(["en", "hi"] as const)("keeps the %s controller guide local with its comparison and source links", async locale => {
-    vi.stubEnv("NODE_ENV", "development");
-    expect(articlePath(controllerGuideSlug, locale)).toBe(`/${locale}/blog/${controllerGuideSlug}`);
-    expect(await localGuide("en", "../other")).toBeNull();
-    const draft = await localGuide(locale, controllerGuideSlug);
-    expect(draft?.toc).toHaveLength(7);
-    expect(new Set(draft?.toc.map(item => item.id)).size).toBe(7);
-    expect(draft?.contentHtml.match(/<tr>/g)).toHaveLength(5);
-    expect(draft?.contentHtml.match(/href="https:/g)).toHaveLength(2);
-    expect(draft?.contentHtml).toContain(`href="/${locale}/products">MPPT PCU`);
-    expect(draft?.contentHtml).toContain("Voc");
-    expect(draft?.contentHtml).toContain("BMS");
-    expect(draft?.contentHtml).not.toMatch(/SEO settings|Claude|Title tag|Primary keyword/);
-    expect(await previewMetadata(locale, controllerGuideSlug)).toMatchObject({
-      title: { absolute: locale === "hi" ? "MPPT vs PWM सोलर चार्ज कंट्रोलर की तुलना | Fujitek Solar" : "MPPT vs PWM Solar Charge Controller | Fujitek Solar" },
-      robots: { index: false, follow: false }, alternates: null,
-    });
-    const results = await matchingGuides(locale, parseBlogQuery({ q: locale === "hi" ? "सोलर चार्ज कंट्रोलर" : "MPPT vs PWM" }));
-    expect(results.items.map(post => post.slug)).toEqual([controllerGuideSlug]);
+describe("Controller guide", () => {
+  it("links to both editions with unique sections, all comparison rows and sources", () => {
+    expect(articlePath(controllerGuideSlug, "hi")).toBe("/hi/blog/" + controllerGuideSlug);
+    expect(articlePath("other", "hi")).toBe("/en/blog/other");
+    const { html, toc } = injectHeadingIds(sanitizeBlogHtml(controllerHindi.content, { allowTables: true }));
+    expect(new Set(toc.map(item => item.id)).size).toBe(7);
+    expect(html.match(/<tr>/g)).toHaveLength(5);
+    expect(html.match(/href="https:/g)).toHaveLength(2);
+    expect(html).toContain('href="/hi/products">MPPT PCU');
   });
 
   it("allows plain comparison tables only when enabled and strips table attributes", () => {
@@ -45,24 +24,18 @@ describe("Local blog drafts", () => {
     expect(sanitizeBlogHtml(table, { allowTables: true })).toBe("<table><tr><th>PWM</th></tr></table>");
   });
 
-  it.each(["en", "hi"] as const)("provides a complete non-indexable %s preview", async locale => {
-    vi.stubEnv("NODE_ENV", "development");
-    expect(articlePath(inverterGuideSlug, locale)).toBe(`/${locale}/blog/${inverterGuideSlug}`);
-    const draft = await localGuide(locale, inverterGuideSlug);
-    expect(draft?.toc.filter(entry => entry.level === 2)).toHaveLength(10);
-    expect(new Set(draft?.toc.map(entry => entry.id)).size).toBe(16);
-    expect(draft?.contentHtml.match(/href="/g)).toHaveLength(6);
-    expect(draft?.contentHtml).toContain("850 W");
-    expect(draft?.contentHtml).toContain("765 Wh");
-    expect(await previewMetadata(locale, inverterGuideSlug)).toMatchObject({
-      robots: { index: false, follow: false }, alternates: null,
-    });
-    expect((await matchingGuides(locale, parseBlogQuery({ topic: "Cost Planning" }))).items).toEqual([]);
-    expect((await matchingGuides(locale, parseBlogQuery({ q: "550 W" }))).items).toMatchObject([{ slug: inverterGuideSlug }]);
-  });
 });
 
 describe("Blog navigation", () => {
+  it("serves the inverter guide with distinct Hindi headings and safety checks", () => {
+    expect(articlePath(inverterGuideSlug, "hi")).toBe("/hi/blog/" + inverterGuideSlug);
+    const { html, toc } = injectHeadingIds(sanitizeBlogHtml(inverterHindi.content));
+    expect(new Set(toc.map(item => item.id)).size).toBe(16);
+    expect(html).toContain("850 W");
+    expect(html).toContain("765 Wh");
+    expect(html).toContain("बैटरी मैनेजमेंट सिस्टम");
+  });
+
   it("links only translated posts to their Hindi edition", () => {
     expect(articlePath(subsidySlug, "hi")).toBe("/hi/blog/pm-surya-ghar-solar-subsidy");
     expect(articlePath("solar-guide", "hi")).toBe("/en/blog/solar-guide");
@@ -76,6 +49,7 @@ describe("Blog navigation", () => {
     expect(new Set(html.match(/href="https:[^"]+"/g)).size).toBe(4);
     expect(html).toContain("₹85,800");
   });
+
 
   it("retains locale, topic and special characters across result pages", () => {
     const url = new URL(blogHref("hi", {
@@ -115,4 +89,3 @@ describe("Article presentation", () => {
     expect(articleCover("/custom/roof.webp")).toBe("/custom/roof.webp");
   });
 });
-
