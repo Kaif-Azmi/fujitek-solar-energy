@@ -2,12 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BatteryCharging, House, Sun, Zap } from "lucide-react";
+import { ArrowRight, BatteryCharging, HousePlug, IndianRupee, Sun } from "lucide-react";
 import { useTranslation } from "./i18n-provider";
 import PanelExplorer from "./PanelExplorer";
 import "@/app/panel.css";
 
-const icons = [Sun, Zap, BatteryCharging, House];
+const stages = [
+  [Sun, "home.whyChoose.reason1Title"],
+  [HousePlug, "home.whyChoose.reason2Title"],
+  [BatteryCharging, "home.whyChoose.reason3Title"],
+  [IndianRupee, "home.whyChoose.reason4Title"],
+] as const;
 
 export default function SolarGuide({ children }: { children: ReactNode }) {
   const { t, locale } = useTranslation();
@@ -32,20 +37,14 @@ export default function SolarGuide({ children }: { children: ReactNode }) {
             </header>
             <PanelExplorer />
             <div className="guide-details">
-              <ol className="guide-steps">
-                {([1, 2, 3, 4] as const).map((step, i) => {
-                  const Icon = icons[i];
-                  return (
-                    <li key={step}>
-                      <span><Icon size={21} aria-hidden /></span>
-                      <div>
-                        <h3>{t(`home.whyChoose.reason${step}Title`)}</h3>
-                        <p>{t(`home.whyChoose.reason${step}Description`)}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+              <ul className="guide-steps">
+                {stages.map(([Icon, caption]) => (
+                  <li key={caption}>
+                    <Icon size={42} strokeWidth={1.65} aria-hidden />
+                    <span>{t(caption)}</span>
+                  </li>
+                ))}
+              </ul>
               <Link className="home-text-link" href={`/${locale}/products`}>
                 {t("home.whyChoose.primaryCta")} <ArrowRight size={18} aria-hidden />
               </Link>

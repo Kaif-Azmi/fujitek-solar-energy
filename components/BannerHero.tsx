@@ -22,8 +22,7 @@ interface BannerHeroProps {
 }
 
 const HERO_SIZES = "(max-width: 800px) 96vw, (max-width: 1400px) 49vw, 630px";
-const SLIDE_MS = 8000;
-const MODEL_IDLE_MS = 5000;
+const SLIDE_MS = 3500;
 
 const DEFAULT_UI_TEXT: BannerHeroUiText = {
   badge: 'Fujitek Solar Energy',
@@ -100,7 +99,7 @@ export default function BannerHero({
     modelHeld.current = held;
     if (!playing) return;
     if (pending !== undefined) setSlides({ current });
-    scheduleAdvance(MODEL_IDLE_MS);
+    scheduleAdvance(SLIDE_MS);
   }
 
   function openProduct(id: string) {

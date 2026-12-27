@@ -45,6 +45,8 @@ export default function PanelExplorer() {
   const [view, setView] = useState(initial);
   const [status, setStatus] = useState<"loading" | "ready" | "static">("loading");
   const [large, setLarge] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const tapStart = useRef<{ x: number; y: number } | null>(null);
   const [capacity, setCapacity] = useState<Capacity>(3.5);
   const [photos, setPhotos] = useState<PcuPhotos | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -60,6 +62,19 @@ export default function PanelExplorer() {
   const inspect = expanded ? (hi ? "जोड़ें" : "Assemble") : (hi ? "अंदर देखें" : "See inside");
   const sizeLabel = large ? (hi ? "छोटा करें" : "Close large view") : (hi ? "बड़ा करें" : "Enlarge model");
   const hint = hi ? "घुमाने के लिए खींचें" : "Drag to rotate";
+  const tapEnabled = compact && ready && !large;
+  const toggleInside = () => setView(v => ({ ...v, expanded: !v.expanded }));
+  const tapHint = hi
+    ? (expanded ? "जोड़ने के लिए टैप करें" : "अंदर देखने के लिए टैप करें")
+    : (expanded ? "Tap to assemble" : "Tap to see inside");
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 800px), (pointer: coarse) and (max-width: 1024px)");
+    const sync = () => setCompact(mobile.matches);
+    sync();
+    mobile.addEventListener("change", sync);
+    return () => mobile.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const element = canvas.current!;
@@ -150,8 +165,8 @@ export default function PanelExplorer() {
             <ChevronDown size={16} aria-hidden />
           </label>
         ) : <><Box size={20} aria-hidden /><span>{current[1]}</span></>}
-        {ready && <>
-          <button type="button" className="inspect-model" onClick={() => setView({ ...view, expanded: !expanded })}>
+        {ready && !tapEnabled && <>
+          <button type="button" className="inspect-model" onClick={toggleInside}>
             <Layers size={16} aria-hidden />{inspect}
           </button>
           <button type="button" className="size-model" aria-label={sizeLabel} title={sizeLabel}
@@ -165,7 +180,31 @@ export default function PanelExplorer() {
         </>}
       </figcaption>
       <div className="panel-space">
-        <canvas ref={canvas} aria-label={model === 0 && photos ? pcuName(photos.capacity) : current[1]} role="img" />
+        <canvas ref={canvas} aria-label={model === 0 && photos ? pcuName(photos.capacity) : current[1]} role="img"
+          {...(tapEnabled && {
+            role: "button",
+            tabIndex: 0,
+            "aria-expanded": expanded,
+            "aria-label": `${model === 0 && photos ? pcuName(photos.capacity) : current[1]}, ${inspect}`,
+            onPointerDown: event => {
+              tapStart.current = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+            },
+            onPointerMove: event => {
+              const start = tapStart.current;
+              if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) tapStart.current = null;
+            },
+            onPointerCancel: () => { tapStart.current = null; },
+            onClick: event => {
+              if (event.detail === 0 || tapStart.current) toggleInside();
+              tapStart.current = null;
+            },
+            onKeyDown: event => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (!event.repeat) toggleInside();
+              }
+            },
+          })} />
         {!ready && (
           <span className="range-art" aria-hidden>
             <Image src={model === 1 ? "/images/charging-equipment.png" : "/images/solar-components.png"}
@@ -173,7 +212,7 @@ export default function PanelExplorer() {
               style={{ left: model === 2 ? 0 : "-100%", top: 0 }} />
           </span>
         )}
-        {ready && <>
+        {ready && !tapEnabled && <>
           <button className="turn-left" type="button" aria-label={hi ? "बाएँ घुमाएँ" : "Rotate left"}
             onClick={() => viewer.current?.turn(-1)}><RotateCcw size={18} aria-hidden /></button>
           <button className="turn-right" type="button" aria-label={hi ? "दाएँ घुमाएँ" : "Rotate right"}
@@ -183,7 +222,7 @@ export default function PanelExplorer() {
       {ready && <div className="panel-hint" role="status">
         {model === 0 && loadingModel ? (hi ? "मॉडल लोड हो रहा है…" : "Loading model…")
           : model === 0 && loadError ? (hi ? "मॉडल लोड नहीं हुआ" : "Model unavailable")
-          : <><MoveHorizontal size={16} aria-hidden />{hint}</>}
+          : tapEnabled ? `${tapHint} · ${hint}` : <><MoveHorizontal size={16} aria-hidden />{hint}</>}
       </div>}
       <div className="model-options">
         {items.map(([name], i) => (
