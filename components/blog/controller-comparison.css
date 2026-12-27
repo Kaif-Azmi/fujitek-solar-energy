@@ -1,0 +1,77 @@
+.controller-comparison h2 + p { margin-top:10px; font-size:15px; }
+.controller-comparison .capacity-options { gap:5px; }
+.controller-comparison .capacity-options button {
+  display:grid;
+  place-items:center;
+  align-content:center;
+  gap:7px;
+  padding:12px 3px;
+  font-size:14px;
+  line-height:1.45;
+}
+.controller-results {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:14px;
+}
+.controller-result {
+  --accent:#8fcdff;
+  border:1px solid #87c2ff42;
+  background:linear-gradient(145deg,#1863bf55,#1355ac22);
+  border-radius:16px;
+  padding:18px;
+}
+.controller-result + .controller-result {
+  --accent:#7af1d1;
+  background:linear-gradient(145deg,#09867550,#0d918026);
+  border-color:#70ecd53d;
+}
+.controller-flow { display:flex; align-items:center; gap:9px; color:var(--accent); }
+.controller-flow strong {
+  padding:4px 10px;
+  background:var(--accent);
+  border-radius:7px;
+  font-size:15px;
+  letter-spacing:.035em;
+  color:#072949;
+}
+.controller-flow i { flex:1; height:2px; background:#ffffff38; border-radius:4px; }
+.controller-flow i::after {
+  content:"";
+  display:block;
+  width:100%;
+  height:100%;
+  background:currentColor;
+  transform-origin:left;
+}
+.controller-comparison .controller-result p {
+  color:#f3f9ff;
+  margin:14px 0 0;
+  font-size:15px;
+  line-height:1.6;
+}
+.controller-comparison .controller-tip {
+  grid-column:1/-1;
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin:4px 0 0;
+  color:#dceaff;
+}
+.controller-tip svg { flex:none; color:#ffcf68; margin-top:1px; }
+@media (max-width:620px) {
+  .controller-comparison .capacity-options { grid-template-columns:repeat(2,minmax(0,1fr)); margin:16px 0; }
+  .controller-comparison .capacity-options button { padding:9px 3px; }
+  .controller-results { grid-template-columns:1fr; gap:10px; }
+  .controller-result { padding:14px; }
+  .controller-comparison .controller-result p { font-size:14px; margin-top:9px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .controller-comparison .capacity-options button[aria-pressed=true] svg,
+  .controller-comparison .controller-results p { animation:controller-enter .32s ease-out both; }
+  .controller-flow i::after { animation:controller-charge .38s ease-out both; }
+  .controller-flow i:last-of-type::after { animation-delay:.35s; }
+  .controller-flow svg:last-child { animation:controller-enter .3s .62s both; }
+}
+@keyframes controller-charge { from { transform:scaleX(0); } }
+@keyframes controller-enter { from { opacity:.35; transform:translateY(4px); } }

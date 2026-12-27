@@ -4,8 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BlogCard, { ArticleMeta, BlogHelp } from "@/components/blog/BlogCard";
 import BlogContent, { CopyArticleLink } from "@/components/blog/BlogContent";
-import { ArrowLeft } from "lucide-react";
-import { articleBody, articleCover, articlePath, blogHref, blogText, topicName } from "@/lib/blog-display";
+import { ArrowLeft, Languages } from "lucide-react";
+import { articleBody, articleCover, articlePath, blogHref, blogText, controllerGuideSlug, topicName } from "@/lib/blog-display";
 import { defaultLocale, type Locale } from "@/lib/i18n";
 import "../blog.css";
 import JsonLd from "@/components/seo/JsonLd";
@@ -95,22 +95,25 @@ export const revalidate = 900;
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug, locale = defaultLocale } = await params;
   const t = blogText[locale];
-  const post = await getPublishedBlogBySlug(slug);
+  const post = await getPublishedBlogBySlug(slug, locale);
 
   if (!post) {
     notFound();
   }
 
   const body = articleBody(post);
-  const canonicalUrl = toAbsoluteUrl(articlePath(post.slug));
+  const isGuide = post.slug === controllerGuideSlug;
+  const other = locale === "en" ? "hi" : "en";
+  const canonicalUrl = toAbsoluteUrl(articlePath(post.slug, locale));
   const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
-  const relatedPosts = await getRelatedPublishedBlogs(post.category, post.slug, 3);
+  const relatedPosts = await getRelatedPublishedBlogs(post.category, post.slug, 3, locale);
 
   const blogPostingSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": `${canonicalUrl}#blogposting`,
     headline: post.title,
+    inLanguage: isGuide ? locale : defaultLocale,
     description: post.excerpt,
     articleSection: post.category,
     keywords: post.tags.length > 0 ? post.tags.join(", ") : undefined,
@@ -161,7 +164,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   };
 
   return (
-    <div className="journal journal-post">
+    <div className={isGuide ? "journal journal-post subsidy-guide" : "journal journal-post"}>
       <JsonLd data={blogPostingSchema} />
       <JsonLd data={breadcrumbSchema} />
       <section className="story-hero">
@@ -177,6 +180,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </Link>
             <h1 id={body.titleId}>{post.title}</h1>
             <ArticleMeta post={post} locale={locale} />
+            {isGuide && (
+              <Link className="guide-language" href={articlePath(post.slug, other)} hrefLang={other} lang={other}>
+                <Languages size={17} aria-hidden />{other === "hi" ? "हिंदी में पढ़ें" : "Read in English"}
+              </Link>
+            )}
           </div>
           <div className="journal-cover">
             <Image src={articleCover(post.featuredImage)} alt="" fill

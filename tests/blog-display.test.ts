@@ -1,6 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { articleBody, articleCover, blogHref, parseBlogQuery } from "@/lib/blog-display";
+import { articleBody, articleCover, articlePath, controllerGuideSlug, blogHref, parseBlogQuery } from "@/lib/blog-display";
 import type { BlogDetailItem } from "@/lib/blog";
+
+import { controllerHindi } from "@/lib/controller-hindi";
+import { injectHeadingIds, sanitizeBlogHtml } from "@/lib/blog-sanitize";
+
+describe("Controller guide", () => {
+  it("links to both editions with unique sections, all comparison rows and sources", () => {
+    expect(articlePath(controllerGuideSlug, "hi")).toBe("/hi/blog/" + controllerGuideSlug);
+    expect(articlePath("other", "hi")).toBe("/en/blog/other");
+    const { html, toc } = injectHeadingIds(sanitizeBlogHtml(controllerHindi.content, { allowTables: true }));
+    expect(new Set(toc.map(item => item.id)).size).toBe(7);
+    expect(html.match(/<tr>/g)).toHaveLength(5);
+    expect(html.match(/href="https:/g)).toHaveLength(2);
+    expect(html).toContain('href="/hi/products">MPPT PCU');
+  });
+
+  it("allows plain comparison tables only when enabled and strips table attributes", () => {
+    const table = '<table style="color:red"><tr><th onclick="bad()">PWM</th></tr></table>';
+    expect(sanitizeBlogHtml(table)).toBe("PWM");
+    expect(sanitizeBlogHtml(table, { allowTables: true })).toBe("<table><tr><th>PWM</th></tr></table>");
+  });
+
+});
 
 describe("Blog navigation", () => {
   it("retains locale, topic and special characters across result pages", () => {
@@ -41,4 +63,3 @@ describe("Article presentation", () => {
     expect(articleCover("/custom/roof.webp")).toBe("/custom/roof.webp");
   });
 });
-

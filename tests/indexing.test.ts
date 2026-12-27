@@ -46,6 +46,14 @@ describe("public discovery", () => {
     expect(robots().sitemap).toBe(origin + "/sitemap.xml");
   });
 
+  it("includes a second article URL only when the full Hindi edition exists", async () => {
+    const slug = "mppt-vs-pwm-solar-charge-controller";
+    const updatedAt = "2026-12-27T09:28:36.185Z";
+    published.mockResolvedValueOnce([{ slug, updatedAt }, { slug: "other", updatedAt }]);
+    const articles = (await sitemap()).map(item => item.url).filter(url => url.includes("/blog/"));
+    expect(articles).toEqual([origin + "/en/blog/" + slug, origin + "/hi/blog/" + slug, origin + "/en/blog/other"]);
+  });
+
   it("can still serve the static URLs when the article query fails", async () => {
     published.mockRejectedValueOnce(new Error("database unavailable"));
     const log = vi.spyOn(console, "error").mockImplementation(() => {});

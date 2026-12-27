@@ -15,9 +15,10 @@ export function parseBlogQuery(params: BlogQuery) {
 
 export type BlogFilters = ReturnType<typeof parseBlogQuery>;
 
-// Posts have a single body. Only the blog index and navigation are translated.
-export function articlePath(slug: string) {
-  return withLocalePath(defaultLocale, `/blog/${slug}`);
+export const controllerGuideSlug = "mppt-vs-pwm-solar-charge-controller";
+
+export function articlePath(slug: string, locale: Locale = defaultLocale) {
+  return withLocalePath(slug === controllerGuideSlug ? locale : defaultLocale, `/blog/${slug}`);
 }
 
 export function blogHref(locale: Locale, filters: Partial<BlogFilters> = {}) {
@@ -84,9 +85,9 @@ export const blogText = {
 
 export function topicName(category: string, locale: Locale) {
   if (locale === "hi") {
+    if (category === "Charge Controllers") return "चार्ज कंट्रोलर";
     if (category === "Inverter Systems") return "इन्वर्टर सिस्टम";
     if (category === "Cost Planning") return "लागत का अनुमान";
   }
   return category;
 }
-

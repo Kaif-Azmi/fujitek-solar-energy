@@ -2,6 +2,9 @@ import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import BlogModel, { DEFAULT_BLOG_AUTHOR, type Blog } from "@/models/Blog";
 import { siteSeo } from "@/lib/seo";
+import { controllerGuideSlug } from "@/lib/blog-display";
+import { controllerHindi } from "@/lib/controller-hindi";
+import { defaultLocale, type Locale } from "@/lib/i18n";
 import {
   calculateReadTime,
   injectHeadingIds,
@@ -15,6 +18,7 @@ export const BLOG_PAGE_SIZE = 6;
 export const ADMIN_BLOG_PAGE_SIZE = 10;
 
 type BlogQueryOptions = {
+  locale?: Locale;
   page?: number;
   limit?: number;
   category?: string;
@@ -112,6 +116,10 @@ function toIsoDate(value?: Date | null) {
   return value ? value.toISOString() : null;
 }
 
+function localize(post: BlogLean, locale: Locale) {
+  return locale === "hi" && post.slug === controllerGuideSlug ? { ...post, ...controllerHindi } : post;
+}
+
 function toBlogListItem(post: BlogLean): BlogListItem {
   return {
     id: post._id.toString(),
@@ -134,7 +142,11 @@ async function ensureBlogModelReady() {
   await connectDB();
 
   if (!blogIndexPromise) {
-    blogIndexPromise = BlogModel.createIndexes().then(() => undefined);
+    blogIndexPromise = BlogModel.createIndexes().then(() => undefined).catch(error => {
+      // A temporary connection failure should not break every subsequent blog request.
+      blogIndexPromise = null;
+      throw error;
+    });
   }
 
   await blogIndexPromise;
@@ -154,9 +166,15 @@ function getPublishedFilter(options: BlogQueryOptions = {}) {
     filter.tags = { $in: [options.tag.trim().toLowerCase()] };
   }
 
-  if (options.search?.trim()) {
-    const match = { $regex: escapeRegex(options.search.trim()), $options: "i" };
-    filter.$or = [{ title: match }, { excerpt: match }, { category: match }, { tags: match }];
+  const search = options.search?.trim();
+  if (search) {
+    const match = { $regex: escapeRegex(search), $options: "i" };
+    const fields: Record<string, unknown>[] = [{ title: match }, { excerpt: match }, { category: match }, { tags: match }];
+    if (options.locale === "hi" && [controllerHindi.title, controllerHindi.excerpt, ...controllerHindi.tags]
+      .some(text => text.includes(search))) {
+      fields.push({ slug: controllerGuideSlug });
+    }
+    filter.$or = fields;
   }
 
   return filter;
@@ -186,7 +204,7 @@ export async function getPublishedBlogPage(options: BlogQueryOptions = {}) {
     .lean<BlogLean[]>();
 
   return {
-    items: items.map(toBlogListItem),
+    items: items.map(post => toBlogListItem(localize(post, options.locale ?? defaultLocale))),
     total,
     currentPage,
     totalPages,
@@ -194,7 +212,7 @@ export async function getPublishedBlogPage(options: BlogQueryOptions = {}) {
   };
 }
 
-export async function getPublishedBlogBySlug(slug: string): Promise<BlogDetailItem | null> {
+export async function getPublishedBlogBySlug(slug: string, locale: Locale = defaultLocale): Promise<BlogDetailItem | null> {
   await ensureBlogModelReady();
 
   const post = await BlogModel.findOne({
@@ -205,16 +223,17 @@ export async function getPublishedBlogBySlug(slug: string): Promise<BlogDetailIt
 
   if (!post) return null;
 
-  const sanitized = sanitizeBlogHtml(post.content);
+  const localized = localize(post, locale);
+  const sanitized = sanitizeBlogHtml(localized.content, { allowTables: true });
   const { html, toc } = injectHeadingIds(sanitized);
   return {
-    ...toBlogListItem(post),
+    ...toBlogListItem(localized),
     contentHtml: html,
     toc,
   };
 }
 
-export async function getRelatedPublishedBlogs(category: string, excludeSlug: string, limit = 3) {
+export async function getRelatedPublishedBlogs(category: string, excludeSlug: string, limit = 3, locale: Locale = defaultLocale) {
   await ensureBlogModelReady();
   const safeLimit = parsePositiveNumber(limit, 3, 6);
   const publishedFilter = { isPublished: true, publishedAt: { $ne: null, $lte: new Date() } };
@@ -229,7 +248,7 @@ export async function getRelatedPublishedBlogs(category: string, excludeSlug: st
     .lean<BlogLean[]>();
 
   if (sameCategory.length >= safeLimit) {
-    return sameCategory.map(toBlogListItem);
+    return sameCategory.map(post => toBlogListItem(localize(post, locale)));
   }
 
   const fallback = await BlogModel.find({
@@ -241,7 +260,7 @@ export async function getRelatedPublishedBlogs(category: string, excludeSlug: st
     .limit(safeLimit - sameCategory.length)
     .lean<BlogLean[]>();
 
-  return [...sameCategory, ...fallback].map(toBlogListItem);
+  return [...sameCategory, ...fallback].map(post => toBlogListItem(localize(post, locale)));
 }
 
 export async function getPublishedBlogSlugs() {
@@ -374,7 +393,7 @@ async function resolveUniqueSlug(baseInput: string, currentId?: string) {
 export async function createAdminBlog(input: BlogUpsertInput) {
   await ensureBlogModelReady();
 
-  const cleanContent = sanitizeBlogHtml(input.content);
+  const cleanContent = sanitizeBlogHtml(input.content, { allowTables: true });
   const cleanExcerpt = stripHtml(input.excerpt);
   const slugCandidate = input.slug?.trim() || input.title;
 
@@ -407,7 +426,7 @@ export async function updateAdminBlog(id: string, input: BlogUpsertInput) {
   doc.title = input.title.trim();
   doc.slug = await resolveUniqueSlug(input.slug?.trim() || input.title, id);
   doc.excerpt = stripHtml(input.excerpt);
-  doc.content = sanitizeBlogHtml(input.content);
+  doc.content = sanitizeBlogHtml(input.content, { allowTables: true });
   doc.featuredImage = input.featuredImage.trim();
   doc.category = input.category.trim();
   doc.tags = normalizeTags(input.tags);

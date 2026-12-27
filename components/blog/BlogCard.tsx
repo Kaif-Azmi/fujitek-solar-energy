@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, Headphones } from "lucide-react";
 import { formatBlogDate, type BlogListItem } from "@/lib/blog";
-import { articleCover, articlePath, blogText, topicName } from "@/lib/blog-display";
+import { articleCover, articlePath, blogText, controllerGuideSlug, topicName } from "@/lib/blog-display";
 import type { Locale } from "@/lib/i18n";
 
 type Props = { post: BlogListItem; locale: Locale };
@@ -20,7 +20,7 @@ export function ArticleMeta({ post, locale }: Props) {
 
 export default function BlogCard({ post, locale, eager }: Props & { eager?: boolean }) {
   return (
-    <article className="blog-card">
+    <article className={post.slug === controllerGuideSlug ? "blog-card subsidy-card" : "blog-card"}>
       <div className="journal-cover">
         <Image src={articleCover(post.featuredImage)} alt="" fill sizes="(max-width: 760px) 90vw, 600px"
           quality={72} loading={eager ? "eager" : "lazy"} />
@@ -29,7 +29,7 @@ export default function BlogCard({ post, locale, eager }: Props & { eager?: bool
       <div className="journal-summary">
         <ArticleMeta post={post} locale={locale} />
         <h3>
-          <Link href={articlePath(post.slug)}>{post.title}</Link>
+          <Link href={articlePath(post.slug, locale)}>{post.title}</Link>
         </h3>
         <p>{post.excerpt}</p>
         <span>{blogText[locale].read} <ArrowRight size={17} aria-hidden /></span>

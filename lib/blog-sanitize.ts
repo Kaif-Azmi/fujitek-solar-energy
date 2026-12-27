@@ -98,7 +98,9 @@ function sanitizeAnchorAttributes(rawAttributes: string) {
   return attributes.length > 0 ? ` ${attributes.join(" ")}` : "";
 }
 
-export function sanitizeBlogHtml(input: string) {
+const TABLE_TAGS = new Set(["table", "thead", "tbody", "tr", "th", "td"]);
+
+export function sanitizeBlogHtml(input: string, options: { allowTables?: boolean } = {}) {
   const value = String(input || "").replace(/\u0000/g, "");
   const withoutBlocked = stripDisallowedBlocks(value).replace(/<!--[\s\S]*?-->/g, "");
 
@@ -106,7 +108,7 @@ export function sanitizeBlogHtml(input: string) {
     const tag = tagName.toLowerCase();
     const isClosingTag = full.startsWith("</");
 
-    if (!ALLOWED_TAGS.has(tag)) return "";
+    if (!ALLOWED_TAGS.has(tag) && !(options.allowTables && TABLE_TAGS.has(tag))) return "";
     if (isClosingTag) return `</${tag}>`;
     if (tag === "br" || tag === "hr") return `<${tag}>`;
     if (tag === "a") return `<a${sanitizeAnchorAttributes(rawAttributes)}>`;

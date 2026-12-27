@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Check, ChevronDown, Link2, List } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
-import { blogText } from "@/lib/blog-display";
+import ControllerComparison from "./ControllerComparison";
+import { blogText, controllerGuideSlug } from "@/lib/blog-display";
 import type { BlogDetailItem } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
@@ -196,7 +197,14 @@ export default function BlogContent({ post, locale }: BlogContentProps) {
         </aside>
       )}
       <div aria-hidden ref={progressRef} className="story-progress" style={{ transform: "scaleX(0)" }} />
-      <article ref={articleRef} className="blog-rich-content" dangerouslySetInnerHTML={articleHtml} />
+      {post.slug === controllerGuideSlug ? (
+        <article ref={articleRef} className="guide-article">
+          <ControllerComparison locale={locale} />
+          <div className="blog-rich-content" dangerouslySetInnerHTML={articleHtml} />
+        </article>
+      ) : (
+        <article ref={articleRef} className="blog-rich-content" dangerouslySetInnerHTML={articleHtml} />
+      )}
     </div>
   );
 }

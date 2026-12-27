@@ -118,7 +118,7 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
       itemListElement: items.map((post, index) => ({
         "@type": "ListItem",
         position: (currentPage - 1) * BLOG_PAGE_SIZE + index + 1,
-        url: toAbsoluteUrl(articlePath(post.slug)),
+        url: toAbsoluteUrl(articlePath(post.slug, locale)),
         name: post.title,
       })),
     },

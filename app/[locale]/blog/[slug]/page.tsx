@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articleCover, articlePath } from "@/lib/blog-display";
+import { articleCover, controllerGuideSlug } from "@/lib/blog-display";
 import BlogPostPage from "@/app/blog/[slug]/page";
 import { getPublishedBlogBySlug, getPublishedBlogSlugs, toAbsoluteUrl } from "@/lib/blog";
 import { siteSeo } from "@/lib/seo";
@@ -16,10 +16,10 @@ type LocalizedBlogPostPageProps = {
 };
 
 export async function generateStaticParams() {
-  const slugs = await getPublishedBlogSlugs();
+  const published = await getPublishedBlogSlugs();
 
   return locales.flatMap((locale) =>
-    slugs.map((slug) => ({
+    published.map((slug) => ({
       locale,
       slug,
     })),
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
 
   if (!isLocale(locale)) return {};
 
-  const post = await getPublishedBlogBySlug(slug);
+  const post = await getPublishedBlogBySlug(slug, locale);
 
   if (!post) {
     return {
@@ -51,9 +51,10 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
   const title = post.metaTitle || `${post.title} | ${siteSeo.name}`;
   const description = post.metaDescription || post.excerpt;
   const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
+  const translated = post.slug === controllerGuideSlug;
   const base = buildLocalizedMetadata({
-    locale: defaultLocale,
-    pathname: articlePath(post.slug),
+    locale: translated ? locale : defaultLocale,
+    pathname: `/blog/${post.slug}`,
     title,
     description,
     keywords: Array.from(new Set([...post.tags, post.category, "solar blog", "rooftop solar"])),
@@ -61,12 +62,13 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
 
   return {
     ...base,
-    alternates: { canonical: base.alternates?.canonical },
+    title: translated ? { absolute: title } : base.title,
+    alternates: translated ? base.alternates : { canonical: base.alternates?.canonical },
     authors: [{ name: post.author }],
     category: post.category,
     openGraph: {
       ...base.openGraph,
-      alternateLocale: undefined,
+      ...(!translated && { alternateLocale: undefined }),
       type: "article",
       authors: [post.author],
       section: post.category,
