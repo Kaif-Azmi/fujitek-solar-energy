@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Solar Inverter Size for Home: How to Choose (India Guide)</title>
+<meta name="description" content="Choose the right solar inverter size for your home: running load, watts vs VA, starting surge, battery voltage and backup, with a worked example.">
+<meta name="author" content="Fujitek Solar">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.75 "Segoe UI",Arial,sans-serif;color:#344967}
+.wrap{width:min(92%,1140px);margin:auto}
+.top,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{min-height:74px;font-size:14px;font-weight:600;color:#385377}
+.top img{width:158px;max-width:47%}
+header{background:linear-gradient(125deg,#f1f7ff,#dff5fa);border-block:1px solid #dce7f0}
+.hero{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:5%;padding-block:42px}
+.cover{width:100%;border-radius:20px;box-shadow:0 10px 32px #1036681a}
+.topic{display:inline-block;background:white;color:#154a93;font-weight:600;font-size:14px;border:1px solid #bcd5f5;border-radius:24px;padding:4px 14px}
+h1,h2,h3,strong{color:#0b274c}
+h1{font-size:clamp(29px,3.3vw,45px);letter-spacing:-.038em;line-height:1.16;margin:16px 0 20px;text-wrap:balance}
+.meta{justify-content:flex-start;font-size:15px;flex-wrap:wrap}
+main.wrap{display:grid;grid-template-columns:27% minmax(0,1fr);align-items:start;gap:5%;padding:48px 0 80px}
+nav{border:1px solid #dce5ef;border-radius:18px;padding:20px;box-shadow:0 5px 20px #234c8210;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
+nav ol{padding:0;list-style:none;margin:10px 0 0}
+a{color:#1254bd;text-underline-offset:3px}
+nav a{display:block;color:#3b516d;font-size:14px;line-height:1.48;text-decoration:none;padding:8px;border-radius:9px}
+nav a:hover,nav a:focus{background:#eaf3ff;color:#104ace}
+article{min-width:0;overflow-wrap:anywhere}
+h2,h3{letter-spacing:-.024em;line-height:1.32;text-wrap:pretty;scroll-margin-top:20px}
+h2{font-size:clamp(23px,2.3vw,28px);margin:36px 0 16px;border-top:1px solid #dce5ef;padding-top:28px}
+h3{font-size:20px;margin:26px 0 6px}
+p{margin:0 0 16px}
+article>p:first-child{font-size:1.17em;color:#132f56}
+blockquote{margin:20px 0;padding:16px 20px;background:#edf5ff;border-left:4px solid #1866d8;border-radius:0 13px 13px 0}
+blockquote strong{color:#154a93}
+article ul,article ol{padding-left:23px}
+article li{padding-left:6px;margin-bottom:8px}
+li::marker{color:#145cd4;font-weight:650}
+h3:first-of-type+ul{padding:0;list-style:none;border-radius:14px;border:1px solid #d8e4f1;overflow:hidden}
+h3:first-of-type+ul li{margin:0;padding:10px 18px;font-variant-numeric:tabular-nums}
+h3:first-of-type+ul li+li{border-top:1px solid #d8e4f1}
+h3:first-of-type+ul strong{display:inline-block;min-width:140px}
+h3:first-of-type+ul+p{background:#eafaf5;padding:14px 18px;border-radius:12px}
+h3:first-of-type+ul+p strong{color:#096653}
+@media(max-width:820px){main.wrap,.hero{display:block}.hero{padding:26px 0}.cover{margin-top:20px}nav{position:static;max-height:none;margin-bottom:28px}main.wrap{padding:24px 0}body{font-size:16px}h3:first-of-type+ul strong{min-width:auto}}
+@media print{nav,.cover{display:none}main.wrap,.hero{display:block;padding:12px 0}body{font-size:11pt}h2,h3{break-after:avoid}li,blockquote{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap top"><img src="../../public/images/logos/fujitek-solar-energy-logo.svg" alt="Fujitek Solar"><span>Draft for review</span></div>
+<header><div class="wrap hero">
+<div><span class="topic">Inverter Systems</span><h1>How to Choose the Right Solar Inverter Size for Your Home</h1>
+<div class="meta">By Fujitek Solar <span>·</span> 8 min read</div></div>
+<img class="cover" src="../../public/images/inverter-guide.png" alt="Rooftop solar panels and a wall-mounted inverter">
+</div></header>
+<main class="wrap">
+<nav aria-label="In this article"><strong>In this article</strong><ol>
+<li><a href="#which-appliances-do-you-want-to-run-during-a-power-cut">Which appliances do you want to run during a power cut?</a></li>
+<li><a href="#how-do-you-convert-watts-to-va-and-kva">How do you convert watts to VA and kVA?</a></li>
+<li><a href="#can-the-inverter-start-your-refrigerator-or-pump">Can the inverter start your refrigerator or pump?</a></li>
+<li><a href="#how-much-spare-capacity-should-you-allow">How much spare capacity should you allow?</a></li>
+<li><a href="#should-you-choose-a-12-v-24-v-or-48-v-inverter">Should you choose a 12 V, 24 V or 48 V inverter?</a></li>
+<li><a href="#how-long-will-a-150-ah-battery-last-at-550-w">How long will a 150 Ah battery last at 550 W?</a></li>
+<li><a href="#will-rooftop-solar-work-when-the-grid-goes-down">Will rooftop solar work when the grid goes down?</a></li>
+<li><a href="#what-should-you-check-on-a-solar-inverter-datasheet">What should you check on a solar inverter datasheet?</a></li>
+<li><a href="#frequently-asked-questions">Frequently asked questions</a></li>
+<li><a href="#need-help-sizing-your-system">Need help sizing your system?</a></li>
+</ol></nav>
+<article>
+<p>Your fans, lights and TV are running smoothly during a power cut. Then the fridge compressor starts and the inverter trips. How can that happen when the appliances add up to just 550 W?</p>
+<p><strong>To size a home solar inverter for backup, add the loads that run together, check both watts and VA, then allow for the biggest likely starting surge.</strong> Check that the inverter can deliver that output in summer heat. Work out battery capacity separately for the hours of backup you need.</p>
+<p>Here’s how to do it for a small home in India, including what to look for if you’re considering a 1 kVA inverter.</p>
+<h2 id="which-appliances-do-you-want-to-run-during-a-power-cut">Which appliances do you want to run during a power cut?</h2>
+<p>Picture a typical evening without grid power. Would you keep the fridge and all the fans on? Could the water pump start while they’re running? Write down the busiest combination you expect to use.</p>
+<p>Read the electrical input rating on each appliance or in its manual. Multiply by the number you’ll use at once. If the load varies, ask your installer to measure it. A monthly electricity bill tells you how much energy you used over time, but it can’t tell you which appliances were on together.</p>
+<h3 id="worked-example-for-a-550-w-home-load">Worked example for a 550 W home load</h3>
+<ul>
+<li><strong>Fans</strong> — 240 W combined</li>
+<li><strong>Lights</strong> — 60 W combined</li>
+<li><strong>TV</strong> — 100 W</li>
+<li><strong>Refrigerator</strong> — 150 W while the compressor is running</li>
+</ul>
+<p><strong>Total running load = 240 + 60 + 100 + 150 = 550 W.</strong></p>
+<p>These are illustrative figures. Replace them with your own appliance ratings. If you can leave the geyser, iron, induction cooktop or air conditioner off the backup circuit, you may be able to choose a smaller inverter.</p>
+<h2 id="how-do-you-convert-watts-to-va-and-kva">How do you convert watts to VA and kVA?</h2>
+<p>Watts (W) measure real power. Volt-amperes (VA) measure the apparent power the inverter must supply. <strong>1 kVA = 1,000 VA.</strong> The link between the two ratings is the load’s power factor.</p>
+<blockquote><strong>Apparent power (VA) = real power (W) ÷ power factor</strong></blockquote>
+<p>For the same 550 W of appliances, changing the assumed power factor changes the answer.</p>
+<ul>
+<li><strong>At a power factor of 0.9</strong> — 550 ÷ 0.9 ≈ <strong>611 VA</strong></li>
+<li><strong>At a power factor of 0.8</strong> — 550 ÷ 0.8 ≈ <strong>688 VA</strong></li>
+</ul>
+<p>These are two assumptions for the combined load. The actual power factor depends on which appliances are running. If you’re choosing between two models, ask your installer to measure the combined load in both W and VA.</p>
+<p>A <strong>1 kVA</strong> label tells you the apparent power rating. It doesn’t promise 1,000 W of continuous output. Check the model’s continuous watt and VA limits in backup mode. Your load must fit within both.</p>
+<h2 id="can-the-inverter-start-your-refrigerator-or-pump">Can the inverter start your refrigerator or pump?</h2>
+<p>In our example, the fans, lights and TV already draw <strong>400 W</strong>. Suppose the fridge briefly needs three times its 150 W running power to start. That puts the fridge alone at 450 W during startup.</p>
+<blockquote><strong>Starting demand = 400 W + 450 W = 850 W</strong> for that moment.</blockquote>
+<p>During startup, use 450 W in place of the fridge’s usual 150 W. Adding it to the full 550 W would count the fridge twice.</p>
+<p>The three-times multiplier is just an example. Actual starting current and duration vary. A motor’s power factor can also change as it starts, so the 850 W estimate alone cannot establish the required surge VA. Ask for the appliance’s starting current or VA and how long it lasts. Compare those figures, along with the other running loads, against the inverter’s surge rating <strong>and its duration</strong>. Include overlapping starts if the pump and fridge could restart together.</p>
+<h2 id="how-much-spare-capacity-should-you-allow">How much spare capacity should you allow?</h2>
+<p>If you’re planning to add a second fridge or a pump, include it in the load list now. Then ask how much continuous power the inverter can supply at the temperature where it will be installed.</p>
+<p>For example, <a href="https://www.victronenergy.com/inverters-chargers/help-me-choose">Victron’s inverter/charger guide</a> describes full continuous output up to 25 °C for its own units, with output decreasing at higher temperatures. Other models can behave differently. Check the exact model’s temperature derating chart and the ventilation clearances in its manual, especially for Indian summers.</p>
+<p>For a rough first estimate, inverter manufacturer PRAFLUX suggests multiplying the estimated VA by <strong>1.2 to 1.5</strong> for mixed loads. Using the unrounded 550 ÷ 0.8 calculation, that gives roughly <strong>825 to 1,031 VA</strong>. This is a planning shortcut. It isn’t a universal sizing standard and cannot confirm motor starting performance or replace the temperature check.</p>
+<h2 id="should-you-choose-a-12-v-24-v-or-48-v-inverter">Should you choose a 12 V, 24 V or 48 V inverter?</h2>
+<p>For a battery-based system, the inverter’s DC input must match the battery bank. Common nominal voltages include 12 V, 24 V and 48 V. Higher voltage reduces the current needed for the same output power at the same efficiency.</p>
+<p>Assume the inverter is 85% efficient while supplying our 550 W load from the battery alone.</p>
+<ul>
+<li><strong>12 V bank</strong> — 550 ÷ (12 × 0.85) ≈ <strong>54 A</strong></li>
+<li><strong>24 V bank</strong> — 550 ÷ (24 × 0.85) ≈ <strong>27 A</strong></li>
+</ul>
+<p>These are estimates at nominal voltage. Current can rise as battery voltage falls and when a motor starts. Have a qualified installer check the battery’s discharge limits, its battery management system where fitted, the charger settings, cables and protective devices for running and surge conditions.</p>
+<h2 id="how-long-will-a-150-ah-battery-last-at-550-w">How long will a 150 Ah battery last at 550 W?</h2>
+<p>The inverter may start the fridge easily, yet the battery could run down before the power returns. To estimate backup time, use the usable energy of the whole battery bank.</p>
+<blockquote><strong>Backup hours ≈ voltage × amp-hours × usable fraction × inverter efficiency ÷ average load in watts</strong></blockquote>
+<p>Take a 12 V, 150 Ah battery. For illustration, assume you can use 50% of its nominal energy, the inverter is 85% efficient and the load stays at 550 W with no solar contribution.</p>
+<ol>
+<li><strong>Nominal energy</strong> — 12 V × 150 Ah = 1,800 Wh.</li>
+<li><strong>Usable battery energy</strong> — 1,800 × 0.50 = 900 Wh.</li>
+<li><strong>Estimated energy delivered to appliances</strong> — 900 × 0.85 = 765 Wh.</li>
+<li><strong>Estimated backup</strong> — 765 ÷ 550 ≈ <strong>1.4 hours</strong>, or about 1 hour 23 minutes.</li>
+</ol>
+<p>If you need two hours at that same load, your appliances need about <strong>1,100 Wh</strong>. That’s more than the 765 Wh in this example. You could reduce the backup load or ask your installer about a battery bank with more usable energy.</p>
+<p>The 50% usable fraction and 85% efficiency are illustrative assumptions. Check the battery maker’s recommended discharge limit and <a href="https://www.victronenergy.com/media/pg/BMV-702/en/battery-capacity-and-peukert-exponent.html">capacity at the expected discharge rate</a>. Battery chemistry, age, temperature, inverter losses and the fridge cycling on and off all affect actual backup time.</p>
+<h2 id="will-rooftop-solar-work-when-the-grid-goes-down">Will rooftop solar work when the grid goes down?</h2>
+<p>A conventional grid-tied system generally shuts down during an outage for safety, even in bright sunlight. If you want power during cuts, ask which circuits the system can supply while safely isolated from the grid. For backup after sunset, you’ll also need compatible storage or another energy source.</p>
+<p>The <a href="https://www.energy.gov/cmei/systems/solar-integration-inverters-and-grid-services-basics">US Department of Energy’s guide to solar inverters</a> explains the technical principle. In India, ask your electricity distribution company (DISCOM) and a qualified installer which connection, net-metering, safety and product certification requirements apply to your home.</p>
+<p>If your main goal is to reduce bills while the grid is available, the 550 W backup calculation won’t size your entire rooftop system. Your installer should also consider the solar array, local conditions and permitted grid connection. See <a href="https://www.fujiteksolar.com/en/blog/on-grid-vs-off-grid-vs-hybrid-solar-inverter-difference">how on-grid, off-grid and hybrid solar inverters differ</a>.</p>
+<h2 id="what-should-you-check-on-a-solar-inverter-datasheet">What should you check on a solar inverter datasheet?</h2>
+<p>Before comparing prices, ask for the exact model number and datasheet. Take these questions to the supplier.</p>
+<ul>
+<li><strong>Continuous output</strong> — Can it supply your simultaneous load in both W and VA at the expected operating temperature?</li>
+<li><strong>Starting surge</strong> — How much power and current can it supply, and for how long?</li>
+<li><strong>Battery compatibility</strong> — Does it support your bank voltage, battery chemistry, charging requirements and discharge current?</li>
+<li><strong>Solar input</strong> — Do the proposed panel strings stay within the maximum DC voltage, operating current, short-circuit current and permitted PV power limits? Ask the installer to check cold-weather open-circuit voltage and the operating voltage range of each maximum power point tracker (MPPT).</li>
+<li><strong>Backup operation</strong> — Which outlets stay live during a power cut, and what limits apply to the backup output?</li>
+</ul>
+<p>When you <a href="https://www.fujiteksolar.com/en/products">compare Fujitek solar inverters</a>, use the kVA, battery voltage and MPPT details to narrow your shortlist. Ask for the remaining specifications before choosing a model.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="what-size-solar-inverter-do-i-need-for-my-home">What size solar inverter do I need for my home?</h3>
+<p>Start with the largest group of appliances you’ll run together. Check the continuous W and VA, motor starting demand and available output in hot weather. For backup, also check the battery’s power and energy limits.</p>
+<h3 id="is-a-1-kva-inverter-enough-for-a-550-w-load">Is a 1 kVA inverter enough for a 550 W load?</h3>
+<p>It may be. Both illustrative running loads, 611 VA and 688 VA, are below 1,000 VA. You still need to confirm the inverter’s usable watt rating, startup capacity, surge duration and performance at the installation temperature.</p>
+<h3 id="can-i-run-an-air-conditioner-or-water-pump-on-a-solar-inverter">Can I run an air conditioner or water pump on a solar inverter?</h3>
+<p>Only if the system can handle the exact appliance’s running and starting demand alongside your other loads. For battery backup, confirm that the battery can supply the required current too.</p>
+<h3 id="does-a-bigger-inverter-give-longer-backup">Does a bigger inverter give longer backup?</h3>
+<p>A higher kVA rating alone won’t extend backup time. More usable battery energy or a lower average load can extend runtime. Some larger inverters also draw more power when idle.</p>
+<h3 id="is-24-v-better-than-12-v-for-home-backup">Is 24 V better than 12 V for home backup?</h3>
+<p>At the same power and efficiency, moving from 12 V to 24 V halves the estimated current. The right choice depends on the inverter, charger and battery bank being compatible with each other.</p>
+<h2 id="need-help-sizing-your-system">Need help sizing your system?</h2>
+<p>Write down the appliances you want to keep running, their input ratings, which ones might start together and the backup hours you need. If you already own panels or batteries, include photos of their labels.</p>
+<p><a href="https://www.fujiteksolar.com/en/contact">Share your appliance list with Fujitek Solar</a> for help comparing options. Have a qualified professional confirm the final system design and wiring.</p>
+</article>
+</main>
+</body>
+</html>

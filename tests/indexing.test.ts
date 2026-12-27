@@ -47,7 +47,7 @@ describe("public discovery", () => {
   });
 
   it("includes a second article URL only when the full Hindi edition exists", async () => {
-    const slug = "mppt-vs-pwm-solar-charge-controller";
+    const slug = "pm-surya-ghar-solar-subsidy";
     const updatedAt = "2026-12-27T09:28:36.185Z";
     published.mockResolvedValueOnce([{ slug, updatedAt }, { slug: "other", updatedAt }]);
     const articles = (await sitemap()).map(item => item.url).filter(url => url.includes("/blog/"));

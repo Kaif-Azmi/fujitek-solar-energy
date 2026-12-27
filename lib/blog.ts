@@ -2,8 +2,8 @@ import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import BlogModel, { DEFAULT_BLOG_AUTHOR, type Blog } from "@/models/Blog";
 import { siteSeo } from "@/lib/seo";
-import { controllerGuideSlug } from "@/lib/blog-display";
-import { controllerHindi } from "@/lib/controller-hindi";
+import { subsidySlug } from "@/lib/blog-display";
+import { subsidyHindi } from "@/lib/subsidy-hindi";
 import { defaultLocale, type Locale } from "@/lib/i18n";
 import {
   calculateReadTime,
@@ -117,7 +117,7 @@ function toIsoDate(value?: Date | null) {
 }
 
 function localize(post: BlogLean, locale: Locale) {
-  return locale === "hi" && post.slug === controllerGuideSlug ? { ...post, ...controllerHindi } : post;
+  return locale === "hi" && post.slug === subsidySlug ? { ...post, ...subsidyHindi } : post;
 }
 
 function toBlogListItem(post: BlogLean): BlogListItem {
@@ -170,9 +170,9 @@ function getPublishedFilter(options: BlogQueryOptions = {}) {
   if (search) {
     const match = { $regex: escapeRegex(search), $options: "i" };
     const fields: Record<string, unknown>[] = [{ title: match }, { excerpt: match }, { category: match }, { tags: match }];
-    if (options.locale === "hi" && [controllerHindi.title, controllerHindi.excerpt, ...controllerHindi.tags]
+    if (options.locale === "hi" && [subsidyHindi.title, subsidyHindi.excerpt, ...subsidyHindi.tags]
       .some(text => text.includes(search))) {
-      fields.push({ slug: controllerGuideSlug });
+      fields.push({ slug: subsidySlug });
     }
     filter.$or = fields;
   }
@@ -224,7 +224,7 @@ export async function getPublishedBlogBySlug(slug: string, locale: Locale = defa
   if (!post) return null;
 
   const localized = localize(post, locale);
-  const sanitized = sanitizeBlogHtml(localized.content, { allowTables: true });
+  const sanitized = sanitizeBlogHtml(localized.content);
   const { html, toc } = injectHeadingIds(sanitized);
   return {
     ...toBlogListItem(localized),
@@ -393,7 +393,7 @@ async function resolveUniqueSlug(baseInput: string, currentId?: string) {
 export async function createAdminBlog(input: BlogUpsertInput) {
   await ensureBlogModelReady();
 
-  const cleanContent = sanitizeBlogHtml(input.content, { allowTables: true });
+  const cleanContent = sanitizeBlogHtml(input.content);
   const cleanExcerpt = stripHtml(input.excerpt);
   const slugCandidate = input.slug?.trim() || input.title;
 
@@ -426,7 +426,7 @@ export async function updateAdminBlog(id: string, input: BlogUpsertInput) {
   doc.title = input.title.trim();
   doc.slug = await resolveUniqueSlug(input.slug?.trim() || input.title, id);
   doc.excerpt = stripHtml(input.excerpt);
-  doc.content = sanitizeBlogHtml(input.content, { allowTables: true });
+  doc.content = sanitizeBlogHtml(input.content);
   doc.featuredImage = input.featuredImage.trim();
   doc.category = input.category.trim();
   doc.tags = normalizeTags(input.tags);

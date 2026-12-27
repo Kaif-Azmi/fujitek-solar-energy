@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, Headphones } from "lucide-react";
 import { formatBlogDate, type BlogListItem } from "@/lib/blog";
-import { articleCover, articlePath, blogText, controllerGuideSlug, topicName } from "@/lib/blog-display";
+import { articleCover, articlePath, blogText, isLocalDraft, subsidySlug, topicName } from "@/lib/blog-display";
 import type { Locale } from "@/lib/i18n";
 
 type Props = { post: BlogListItem; locale: Locale };
@@ -10,9 +10,13 @@ type Props = { post: BlogListItem; locale: Locale };
 export function ArticleMeta({ post, locale }: Props) {
   return (
     <div className="journal-meta">
-      <time dateTime={post.publishedAt}>
-        <CalendarDays size={15} aria-hidden />{formatBlogDate(post.publishedAt, locale)}
-      </time>
+      {isLocalDraft(post.slug) ? (
+        <span className="draft-label">{locale === "hi" ? "स्थानीय ड्राफ़्ट" : "Local draft"}</span>
+      ) : (
+        <time dateTime={post.publishedAt}>
+          <CalendarDays size={15} aria-hidden />{formatBlogDate(post.publishedAt, locale)}
+        </time>
+      )}
       <span><Clock3 size={15} aria-hidden />{parseInt(post.readTime, 10)} {blogText[locale].min}</span>
     </div>
   );
@@ -20,7 +24,7 @@ export function ArticleMeta({ post, locale }: Props) {
 
 export default function BlogCard({ post, locale, eager }: Props & { eager?: boolean }) {
   return (
-    <article className={post.slug === controllerGuideSlug ? "blog-card subsidy-card" : "blog-card"}>
+    <article className={post.slug === subsidySlug || isLocalDraft(post.slug) ? "blog-card subsidy-card" : "blog-card"}>
       <div className="journal-cover">
         <Image src={articleCover(post.featuredImage)} alt="" fill sizes="(max-width: 760px) 90vw, 600px"
           quality={72} loading={eager ? "eager" : "lazy"} />

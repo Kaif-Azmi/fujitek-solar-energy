@@ -11,6 +11,7 @@ import "./blog.css";
 import JsonLd from "@/components/seo/JsonLd";
 import { BLOG_PAGE_SIZE, getPublishedBlogCategories, getPublishedBlogPage, toAbsoluteUrl } from "@/lib/blog";
 import { siteSeo } from "@/lib/seo";
+import { matchingGuides } from "@/lib/local-blog-preview";
 
 type BlogPageProps = {
   searchParams: Promise<BlogQuery>;
@@ -91,10 +92,15 @@ export const revalidate = 900;
 
 export default async function BlogPage({ searchParams, locale = defaultLocale }: BlogPageProps) {
   const filters = parseBlogQuery(await searchParams);
-  const [{ items, currentPage, totalPages, total }, categories] = await Promise.all([
-    getPublishedBlogPage({ ...filters, limit: BLOG_PAGE_SIZE }),
+  const [{ items: published, currentPage, totalPages, total }, categories, drafts] = await Promise.all([
+    getPublishedBlogPage({ ...filters, locale, limit: BLOG_PAGE_SIZE }),
     getPublishedBlogCategories(),
+    matchingGuides(locale, filters),
   ]);
+  const items = [...published];
+  if (filters.oldest && currentPage === totalPages) items.push(...drafts.items.reverse());
+  if (!filters.oldest && currentPage === 1) items.unshift(...drafts.items);
+  const topics = Array.from(new Set([...categories, ...drafts.topics]));
   const t = blogText[locale];
   const pageUrl = (page: number) => blogHref(locale, { ...filters, page });
   if (filters.page !== currentPage) redirect(pageUrl(currentPage));
@@ -115,7 +121,7 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
     },
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: items.map((post, index) => ({
+      itemListElement: published.map((post, index) => ({
         "@type": "ListItem",
         position: (currentPage - 1) * BLOG_PAGE_SIZE + index + 1,
         url: toAbsoluteUrl(articlePath(post.slug, locale)),
@@ -170,7 +176,7 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
         </div>
       </section>
       <section className="energy-container">
-        <BlogTools filters={filters} categories={categories} total={total} locale={locale} />
+        <BlogTools filters={filters} categories={topics} total={total + drafts.items.length} locale={locale} />
         {items.length > 0 && (
           <div className="journal-grid">
             {items.map((post, index) => (

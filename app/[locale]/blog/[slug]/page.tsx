@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articleCover, controllerGuideSlug } from "@/lib/blog-display";
+import { articleCover, isLocalDraft, localDraftSlugs, subsidySlug } from "@/lib/blog-display";
+import { previewMetadata } from "@/lib/local-blog-preview";
 import BlogPostPage from "@/app/blog/[slug]/page";
 import { getPublishedBlogBySlug, getPublishedBlogSlugs, toAbsoluteUrl } from "@/lib/blog";
 import { siteSeo } from "@/lib/seo";
@@ -16,10 +17,11 @@ type LocalizedBlogPostPageProps = {
 };
 
 export async function generateStaticParams() {
+  // The locale layout requires an explicit route even for a development preview.
   const published = await getPublishedBlogSlugs();
 
   return locales.flatMap((locale) =>
-    published.map((slug) => ({
+    [...published, ...localDraftSlugs()].map((slug) => ({
       locale,
       slug,
     })),
@@ -30,6 +32,7 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
   const { locale, slug } = await params;
 
   if (!isLocale(locale)) return {};
+  if (isLocalDraft(slug)) return previewMetadata(locale, slug);
 
   const post = await getPublishedBlogBySlug(slug, locale);
 
@@ -51,7 +54,7 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
   const title = post.metaTitle || `${post.title} | ${siteSeo.name}`;
   const description = post.metaDescription || post.excerpt;
   const imageUrl = toAbsoluteUrl(articleCover(post.featuredImage));
-  const translated = post.slug === controllerGuideSlug;
+  const translated = post.slug === subsidySlug;
   const base = buildLocalizedMetadata({
     locale: translated ? locale : defaultLocale,
     pathname: `/blog/${post.slug}`,
@@ -62,7 +65,6 @@ export async function generateMetadata({ params }: LocalizedBlogPostPageProps): 
 
   return {
     ...base,
-    title: translated ? { absolute: title } : base.title,
     alternates: translated ? base.alternates : { canonical: base.alternates?.canonical },
     authors: [{ name: post.author }],
     category: post.category,

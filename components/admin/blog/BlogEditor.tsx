@@ -146,7 +146,7 @@ export default function BlogEditor({ blogId }: BlogEditorProps) {
 
   const metaTitleCount = useMemo(() => form.metaTitle.trim().length, [form.metaTitle]);
   const metaDescriptionCount = useMemo(() => form.metaDescription.trim().length, [form.metaDescription]);
-  const previewHtml = useMemo(() => sanitizeBlogHtml(form.content, { allowTables: true }), [form.content]);
+  const previewHtml = useMemo(() => sanitizeBlogHtml(form.content), [form.content]);
 
   function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));

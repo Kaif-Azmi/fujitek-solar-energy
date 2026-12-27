@@ -15,10 +15,22 @@ export function parseBlogQuery(params: BlogQuery) {
 
 export type BlogFilters = ReturnType<typeof parseBlogQuery>;
 
+export const subsidySlug = "pm-surya-ghar-solar-subsidy";
+export const inverterGuideSlug = "how-to-choose-solar-inverter-size-for-home";
 export const controllerGuideSlug = "mppt-vs-pwm-solar-charge-controller";
 
+export function localDraftSlugs() {
+  return process.env.NODE_ENV === "development" ? [controllerGuideSlug, inverterGuideSlug] : [];
+}
+
+export function isLocalDraft(slug: string) {
+  return localDraftSlugs().includes(slug);
+}
+
+// Only route to a Hindi article when its full translation is available.
 export function articlePath(slug: string, locale: Locale = defaultLocale) {
-  return withLocalePath(slug === controllerGuideSlug ? locale : defaultLocale, `/blog/${slug}`);
+  const translated = slug === subsidySlug || isLocalDraft(slug);
+  return withLocalePath(translated ? locale : defaultLocale, `/blog/${slug}`);
 }
 
 export function blogHref(locale: Locale, filters: Partial<BlogFilters> = {}) {
@@ -32,6 +44,7 @@ export function blogHref(locale: Locale, filters: Partial<BlogFilters> = {}) {
 
 // Substitute only these legacy uploads. Any new cover chosen in the editor takes precedence.
 export function articleCover(source: string) {
+  if (source.endsWith("/fujitek/blog/pm-surya-ghar-solar-subsidy.webp")) return "/images/surya-ghar-rooftop.webp";
   if (source.endsWith("/kwah2jm2fdglnjabtrhl.webp")) return "/images/inverter-guide.png";
   if (source.endsWith("/pq70tblvxmy3w8zg8a3i.webp")) return "/images/installation-guide.png";
   return source;
@@ -85,9 +98,10 @@ export const blogText = {
 
 export function topicName(category: string, locale: Locale) {
   if (locale === "hi") {
-    if (category === "Charge Controllers") return "चार्ज कंट्रोलर";
     if (category === "Inverter Systems") return "इन्वर्टर सिस्टम";
+    if (category === "Charge Controllers") return "चार्ज कंट्रोलर";
     if (category === "Cost Planning") return "लागत का अनुमान";
   }
   return category;
 }
+
