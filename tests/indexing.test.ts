@@ -108,7 +108,7 @@ describe("public discovery", () => {
     }
   });
 
-  it.each(["/sitemap.xml", "/robots.txt", "/favicon.ico"])("does not localize %s", async path => {
+  it.each(["/sitemap.xml", "/robots.txt", "/favicon.ico", "/favicon-96x96.png", "/apple-touch-icon.png", "/manifest.webmanifest"])("does not localize %s", async path => {
     const result = await middleware(new NextRequest(origin + path));
     expect(result.headers.get("location")).toBeNull();
     expect(result.headers.get("set-cookie")).toBeNull();
