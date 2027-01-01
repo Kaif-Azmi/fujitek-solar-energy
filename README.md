@@ -22,7 +22,24 @@ CLOUDINARY_API_KEY=...
 CLOUDINARY_API_SECRET=...
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=... # optional
 NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=... # optional
+NEXT_PUBLIC_GA_ID=... # optional GA4 web stream measurement ID, set before building
 ```
+
+## SEO and analytics rollout
+
+- Build with `npm run build`. Check `/sitemap.xml` against the published blog list. Static pages and translated guides should have matching English, Hindi and default links in both XML and HTML.
+- After deployment, check the hosting redirect from `https://fujiteksolar.com/en/services` to `https://www.fujiteksolar.com/en/services`. The application uses 308 for the host change. Language selection at `/services` uses a temporary redirect based on visitor preference.
+- In Search Console, run live URL inspections for `/en/services` and `/hi/services`. Check rendering, the selected canonical and crawl access. Request indexing for each eligible URL and monitor the next crawl. Validate catalog markup against the displayed prices and model links. Active listings give no stock information.
+- The 2025 installation guide keeps its original URL and price tables. The public site corrects the conflicting 2026 snippets while the headline still says 2025. Update the source fields in the blog editor when the guide is revised.
+- Review the repeated SEO promotion links from the audit against any commissioned link placements and the Search Console manual actions report before deciding on removals. No disavowal is included.
+
+### GA4 verification
+
+The public site loads the tag only in production on `https://www.fujiteksolar.com` with a configured measurement ID. Leave the ID unset to disable it. Global Privacy Control and Do Not Track disable the loader. Storage and advertising consent default to denied. Google may receive cookieless pings. No consent banner is added. Connect consent updates from the site's consent manager before allowing analytics storage.
+
+1. In the GA4 web stream, disable automatic history-based page views, site search, form interactions and outbound link tracking to avoid duplicate counts or collecting query strings. The app records one `page_view` per public pathname change.
+2. Use Tag Assistant and DebugView to verify `select_item` for model details, `quote_start` on the first form edit, `phone_click` and `whatsapp_click`. Check that the custom events contain no form values or messaging URLs.
+3. Mark `generate_lead` as a key event. Confirm one event after a successful quote submission or confirmed advisor callback with `lead_source` set to `contact_form` or `advisor`. A failed request or validation error should produce none.
 
 ## Admin Auth
 

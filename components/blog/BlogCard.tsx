@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, Headphones } from "lucide-react";
 import { formatBlogDate, type BlogListItem } from "@/lib/blog";
-import { articleCover, articlePath, blogText, isBilingual, topicName } from "@/lib/blog-display";
+import {
+  articleCover, articlePath, blogText, controllerGuideSlug, gridSlug, inverterGuideSlug, isBilingual, topicName,
+} from "@/lib/blog-display";
+import type { Service } from "@/app/services/content";
 import type { Locale } from "@/lib/i18n";
 
 type Props = { post: BlogListItem; locale: Locale };
@@ -38,8 +41,15 @@ export default function BlogCard({ post, locale, eager }: Props & { eager?: bool
   );
 }
 
-export function BlogHelp({ locale }: { locale: Locale }) {
+const guideServices: Partial<Record<string, Service["id"]>> = {
+  [gridSlug]: "solar-inverters",
+  [inverterGuideSlug]: "solar-inverters",
+  [controllerGuideSlug]: "charge-controllers",
+};
+
+export function BlogHelp({ locale, slug }: { locale: Locale; slug?: string }) {
   const t = blogText[locale];
+  const section = slug && guideServices[slug];
   return (
     <section className="journal-help">
       <Headphones size={32} aria-hidden />
@@ -49,7 +59,7 @@ export function BlogHelp({ locale }: { locale: Locale }) {
           {t.contact} <ArrowRight size={17} aria-hidden />
         </Link>
         <Link href={`/${locale}/products`}>{t.products}</Link>
-        <Link href={`/${locale}/services`}>{t.services}</Link>
+        <Link href={`/${locale}/services${section ? "#" + section : ""}`}>{t.services}</Link>
       </div>
     </section>
   );

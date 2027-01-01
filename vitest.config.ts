@@ -10,7 +10,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    setupFiles: ['./tests/setup.ts'],
+    // Only integrations import the temporary database. Never inherit the site's URI.
+    env: { MONGODB_URI: '' },
     isolate: true,
     coverage: {
       reporter: ['text', 'lcov'],

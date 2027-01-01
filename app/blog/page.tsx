@@ -11,6 +11,7 @@ import "./blog.css";
 import JsonLd from "@/components/seo/JsonLd";
 import { BLOG_PAGE_SIZE, getPublishedBlogCategories, getPublishedBlogPage, toAbsoluteUrl } from "@/lib/blog";
 import { siteSeo } from "@/lib/seo";
+import { WEBSITE_ID } from "@/lib/structured-data";
 
 type BlogPageProps = {
   searchParams: Promise<BlogQuery>;
@@ -104,15 +105,11 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "@id": `${collectionPageUrl}#webpage`,
-    name: "Solar Energy Blog & Insights",
-    description:
-      "Expert solar articles on installation, inverter planning, maintenance, and project economics for homes and businesses.",
+    name: `${t.title} ${t.highlight}`,
+    description: t.intro,
+    inLanguage: locale,
     url: collectionPageUrl,
-    isPartOf: {
-      "@type": "WebSite",
-      name: siteSeo.name,
-      url: siteSeo.url,
-    },
+    isPartOf: { "@id": WEBSITE_ID },
     mainEntity: {
       "@type": "ItemList",
       itemListElement: items.map((post, index) => ({
@@ -131,13 +128,13 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: locale === "hi" ? "होम" : "Home",
         item: toAbsoluteUrl(`/${locale}`),
       },
       {
         "@type": "ListItem",
         position: 2,
-        name: "Blog",
+        name: locale === "hi" ? "ब्लॉग" : "Blog",
         item: toAbsoluteUrl(blogHref(locale)),
       },
       ...(currentPage > 1
@@ -145,7 +142,7 @@ export default async function BlogPage({ searchParams, locale = defaultLocale }:
             {
               "@type": "ListItem",
               position: 3,
-              name: `Page ${currentPage}`,
+              name: `${locale === "hi" ? "पेज" : "Page"} ${currentPage}`,
               item: collectionPageUrl,
             },
           ]

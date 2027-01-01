@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { articleBody, articleCover, articlePath, controllerGuideSlug, inverterGuideSlug, subsidySlug, blogHref, parseBlogQuery } from "@/lib/blog-display";
+import {
+  articleBody, articleCover, articlePath, controllerGuideSlug, costSlug, inverterGuideSlug,
+  subsidySlug, blogHref, parseBlogQuery, publicArticleMetadata,
+} from "@/lib/blog-display";
 import type { BlogDetailItem } from "@/lib/blog";
 
 import { subsidyHindi } from "@/lib/subsidy-hindi";
@@ -11,6 +14,21 @@ import { gridHindi, restoreGridTable } from "@/lib/grid-hindi";
 import { capacities, priceRange, prices } from "@/lib/solar-costs";
 
 describe("System comparisons", () => {
+  it("matches the historical cost guide and respects subsequent editorial changes", () => {
+    const guide = {
+      title: "Solar System Installation Cost in India 2025", slug: costSlug,
+      metaTitle: "Solar System Cost in India 2026 – Full Price Guide",
+      metaDescription: "Solar system cost in India 2026: On-grid ₹82K–5.25L",
+    };
+    const en = publicArticleMetadata(guide);
+    expect(en.metaTitle).toContain("2025");
+    expect(en.metaDescription).toContain("2025");
+    expect(publicArticleMetadata({ ...guide, ...costHindi }).metaTitle).toBe(costHindi.metaTitle);
+    const edited = { metaTitle: "Edited guide", metaDescription: "2025 estimates vs 2026 quotes" };
+    expect(publicArticleMetadata({ ...guide, ...edited })).toEqual(edited);
+    expect(publicArticleMetadata({ ...guide, title: "New 2026 edition" }).metaTitle).toBe(guide.metaTitle);
+  });
+
   it("keeps the original historical price coverage and Indian number formatting", () => {
     expect(capacities).toEqual([1, 2, 3, 5, 8, 10]);
     expect(prices[8]).toEqual([[395, 440], null, null]);

@@ -11,15 +11,14 @@ import { getDb } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 import { getOptimizedCloudinaryUrl } from "@/lib/image";
 import { getProductListSchema } from "@/lib/structured-data";
+import { describeProduct, type Product } from "@/lib/catalog";
 import { defaultLocale, withLocalePath, type Locale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n-server";
-
-type ProductCategory = "Panel" | "Inverter" | "Battery" | "EV Charger";
 
 type ProductDoc = {
   _id: ObjectId;
   name: string;
-  category: ProductCategory;
+  category: Product["category"];
   price: number;
   imageUrl: string;
   publicId: string;
@@ -55,22 +54,17 @@ type ProductsPageProps = {
 export default async function ProductsPage({ locale = defaultLocale }: ProductsPageProps = {}) {
   const products = await getActiveProducts();
   const t = await getTranslator(locale);
-  const productListSchema =
-    products.length > 0
-      ? getProductListSchema(
-          products.map((product) => ({
-            id: product.id,
-            name: product.name,
-            category: product.category,
-            price: product.price,
-            image: product.imageUrl,
-          })),
-        )
-      : null;
+  const labels = {
+    Panel: t("productsPage.card.categoryPanel"),
+    Inverter: t("productsPage.card.categoryInverter"),
+    Battery: t("productsPage.card.categoryBattery"),
+    "EV Charger": t("productsPage.card.categoryEvCharger"),
+  };
+  const models = products.map(product => describeProduct(product, labels[product.category], locale));
 
   return (
     <div className="catalog">
-      {productListSchema ? <JsonLd data={productListSchema} /> : null}
+      {models.length ? <JsonLd data={getProductListSchema(models, locale)} /> : null}
       <section className="catalog-hero">
         <div className="solar-horizon" aria-hidden />
         <div className="energy-container">
@@ -92,7 +86,7 @@ export default async function ProductsPage({ locale = defaultLocale }: ProductsP
       </section>
 
       <div className="energy-container">
-        {products.length ? <ProductGrid products={products} /> : (
+        {models.length ? <ProductGrid models={models} /> : (
           <div className="catalog-empty">
             <h2>{t("productsPage.empty.title")}</h2>
             <p>{t("productsPage.empty.description")}</p>

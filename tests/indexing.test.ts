@@ -42,6 +42,13 @@ describe("public discovery", () => {
     const entries = await sitemap();
     expect(entries.map(e => e.url).sort()).toEqual([...staticUrls, origin + "/en/blog/solar-guide"].sort());
     expect(entries.find(e => e.url.endsWith(post.slug))?.lastModified).toEqual(new Date(post.updatedAt));
+    expect(entries.find(e => e.url.endsWith(post.slug))?.alternates).toBeUndefined();
+    for (const entry of entries.filter(e => staticUrls.includes(e.url))) {
+      const path = new URL(entry.url).pathname.slice(3);
+      expect(entry.alternates?.languages).toEqual({
+        "en-IN": origin + "/en" + path, "hi-IN": origin + "/hi" + path, "x-default": origin + "/en" + path,
+      });
+    }
     expect(entries.filter(e => staticUrls.includes(e.url)).every(e => !e.lastModified)).toBe(true);
     expect(robots().sitemap).toBe(origin + "/sitemap.xml");
   });
@@ -55,8 +62,14 @@ describe("public discovery", () => {
   ])("includes both editions for %s", async slug => {
     const updatedAt = "2026-12-27T09:28:36.185Z";
     published.mockResolvedValueOnce([{ slug, updatedAt }, { slug: "other", updatedAt }]);
-    const articles = (await sitemap()).map(item => item.url).filter(url => url.includes("/blog/"));
-    expect(articles).toEqual([origin + "/en/blog/" + slug, origin + "/hi/blog/" + slug, origin + "/en/blog/other"]);
+    const articles = (await sitemap()).filter(item => item.url.includes("/blog/"));
+    const en = origin + "/en/blog/" + slug;
+    const hi = origin + "/hi/blog/" + slug;
+    expect(articles.map(item => item.url)).toEqual([en, hi, origin + "/en/blog/other"]);
+    for (const entry of articles.slice(0, 2)) {
+      expect(entry.alternates?.languages).toEqual({ "en-IN": en, "hi-IN": hi, "x-default": en });
+    }
+    expect(articles[2].alternates).toBeUndefined();
   });
 
   it("can still serve the static URLs when the article query fails", async () => {
@@ -91,7 +104,7 @@ describe("public discovery", () => {
     }
   });
 
-  it.each(["/", "/contact", "/blog"])("keeps %s language negotiation and reciprocal metadata", async path => {
+  it.each(["/", "/contact", "/blog", "/services", "/products", "/about"])("keeps %s language negotiation and reciprocal metadata", async path => {
     const suffix = path === "/" ? "" : path;
     for (const locale of ["en", "hi"] as const) {
       const response = await middleware(new NextRequest(origin + path, { headers: { "accept-language": locale } }));

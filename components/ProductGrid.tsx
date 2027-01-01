@@ -3,13 +3,15 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpDown, ChevronDown, Columns2, LayoutGrid, Search, X } from "lucide-react";
-import ProductCard, { describeProduct, QuoteLink, type Model, type Product } from "./ProductCard";
+import ProductCard, { QuoteLink } from "./ProductCard";
+import type { Model } from "@/lib/catalog";
 import { useTranslation } from "./i18n-provider";
+import { trackInteraction } from "@/lib/analytics";
 
 const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, "");
 
-export default function ProductGrid({ products }: { products: Product[] }) {
-  const { locale, t } = useTranslation();
+export default function ProductGrid({ models }: { models: Model[] }) {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
@@ -17,17 +19,15 @@ export default function ProductGrid({ products }: { products: Product[] }) {
   const [selected, setSelected] = useState<Model | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
+  function openModel(model: Model) {
+    setSelected(model);
+    trackInteraction({ name: "select_item", productId: model.id });
+  }
+
   useEffect(() => {
     if (selected) dialog.current?.showModal();
   }, [selected]);
 
-  const labels = {
-    Panel: t("productsPage.card.categoryPanel"),
-    Inverter: t("productsPage.card.categoryInverter"),
-    Battery: t("productsPage.card.categoryBattery"),
-    "EV Charger": t("productsPage.card.categoryEvCharger"),
-  };
-  const models = products.map(product => describeProduct(product, labels[product.category], locale));
   const singleCategory = models.every(model => model.category === models[0].category);
   const byVoltage = singleCategory && models.some(model => model.voltage);
   const filterKey = (model: Model) => byVoltage ? model.voltage : model.categoryLabel;
@@ -110,7 +110,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                 {visible.map(model => (
                   <tr key={model.id}>
                     <th scope="row">
-                      <button type="button" aria-haspopup="dialog" onClick={() => setSelected(model)}>
+                      <button type="button" aria-haspopup="dialog" onClick={() => openModel(model)}>
                         {model.name}
                       </button>
                     </th>
@@ -127,7 +127,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
         ) : (
           <div className="catalog-grid">
             {visible.map(model => (
-              <ProductCard key={model.id} model={model} onOpen={() => setSelected(model)} />
+              <ProductCard key={model.id} model={model} onOpen={() => openModel(model)} />
             ))}
           </div>
         )}

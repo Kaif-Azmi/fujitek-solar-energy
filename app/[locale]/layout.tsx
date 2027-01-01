@@ -1,4 +1,5 @@
 import RevealObserver from "@/components/RevealObserver";
+import Analytics from "@/components/Analytics";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../energy.css";
@@ -51,6 +52,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const messages = await getMessages(locale);
   return (
     <I18nProvider locale={locale} messages={messages}>
+      <Analytics />
       <Header />
       <RevealObserver />
       <main className="energy-site">{children}</main>

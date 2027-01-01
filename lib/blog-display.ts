@@ -27,6 +27,20 @@ export function isBilingual(slug: string) {
   return bilingualSlugs.some(value => value === slug);
 }
 
+// The original cost guide still quotes 2025 prices. Keep new editorial metadata intact.
+export function publicArticleMetadata(post: Pick<BlogDetailItem, "slug" | "title" | "metaTitle" | "metaDescription">) {
+  const { metaTitle, metaDescription } = post;
+  if (post.slug !== costSlug || !post.title.includes("2025")) return { metaTitle, metaDescription };
+  return {
+    metaTitle: metaTitle === "Solar System Cost in India 2026 – Full Price Guide"
+      ? "Solar System Cost in India (2025) | 1 kW to 10 kW"
+      : metaTitle,
+    metaDescription: metaDescription?.startsWith("Solar system cost in India 2026: On-grid ₹82K")
+      ? "Compare 2025 installation estimates for on-grid, off-grid and hybrid solar systems in India, from 1 kW to 10 kW. Request a current quote before buying."
+      : metaDescription,
+  };
+}
+
 // Only route to a Hindi article when its full translation is available.
 export function articlePath(slug: string, locale: Locale = defaultLocale) {
   const translated = isBilingual(slug);

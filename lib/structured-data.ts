@@ -1,14 +1,10 @@
 import { siteSeo } from "@/lib/seo";
+import { withLocalePath, type Locale } from "@/lib/i18n";
+import type { ServicesContent } from "@/app/services/content";
+import { productAnchor, type Model } from "@/lib/catalog";
 
-type ProductSchemaInput = {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  image: string;
-};
-
-const ORG_ID = `${siteSeo.url}#organization`;
+export const ORG_ID = `${siteSeo.url}#organization`;
+export const WEBSITE_ID = `${siteSeo.url}#website`;
 const LOCAL_BUSINESS_ID = `${siteSeo.url}#local-business`;
 
 function getSameAsLinks() {
@@ -73,29 +69,57 @@ export function getWebsiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_ID,
     url: siteSeo.url,
     name: siteSeo.name,
     publisher: {
       "@id": ORG_ID,
     },
-    inLanguage: "en-IN",
+    inLanguage: ["en-IN", "hi-IN"],
   };
 }
 
-export function getProductListSchema(products: ProductSchemaInput[]) {
+export function getServiceListSchema({ hero, services }: ServicesContent, locale: Locale) {
+  const url = siteSeo.url + withLocalePath(locale, "/services");
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Fujitek Solar Products",
+    url,
+    name: `${hero.title} ${hero.highlight}`,
+    itemListElement: services.map((service, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Service",
+        "@id": `${url}#${service.id}`,
+        url: `${url}#${service.id}`,
+        name: service.title,
+        description: service.description,
+        provider: { "@id": ORG_ID },
+        areaServed: siteSeo.business.areaServed,
+      },
+    })),
+  };
+}
+
+export function getProductListSchema(products: Model[], locale: Locale) {
+  const url = siteSeo.url + withLocalePath(locale, "/products");
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    url,
+    name: locale === "hi" ? "फुजीटेक सोलर उत्पाद" : "Fujitek Solar Products",
     itemListElement: products.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
         "@type": "Product",
-        "@id": `${siteSeo.url}/products#${product.id}`,
+        "@id": `${siteSeo.url}#${productAnchor(product.id)}`,
+        url: `${url}#${productAnchor(product.id)}`,
         name: product.name,
-        category: product.category,
-        image: product.image,
+        category: product.categoryLabel,
+        description: [product.categoryLabel, product.rating, product.voltage, product.tech].filter(Boolean).join(" · "),
+        image: product.imageUrl,
         brand: {
           "@type": "Brand",
           name: siteSeo.name,
@@ -104,8 +128,8 @@ export function getProductListSchema(products: ProductSchemaInput[]) {
           "@type": "Offer",
           priceCurrency: "INR",
           price: product.price,
-          availability: "https://schema.org/InStock",
-          url: `${siteSeo.url}/products`,
+          seller: { "@id": ORG_ID },
+          url: `${url}#${productAnchor(product.id)}`,
         },
       },
     })),

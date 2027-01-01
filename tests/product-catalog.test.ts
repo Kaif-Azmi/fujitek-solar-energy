@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { describeProduct, type Product } from "@/components/ProductCard";
+import { describeProduct, type Product } from "@/lib/catalog";
+import { getProductListSchema, ORG_ID } from "@/lib/structured-data";
+import JsonLd from "@/components/seo/JsonLd";
 
 const inverter: Product = {
   id: "sample",
@@ -10,6 +12,24 @@ const inverter: Product = {
 };
 
 describe("Catalog specifications", () => {
+  it.each(["en", "hi"] as const)("links offers to the %s catalog without guessing stock", locale => {
+    const category = locale === "hi" ? "सोलर इन्वर्टर" : "Solar inverters";
+    const list = getProductListSchema([describeProduct(inverter, category, locale)], locale);
+    const { item } = list.itemListElement[0];
+    expect(item.description).toBe(`${category} · 2.5 KVA · 24 V · MPPT`);
+    expect(item.url).toBe(`https://www.fujiteksolar.com/${locale}/products#product-sample`);
+    expect(item.offers).toEqual({
+      "@type": "Offer", priceCurrency: "INR", price: inverter.price, url: item.url, seller: { "@id": ORG_ID },
+    });
+  });
+
+  it("preserves CMS text without allowing it to close a JSON-LD script", () => {
+    const data = { name: "Model </script><b>2</b>" };
+    const html = JsonLd({ data }).props.dangerouslySetInnerHTML.__html;
+    expect(html).not.toContain("<");
+    expect(JSON.parse(html)).toEqual(data);
+  });
+
   it("separates a decimal power rating from the battery voltage", () => {
     expect(describeProduct(inverter, "Solar inverters", "en")).toMatchObject({
       voltage: "24 V",

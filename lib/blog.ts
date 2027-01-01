@@ -4,7 +4,7 @@ import BlogModel, { DEFAULT_BLOG_AUTHOR, type Blog } from "@/models/Blog";
 import { siteSeo } from "@/lib/seo";
 import { inverterHindi } from "@/lib/inverter-hindi";
 import { controllerHindi } from "@/lib/controller-hindi";
-import { controllerGuideSlug, costSlug, gridSlug, inverterGuideSlug, subsidySlug } from "@/lib/blog-display";
+import { controllerGuideSlug, costSlug, gridSlug, inverterGuideSlug, publicArticleMetadata, subsidySlug } from "@/lib/blog-display";
 import { gridHindi, restoreGridTable } from "@/lib/grid-hindi";
 import { costHindi } from "@/lib/cost-hindi";
 import { subsidyHindi } from "@/lib/subsidy-hindi";
@@ -146,8 +146,7 @@ function toBlogListItem(post: BlogLean): BlogListItem {
     updatedAt: post.updatedAt.toISOString(),
     author: post.author || DEFAULT_BLOG_AUTHOR,
     readTime: calculateReadTime(post.content),
-    metaTitle: post.metaTitle,
-    metaDescription: post.metaDescription,
+    ...publicArticleMetadata(post),
   };
 }
 

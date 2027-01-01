@@ -33,7 +33,7 @@ export type Translator = <K extends TranslationKey>(
   values?: TranslationValues,
 ) => string;
 
-const hrefLangByLocale: Record<Locale, string> = {
+export const hrefLangByLocale: Record<Locale, string> = {
   en: "en-IN",
   hi: "hi-IN",
 };
@@ -167,6 +167,18 @@ export function detectRequestLocale(request: NextRequest): Locale {
   return detectLocaleFromAcceptLanguage(request.headers.get("accept-language"));
 }
 
+export function languageAlternates(pathname: string) {
+  const languages = Object.fromEntries(
+    locales.map((entryLocale) => [
+      hrefLangByLocale[entryLocale],
+      absoluteUrl(withLocalePath(entryLocale, pathname)),
+    ]),
+  ) as Record<string, string>;
+
+  languages["x-default"] = absoluteUrl(withLocalePath(defaultLocale, pathname));
+  return languages;
+}
+
 export function buildLocalizedMetadata(options: {
   locale: Locale;
   pathname: string;
@@ -178,15 +190,6 @@ export function buildLocalizedMetadata(options: {
   const localizedPath = withLocalePath(locale, pathname);
   const ogImageUrl = absoluteUrl("/images/solar_panels.webp");
 
-  const languages = Object.fromEntries(
-    locales.map((entryLocale) => [
-      hrefLangByLocale[entryLocale],
-      absoluteUrl(withLocalePath(entryLocale, pathname)),
-    ]),
-  ) as Record<string, string>;
-
-  languages["x-default"] = absoluteUrl(withLocalePath(defaultLocale, pathname));
-
   return {
     metadataBase: new URL(getSiteUrl()),
     title: /Fujitek Solar Energy|फुजीटेक सोलर एनर्जी/i.test(title) ? { absolute: title } : title,
@@ -194,7 +197,7 @@ export function buildLocalizedMetadata(options: {
     keywords,
     alternates: {
       canonical: absoluteUrl(localizedPath),
-      languages,
+      languages: languageAlternates(pathname),
     },
     openGraph: {
       title,

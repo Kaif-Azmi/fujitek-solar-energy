@@ -6,26 +6,14 @@ import { FAQAccordion, ProcessTimeline, ServiceHero, ServiceSection } from "@/co
 import { getServicesContent } from "./content";
 import "./services.css";
 import { defaultLocale, type Locale } from "@/lib/i18n";
-import { buildPageMetadata, pageSeo, siteSeo } from "@/lib/seo";
-
-/* ================= SCHEMA ================= */
-
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: siteSeo.name,
-  url: `${siteSeo.url}/services`,
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: siteSeo.business.phone,
-    contactType: "sales",
-  },
-};
+import { buildPageMetadata, pageSeo } from "@/lib/seo";
+import { getServiceListSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = buildPageMetadata(pageSeo.services);
 
 export default function ServicesPage({ locale = defaultLocale }: { locale?: Locale } = {}) {
-  const { hero, services, labels, steps, processTitle, faqHeading, faqs } = getServicesContent(locale);
+  const content = getServicesContent(locale);
+  const { hero, services, labels, steps, processTitle, faqHeading, faqs } = content;
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -41,7 +29,7 @@ export default function ServicesPage({ locale = defaultLocale }: { locale?: Loca
 
   return (
     <div className="services">
-      <JsonLd data={organizationSchema} />
+      <JsonLd data={getServiceListSchema(content, locale)} />
       <JsonLd data={faqSchema} />
       <ServiceHero hero={hero} labels={labels} locale={locale} />
 

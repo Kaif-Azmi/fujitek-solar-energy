@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, CheckCircle2, MessageSquarePlus, Plus, RotateCcw, Sun, X } from "lucide-react";
 import { ConversationStage as Stage } from "@/lib/advisor";
+import { trackInteraction } from "@/lib/analytics";
 import type { SolarProjectionResult } from "@/lib/solar-calculator";
 import { useTranslation } from "./i18n-provider";
 import {
@@ -141,6 +142,7 @@ export default function AIAssistant({ open, onClose }: { open: boolean; onClose:
       }
       const reply: Reply = await response.json();
       if (!reply.type || !reply.stage) throw new Error("Invalid reply");
+      if (reply.type === "lead_captured") trackInteraction({ name: "generate_lead", source: "advisor" });
       setTurns(previous => [...previous, { label: request.label, reply }]);
       if (reply.stage === Stage.COMPLETED) setContact({ name: "", phone: "" });
       setView(reply.stage === Stage.CONTACT_NAME_CAPTURE || reply.stage === Stage.CONTACT_PHONE_CAPTURE

@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://cdn.jsdelivr.net https://unpkg.com https://lottie.host",
+  "connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://cdn.jsdelivr.net https://unpkg.com https://lottie.host https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "media-src 'self' https://lottie.host blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/:locale(en|hi)/service",
+        destination: "/:locale/services",
+        permanent: true,
+      },
       {
         source: "/service",
         destination: "/services",

@@ -16,6 +16,8 @@ import {
   toAbsoluteUrl,
 } from "@/lib/blog";
 import { siteSeo } from "@/lib/seo";
+import { ORG_ID } from "@/lib/structured-data";
+import { DEFAULT_BLOG_AUTHOR } from "@/models/Blog";
 
 const HERO_BLUR_DATA_URL =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2YxZjVmOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2U2ZWZmNyIvPjwvbGluZWFyR3JhZGllbnQ+PHJlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+";
@@ -117,18 +119,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     description: post.excerpt,
     articleSection: post.category,
     keywords: post.tags.length > 0 ? post.tags.join(", ") : undefined,
-    author: {
-      "@type": "Person",
-      name: post.author,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: siteSeo.name,
-      logo: {
-        "@type": "ImageObject",
-        url: toAbsoluteUrl("/images/logos/fujitek-logo-tab.svg"),
-      },
-    },
+    author: post.author === DEFAULT_BLOG_AUTHOR
+      ? { "@type": "Organization", name: post.author, parentOrganization: { "@id": ORG_ID } }
+      : { "@type": "Person", name: post.author },
+    publisher: { "@id": ORG_ID },
     image: imageUrl,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
@@ -145,13 +139,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: locale === "hi" ? "होम" : "Home",
         item: toAbsoluteUrl(`/${locale}`),
       },
       {
         "@type": "ListItem",
         position: 2,
-        name: "Blog",
+        name: locale === "hi" ? "ब्लॉग" : "Blog",
         item: toAbsoluteUrl(blogHref(locale)),
       },
       {
@@ -196,7 +190,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
       <div className="energy-container">
         <BlogContent key={post.slug} post={body.post} locale={locale} />
-        <BlogHelp locale={locale} />
+        <BlogHelp locale={locale} slug={post.slug} />
         {relatedPosts.length > 0 && (
           <section className="journal-related">
             <div className="journal-heading">

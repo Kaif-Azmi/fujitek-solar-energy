@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ChevronDown, LoaderCircle } from "lucide-react";
 import { inquiryTypes, looksLikeEmail, normalizePhone } from "@/lib/contact";
+import { trackInteraction } from "@/lib/analytics";
 import type { Messages } from "@/lib/i18n";
 
 type FormProps = { t: Messages["contactPage"]; message?: string; category?: string };
@@ -23,6 +24,14 @@ export default function InquiryForm({ t, message = "", category = "" }: FormProp
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const confirmation = useRef<HTMLHeadingElement>(null);
+  const started = useRef(false);
+
+  function onStart() {
+    if (started.current) return;
+    started.current = true;
+    trackInteraction({ name: "quote_start" });
+  }
+
   const messageField = { name: "message", label: t.message, hint: t.messageHint };
   const fields: InquiryField[] = [
     { name: "name", label: t.name, hint: t.nameHint, autoComplete: "name" },
@@ -78,8 +87,11 @@ export default function InquiryForm({ t, message = "", category = "" }: FormProp
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...Object.fromEntries(data), service: data.get("inquiryType") }),
       });
-      if (response.ok) setSent(true);
-      else setFailure(response.status === 429 ? t.limit : t.failed);
+      if (response.ok) {
+        setSent(true);
+        started.current = false;
+        trackInteraction({ name: "generate_lead", source: "contact_form" });
+      } else setFailure(response.status === 429 ? t.limit : t.failed);
     } catch {
       setFailure(t.failed);
     } finally {
@@ -99,7 +111,7 @@ export default function InquiryForm({ t, message = "", category = "" }: FormProp
       ) : (
         <>
           <h2>{t.quote}</h2>
-          <form className="sales-form" onSubmit={submit} noValidate aria-busy={sending}>
+          <form className="sales-form" onSubmit={submit} onChange={onStart} noValidate aria-busy={sending}>
             <fieldset disabled={sending}>
               {fields.map(({ name, label, hint, type, optional, autoComplete }) => {
                 const id = "sales-" + name;

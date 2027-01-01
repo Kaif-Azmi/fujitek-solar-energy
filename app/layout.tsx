@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import JsonLd from "@/components/seo/JsonLd";
-import { defaultLocale, normalizeLocale } from "@/lib/i18n";
+import { defaultLocale, hrefLangByLocale, normalizeLocale } from "@/lib/i18n";
 import { siteSeo } from "@/lib/seo";
 import { getLocalBusinessSchema, getOrganizationSchema, getWebsiteSchema } from "@/lib/structured-data";
 
@@ -45,14 +45,14 @@ export default async function RootLayout({
 }>) {
   const requestHeaders = await headers();
   const localeFromHeader = normalizeLocale(requestHeaders.get("x-locale"));
-  const lang = localeFromHeader ?? defaultLocale;
+  const lang = hrefLangByLocale[localeFromHeader ?? defaultLocale];
   const organizationSchema = getOrganizationSchema();
   const webSiteSchema = getWebsiteSchema();
   const localBusinessSchema = getLocalBusinessSchema();
 
   return (
     <html lang={lang} suppressHydrationWarning>
-      <body className={`bg-app ${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body id="top" className={`bg-app ${geistSans.variable} ${geistMono.variable} antialiased`}>
         <JsonLd data={organizationSchema} />
         <JsonLd data={webSiteSchema} />
         <JsonLd data={localBusinessSchema} />

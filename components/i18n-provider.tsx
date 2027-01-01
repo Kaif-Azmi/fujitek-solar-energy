@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import {
   createTranslator,
+  hrefLangByLocale,
   type Locale,
   type Messages,
   type TranslationKey,
@@ -31,7 +32,7 @@ export function I18nProvider({
 
   // The root layout persists when switching languages through client navigation.
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = hrefLangByLocale[locale];
   }, [locale]);
 
   const value = useMemo(

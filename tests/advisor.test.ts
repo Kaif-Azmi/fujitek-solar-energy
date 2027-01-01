@@ -1,3 +1,4 @@
+import "./setup";
 import { MongoClient } from "mongodb";
 import { NextRequest } from "next/server";
 import { afterAll, expect, it, vi } from "vitest";
