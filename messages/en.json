@@ -448,6 +448,18 @@
     "dealer": "Become a dealer"
   },
   "productsPage": {
+    "detail": {
+      "breadcrumb": "Breadcrumb",
+      "title": "{name} | Price and specifications",
+      "inverterTitle": "{name} | Solar inverter price",
+      "description": "{name} is listed at {price}. Check the model specifications and request a quote for your project.",
+      "inverter": "For this {rating} solar inverter, check that your battery bank matches the {voltage} rating. Include the starting load of appliances like pumps and refrigerators when sizing your system.",
+      "compare": "Compare similar models",
+      "sameVoltage": "Both the {rating} and {otherRating} models are rated at {voltage}. The price difference is {difference}.",
+      "differentVoltage": "The {rating} model is rated at {voltage}. The {otherRating} model uses {otherVoltage}. Check your battery bank voltage before switching models.",
+      "sizingGuide": "How to size a solar inverter",
+      "controllerGuide": "MPPT vs PWM charge controllers"
+    },
     "hero": {
       "badge": "Product catalog",
       "title": "Our",

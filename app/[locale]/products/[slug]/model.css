@@ -1,0 +1,63 @@
+.product-page .solar-horizon::after {
+  mask-image:linear-gradient(transparent 70%,#000 92%);
+}
+.model-crumbs, .model-crumbs span {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.model-crumbs {
+  width:min(88%,1220px);
+  margin:auto;
+  padding-top:20px;
+  flex-wrap:wrap;
+  color:var(--text-secondary);
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.model-crumbs a, .model-related .catalog-card:hover { color:var(--brand); }
+.model-crumbs a:hover { text-decoration:underline; }
+.model-overview { min-width:0; }
+.model-overview h1 { font-size:clamp(32px,4vw,56px); overflow-wrap:anywhere; text-wrap:balance; }
+.model-overview dl { display:flex; flex-wrap:wrap; gap:12px 8%; margin:24px 0; }
+.model-overview dt { font-size:14px; color:var(--text-secondary); }
+.model-overview dd { font-size:19px; font-weight:600; }
+.model-overview .model-actions { margin-top:22px; justify-content:flex-start; gap:24px; }
+.model-overview strong { font-size:clamp(27px,2.5vw,36px); }
+.model-photo {
+  width:min(100%,480px);
+  height:clamp(300px,33vw,440px);
+  object-fit:contain;
+  margin:auto;
+  mix-blend-mode:multiply;
+}
+.model-related p { color:var(--text-secondary); margin:0 0 20px; line-height:1.6; }
+.model-related .catalog-heading { flex-wrap:wrap; }
+.model-related .catalog-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.model-related .catalog-card { color:inherit; }
+.model-related .model-art img { top:8%; height:84%; }
+.model-related .model-actions svg { color:var(--brand); }
+.product-page .model-guides { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:12px; }
+.product-page .model-guides a {
+  font-size:15px;
+  color:var(--fog);
+  font-weight:500;
+  padding:0;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+.product-page .model-guides a:hover { color:var(--leaf); }
+@media (max-width:700px) {
+  .product-page .solar-horizon::after { mask-image:linear-gradient(transparent 77%,#000 98%); }
+  .model-crumbs { width:90%; font-size:12px; gap:4px; }
+  .model-crumbs span { gap:4px; }
+  .product-page .catalog-hero .energy-container { display:flex; flex-direction:column; padding-bottom:32px; }
+  .model-overview dl, .model-overview .model-actions, .model-guides { justify-content:center; }
+  .model-overview dl { margin:16px 0; }
+  .model-overview dd { font-size:16px; }
+  .model-photo { order:-1; height:clamp(160px,46vw,230px); margin-bottom:16px; }
+  .model-related .catalog-grid { grid-template-columns:1fr; }
+  .model-related .catalog-card { display:grid; grid-template-columns:32% 1fr; }
+  .model-related .model-art { grid-row:1 / 3; height:100%; min-height:100px; }
+  .model-related .catalog-card h3, .model-related .model-actions { margin-inline:14px; }
+}

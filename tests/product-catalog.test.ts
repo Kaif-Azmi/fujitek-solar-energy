@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { describeProduct, type Product } from "@/lib/catalog";
-import { getProductListSchema, ORG_ID } from "@/lib/structured-data";
+import { catalogPaths, describeProduct, productSlug, relatedModels, type Product } from "@/lib/catalog";
+import { getBreadcrumbSchema, getProductListSchema, getProductSchema, ORG_ID } from "@/lib/structured-data";
+import { buildLocalizedMetadata, productionOrigin } from "@/lib/i18n";
 import JsonLd from "@/components/seo/JsonLd";
 
 const inverter: Product = {
@@ -12,15 +13,49 @@ const inverter: Product = {
 };
 
 describe("Catalog specifications", () => {
-  it.each(["en", "hi"] as const)("links offers to the %s catalog without guessing stock", locale => {
+  it.each(["en", "hi"] as const)("links the %s catalog, offer and breadcrumbs to one model URL", locale => {
     const category = locale === "hi" ? "सोलर इन्वर्टर" : "Solar inverters";
-    const list = getProductListSchema([describeProduct(inverter, category, locale)], locale);
-    const { item } = list.itemListElement[0];
-    expect(item.description).toBe(`${category} · 2.5 KVA · 24 V · MPPT`);
-    expect(item.url).toBe(`https://www.fujiteksolar.com/${locale}/products#product-sample`);
+    const model = describeProduct(inverter, category, locale);
+    const list = getProductListSchema([model], locale);
+    const href = `/${locale}/products/fujitek-2-5kva-24v-mppt-pcu`;
+    const url = productionOrigin + href;
+    expect(list.itemListElement).toEqual([{ "@type": "ListItem", name: model.name, url, position: 1 }]);
+    const item = getProductSchema(model, locale, "Details", [{ name: "Voltage", value: model.voltage }]);
+    expect(item).toMatchObject({
+      "@type": "Product", "@id": url + "#product", category, url, mainEntityOfPage: url,
+      image: productionOrigin + inverter.imageUrl, name: inverter.name, description: "Details",
+      additionalProperty: [{ "@type": "PropertyValue", name: "Voltage", value: "24 V" }],
+    });
     expect(item.offers).toEqual({
       "@type": "Offer", priceCurrency: "INR", price: inverter.price, url: item.url, seller: { "@id": ORG_ID },
     });
+    const crumbs = getBreadcrumbSchema([{ name: category, href: `/${locale}/products` }, { name: model.name, href }]);
+    expect(crumbs.itemListElement[1]).toEqual({ "@type": "ListItem", position: 2, name: model.name, item: url });
+    const meta = buildLocalizedMetadata({
+      locale, pathname: `/products/${model.slug}`, title: model.name, description: "Details",
+      image: { url: model.imageUrl, alt: model.name },
+    });
+    expect(meta.alternates?.canonical).toBe(url);
+    expect(meta.openGraph?.images).toEqual([{ url: item.image, alt: model.name }]);
+  });
+
+  it("keeps distinct paths in display order and preserves a saved slug after a rename", () => {
+    const first = { ...inverter, id: "a" };
+    const second = { ...inverter, id: "b", name: "Fujitek 2.5KVA 24V MPPT PCU" };
+    const base = "fujitek-2-5kva-24v-mppt-pcu";
+    expect(catalogPaths([second, first]).map(p => p.slug)).toEqual([base + "-b", base]);
+    expect(catalogPaths([first, second]).map(p => p.slug)).toEqual([base, base + "-b"]);
+    expect(catalogPaths([{ ...first, slug: base, name: "New model" }])[0].slug).toBe(base);
+    expect(productSlug("बैटरी", "abc")).toBe("product-abc");
+  });
+
+  it("compares other models in the category, prioritizing matching voltage", () => {
+    const subject = describeProduct(inverter, "Inverter", "en");
+    const related = relatedModels(subject, [
+      subject, { ...subject, id: "a", voltage: "12 V" }, { ...subject, id: "b", price: 4000 },
+      { ...subject, id: "c", category: "Battery" },
+    ]);
+    expect(related.map(p => p.id)).toEqual(["b", "a"]);
   });
 
   it("preserves CMS text without allowing it to close a JSON-LD script", () => {

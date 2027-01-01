@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpDown, ChevronDown, Columns2, LayoutGrid, Search, X } from "lucide-react";
-import ProductCard, { QuoteLink } from "./ProductCard";
-import type { Model } from "@/lib/catalog";
+import ProductCard, { ModelLink, QuoteLink } from "./ProductCard";
+import { modelSpecs, type Model } from "@/lib/catalog";
 import { useTranslation } from "./i18n-provider";
 import { trackInteraction } from "@/lib/analytics";
 
@@ -42,11 +42,7 @@ export default function ProductGrid({ models }: { models: Model[] }) {
   if (sort === "low") visible.sort((a, b) => a.price - b.price);
   if (sort === "high") visible.sort((a, b) => b.price - a.price);
 
-  const specs = [
-    { key: "rating", label: t("productsPage.filters.rating") },
-    { key: "voltage", label: t("productsPage.filters.voltage") },
-    { key: "tech", label: t("productsPage.filters.tech") },
-  ] as const;
+  const specs = modelSpecs(t);
   const columns = specs.filter(({ key }) => visible.some(model => model[key]));
   const heading = singleCategory ? models[0].categoryLabel : filter || t("productsPage.filters.products");
 
@@ -109,11 +105,7 @@ export default function ProductGrid({ models }: { models: Model[] }) {
               <tbody>
                 {visible.map(model => (
                   <tr key={model.id}>
-                    <th scope="row">
-                      <button type="button" aria-haspopup="dialog" onClick={() => openModel(model)}>
-                        {model.name}
-                      </button>
-                    </th>
+                    <th scope="row"><ModelLink model={model} /></th>
                     {columns.map(({ key, label }) => (
                       <td key={key}><span>{label}</span>{model[key] || "—"}</td>
                     ))}
@@ -143,7 +135,7 @@ export default function ProductGrid({ models }: { models: Model[] }) {
             <Image src={selected.imageUrl} alt={selected.name} width={960} height={960} quality={72} sizes="400px" />
             <div className="detail-copy">
               <p>{selected.categoryLabel}</p>
-              <h2 id="model-title">{selected.name}</h2>
+              <h2 id="model-title"><ModelLink model={selected} /></h2>
               <dl>
                 {specs.map(({ key, label }) => selected[key] && (
                   <div key={key}><dt>{label}</dt><dd>{selected[key]}</dd></div>

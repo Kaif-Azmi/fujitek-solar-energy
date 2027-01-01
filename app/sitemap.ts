@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteSeo } from "@/lib/seo";
 import { getPublishedBlogSitemapEntries } from "@/lib/blog";
+import { getActiveProducts } from "@/lib/catalog-server";
+import { productPath } from "@/lib/catalog";
 import { articlePath, isBilingual } from "@/lib/blog-display";
 import { languageAlternates, locales, withLocalePath } from "@/lib/i18n";
 
@@ -19,18 +21,18 @@ const STATIC_ROUTE_CONFIG: Array<{
   { path: "/blog", changeFrequency: "weekly", priority: 0.85 },
 ];
 
-async function publishedArticles() {
-  // Do not let a database outage block the public pages during regeneration.
+// A stalled collection must not remove links from the other collection.
+async function sitemapRows<T>(section: string, query: () => Promise<T[]>): Promise<T[]> {
   let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      getPublishedBlogSitemapEntries(),
+      query(),
       new Promise<never>((_, reject) => {
         deadline = setTimeout(() => reject(new Error("Sitemap query timeout")), 5000);
       }),
     ]);
   } catch (error) {
-    console.error("Sitemap: serving static URLs only", error instanceof Error ? error.name : "Blog query failed");
+    console.error(`Sitemap: skipping ${section}`, error instanceof Error ? error.name : "Query failed");
     return [];
   } finally {
     clearTimeout(deadline);
@@ -47,8 +49,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
+  const [products, posts] = await Promise.all([
+    sitemapRows("products", getActiveProducts),
+    sitemapRows("articles", getPublishedBlogSitemapEntries),
+  ]);
+  const productEntries: MetadataRoute.Sitemap = products.flatMap(({ slug }) =>
+    locales.map(locale => ({
+      url: siteSeo.url + productPath(slug, locale),
+      alternates: { languages: languageAlternates(`/products/${slug}`) },
+    })),
+  );
   const articles: MetadataRoute.Sitemap = [];
-  for (const post of await publishedArticles()) {
+  for (const post of posts) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) continue;
     const modified = new Date(post.updatedAt);
     const bilingual = isBilingual(post.slug);
@@ -62,5 +74,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
   }
-  return [...localizedStaticEntries, ...articles];
+  return [...localizedStaticEntries, ...productEntries, ...articles];
 }

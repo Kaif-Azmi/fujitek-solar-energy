@@ -185,10 +185,13 @@ export function buildLocalizedMetadata(options: {
   title: string;
   description: string;
   keywords?: string[];
+  image?: { url: string; alt: string };
 }): Metadata {
   const { locale, pathname, title, description, keywords } = options;
   const localizedPath = withLocalePath(locale, pathname);
-  const ogImageUrl = absoluteUrl("/images/solar_panels.webp");
+  const image = options.image
+    ? { url: absoluteUrl(options.image.url), alt: options.image.alt }
+    : { url: absoluteUrl("/images/solar_panels.webp"), width: 1200, height: 630, alt: `${title} | ${getSiteUrl()}` };
 
   return {
     metadataBase: new URL(getSiteUrl()),
@@ -208,20 +211,13 @@ export function buildLocalizedMetadata(options: {
       alternateLocale: locales
         .filter((entryLocale) => entryLocale !== locale)
         .map((entryLocale) => openGraphLocaleByLocale[entryLocale]),
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: `${title} | ${getSiteUrl()}`,
-        },
-      ],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImageUrl],
+      images: [image],
     },
     robots: {
       index: true,

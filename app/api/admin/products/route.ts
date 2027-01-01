@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { revalidatePath } from "next/cache";
+import { productSlug } from "@/lib/catalog";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { ensureMongoIndexes } from "@/lib/mongodb-indexes";
@@ -119,6 +121,7 @@ export async function POST(request: NextRequest) {
       status,
       createdAt: now,
     });
+    revalidatePath("/sitemap.xml");
 
     return withNoStore(NextResponse.json({
       id: result.insertedId.toString(),
@@ -164,7 +167,11 @@ export async function PATCH(request: NextRequest) {
     }
 
     const update: Record<string, unknown> = {};
-    if (typeof body.name === "string") update.name = body.name.trim();
+    if (typeof body.name === "string") {
+      const name = body.name.trim();
+      if (!name) return withNoStore(NextResponse.json({ message: "A model name is required." }, { status: 400 }));
+      update.name = name;
+    }
     if (typeof body.category === "string" && isValidCategory(body.category)) {
       update.category = body.category;
     }
@@ -180,9 +187,19 @@ export async function PATCH(request: NextRequest) {
     if (body.status === "active" || body.status === "inactive") update.status = body.status;
 
     const db = await getDb();
+    // Preserve the original public path when an editor corrects a model name.
+    if (update.name) {
+      const previous = await db.collection("admin_products").findOne(
+        { _id: new ObjectId(id) }, { projection: { name: 1, slug: 1 } },
+      );
+      if (previous && !previous.slug && previous.name !== update.name) {
+        update.slug = productSlug(previous.name, id);
+      }
+    }
     await db
       .collection("admin_products")
       .updateOne({ _id: new ObjectId(id) }, { $set: update });
+    revalidatePath("/sitemap.xml");
 
     return withNoStore(NextResponse.json({ ok: true }));
   } catch (error) {
@@ -231,6 +248,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     await db.collection("admin_products").deleteOne({ _id: new ObjectId(id) });
+    revalidatePath("/sitemap.xml");
     return withNoStore(NextResponse.json({ ok: true }));
   } catch (error) {
     return withNoStore(NextResponse.json(

@@ -1,7 +1,7 @@
 import { siteSeo } from "@/lib/seo";
 import { withLocalePath, type Locale } from "@/lib/i18n";
 import type { ServicesContent } from "@/app/services/content";
-import { productAnchor, type Model } from "@/lib/catalog";
+import { productPath, type Model } from "@/lib/catalog";
 
 export const ORG_ID = `${siteSeo.url}#organization`;
 export const WEBSITE_ID = `${siteSeo.url}#website`;
@@ -112,26 +112,47 @@ export function getProductListSchema(products: Model[], locale: Locale) {
     itemListElement: products.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "Product",
-        "@id": `${siteSeo.url}#${productAnchor(product.id)}`,
-        url: `${url}#${productAnchor(product.id)}`,
-        name: product.name,
-        category: product.categoryLabel,
-        description: [product.categoryLabel, product.rating, product.voltage, product.tech].filter(Boolean).join(" · "),
-        image: product.imageUrl,
-        brand: {
-          "@type": "Brand",
-          name: siteSeo.name,
-        },
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "INR",
-          price: product.price,
-          seller: { "@id": ORG_ID },
-          url: `${url}#${productAnchor(product.id)}`,
-        },
-      },
+      name: product.name,
+      url: siteSeo.url + productPath(product.slug, locale),
+    })),
+  };
+}
+
+export function getProductSchema(
+  model: Model, locale: Locale, description: string, specs: { name: string; value: string }[],
+) {
+  const url = siteSeo.url + productPath(model.slug, locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${url}#product`,
+    url,
+    mainEntityOfPage: url,
+    name: model.name,
+    description,
+    category: model.categoryLabel,
+    image: new URL(model.imageUrl, siteSeo.url).href,
+    brand: { "@type": "Brand", name: siteSeo.name },
+    additionalProperty: specs.map(spec => ({ "@type": "PropertyValue", ...spec })),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "INR",
+      price: model.price,
+      seller: { "@id": ORG_ID },
+      url,
+    },
+  };
+}
+
+export function getBreadcrumbSchema(items: { name: string; href: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(({ name, href }, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: siteSeo.url + href,
     })),
   };
 }

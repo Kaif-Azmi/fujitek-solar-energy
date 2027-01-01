@@ -141,6 +141,7 @@
 .catalog-card:nth-child(4n+4) { --wash:#d4effd; }
 .model-art {
   display:flex;
+  cursor:pointer;
   align-items:flex-start;
   justify-content:space-between;
   position:relative;
@@ -170,9 +171,8 @@
   line-height:1.4;
   letter-spacing:-.025em;
 }
-.model-open { text-align:left; overflow-wrap:anywhere; cursor:pointer; }
-.model-open::after { position:absolute; inset:0; content:""; border-radius:20px; }
-.model-open:hover, .catalog-comparison button:hover { color:var(--brand); }
+.model-open { color:inherit; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
+.model-open:hover, .catalog-comparison .model-open:hover { color:var(--brand); }
 .catalog-card .model-actions { margin:auto 10px 10px; }
 .model-actions { flex-wrap:wrap; }
 .model-actions strong { font-size:clamp(21px,1.65vw,25px); letter-spacing:-.035em; font-weight:650; }
@@ -190,7 +190,7 @@
 .catalog-comparison thead { background:#e7f0fc; color:#344f73; font-size:14px; }
 .catalog-comparison tbody tr { border-top:1px solid var(--line); }
 .catalog-comparison tbody tr:hover { background:#f8fbff; }
-.catalog-comparison button { text-align:left; color:#144c9c; font-weight:600; overflow-wrap:anywhere; }
+.catalog-comparison .model-open { color:#144c9c; font-weight:600; }
 .catalog-comparison td span { display:none; }
 .catalog-comparison td:last-child { text-align:right; white-space:nowrap; }
 .catalog-detail img { width:85%; height:min(33dvh,300px); margin:10px auto 20px; }

@@ -448,6 +448,18 @@
     "dealer": "डीलर बनें"
   },
   "productsPage": {
+    "detail": {
+      "breadcrumb": "पेज का पथ",
+      "title": "{name} | कीमत और स्पेसिफिकेशन",
+      "inverterTitle": "{name} | सोलर इन्वर्टर की कीमत",
+      "description": "{name} की कीमत {price} है। मॉडल की जानकारी देखें और अपने प्रोजेक्ट के लिए कोटेशन पाएं।",
+      "inverter": "इस {rating} सोलर इन्वर्टर के लिए अपने बैटरी बैंक का वोल्टेज {voltage} से मिलाएं। इन्वर्टर की क्षमता चुनते समय पंप और फ्रिज जैसे उपकरणों के चालू होने का लोड भी जोड़ें।",
+      "compare": "दूसरे मॉडलों से तुलना करें",
+      "sameVoltage": "{rating} और {otherRating} वाले दोनों मॉडल {voltage} के हैं। इनकी कीमत में {difference} का अंतर है।",
+      "differentVoltage": "{rating} मॉडल का वोल्टेज {voltage} है और {otherRating} मॉडल का {otherVoltage}। मॉडल बदलने से पहले अपने बैटरी बैंक का वोल्टेज जांचें।",
+      "sizingGuide": "सोलर इन्वर्टर की क्षमता कैसे चुनें",
+      "controllerGuide": "MPPT और PWM चार्ज कंट्रोलर की तुलना"
+    },
     "hero": {
       "badge": "प्रोडक्ट कैटलॉग",
       "title": "हमारे",

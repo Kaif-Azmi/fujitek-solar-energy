@@ -3,10 +3,12 @@ import { NextRequest } from "next/server";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { getPublishedBlogSitemapEntries } from "@/lib/blog";
+import { getActiveProducts } from "@/lib/catalog-server";
 import { buildLocalizedMetadata, getSiteUrl } from "@/lib/i18n";
 import { middleware } from "@/middleware";
 
 vi.mock("@/lib/blog", () => ({ getPublishedBlogSitemapEntries: vi.fn() }));
+vi.mock("@/lib/catalog-server", () => ({ getActiveProducts: vi.fn(async () => []) }));
 const origin = "https://www.fujiteksolar.com";
 const published = vi.mocked(getPublishedBlogSitemapEntries);
 const staticUrls = ["", "/about", "/products", "/services", "/contact", "/blog"]
@@ -72,12 +74,32 @@ describe("public discovery", () => {
     expect(articles[2].alternates).toBeUndefined();
   });
 
-  it("can still serve the static URLs when the article query fails", async () => {
+  it("publishes both product editions even when the article query fails", async () => {
+    vi.mocked(getActiveProducts).mockResolvedValueOnce([{
+      id: "a", name: "PCU", slug: "pcu", category: "Inverter", price: 3000, imageUrl: "/model.webp",
+    }]);
     published.mockRejectedValueOnce(new Error("database unavailable"));
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      expect((await sitemap()).map(e => e.url).sort()).toEqual([...staticUrls].sort());
+      const entries = await sitemap();
+      const en = origin + "/en/products/pcu";
+      const hi = origin + "/hi/products/pcu";
+      expect(entries.map(e => e.url).sort()).toEqual([...staticUrls, en, hi].sort());
+      for (const entry of entries.filter(e => e.url.endsWith("/pcu"))) {
+        expect(entry.alternates?.languages).toEqual({ "en-IN": en, "hi-IN": hi, "x-default": en });
+      }
       expect(log).toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("keeps the articles when the catalog is unavailable", async () => {
+    vi.mocked(getActiveProducts).mockRejectedValueOnce(new Error("database unavailable"));
+    published.mockResolvedValueOnce([{ slug: "guide", updatedAt: "2026-02-01" }]);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect((await sitemap()).map(e => e.url).sort()).toEqual([...staticUrls, origin + "/en/blog/guide"].sort());
     } finally {
       log.mockRestore();
     }

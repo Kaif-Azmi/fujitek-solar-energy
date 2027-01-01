@@ -44,7 +44,7 @@ export function startAnalytics() {
 }
 
 export function trackPage(pathname: string) {
-  if (!measurementId || !/^\/(en|hi)(\/(about|contact|products|services|blog(\/[a-z0-9-]+)?))?$/.test(pathname)) return;
+  if (!measurementId || !/^\/(en|hi)(\/(about|contact|services|(products|blog)(\/[a-z0-9-]+)?))?$/.test(pathname)) return;
   const page = productionOrigin + pathname;
   if (page === lastPage) return;
   // Exclude searches, quote parameters, hash fragments and external referrer paths.

@@ -23,6 +23,17 @@ afterEach(() => {
 });
 
 describe("Public analytics", () => {
+  it("tracks localized model paths once and excludes query strings", async () => {
+    const { startAnalytics, trackPage, queue } = await setup();
+    startAnalytics();
+    const path = "/hi/products/fujitek-2-5kva-24v-mppt-pcu";
+    trackPage(path + "?product=private");
+    trackPage(path);
+    trackPage(path);
+    const calls = queue.map(call => Array.from(call)).filter(call => call[0] === "set");
+    expect(calls).toEqual([["set", { page_location: productionOrigin + path, page_referrer: "https://example.com" }]]);
+  });
+
   it("skips previews, missing configuration and privacy opt-outs", async () => {
     const { startAnalytics, appendChild } = await setup("http://localhost:3000");
     expect(startAnalytics()).toBe(false);

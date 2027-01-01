@@ -7,60 +7,20 @@ import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import JsonLd from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { buildPageMetadata, pageSeo } from "@/lib/seo";
-import { getDb } from "@/lib/mongodb";
-import { ObjectId } from "mongodb";
-import { getOptimizedCloudinaryUrl } from "@/lib/image";
 import { getProductListSchema } from "@/lib/structured-data";
-import { describeProduct, type Product } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-server";
 import { defaultLocale, withLocalePath, type Locale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n-server";
 
-type ProductDoc = {
-  _id: ObjectId;
-  name: string;
-  category: Product["category"];
-  price: number;
-  imageUrl: string;
-  publicId: string;
-  status: "active" | "inactive";
-  createdAt: Date;
-};
-
 export const metadata: Metadata = buildPageMetadata(pageSeo.products);
 export const revalidate = 300;
-
-async function getActiveProducts() {
-  const db = await getDb();
-  const docs = await db
-    .collection<ProductDoc>("admin_products")
-    .find({ status: "active" }, { projection: { name: 1, category: 1, price: 1, imageUrl: 1 } })
-    .sort({ createdAt: -1 })
-    .limit(120)
-    .toArray();
-
-  return docs.map((doc) => ({
-    id: doc._id.toString(),
-    name: doc.name,
-    category: doc.category,
-    price: doc.price,
-    imageUrl: getOptimizedCloudinaryUrl(doc.imageUrl, { width: 960, quality: 72, crop: "fit" }),
-  }));
-}
 
 type ProductsPageProps = {
   locale?: Locale;
 };
 
 export default async function ProductsPage({ locale = defaultLocale }: ProductsPageProps = {}) {
-  const products = await getActiveProducts();
-  const t = await getTranslator(locale);
-  const labels = {
-    Panel: t("productsPage.card.categoryPanel"),
-    Inverter: t("productsPage.card.categoryInverter"),
-    Battery: t("productsPage.card.categoryBattery"),
-    "EV Charger": t("productsPage.card.categoryEvCharger"),
-  };
-  const models = products.map(product => describeProduct(product, labels[product.category], locale));
+  const [models, t] = await Promise.all([getCatalog(locale), getTranslator(locale)]);
 
   return (
     <div className="catalog">

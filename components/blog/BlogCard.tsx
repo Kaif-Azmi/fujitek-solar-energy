@@ -7,6 +7,8 @@ import {
 } from "@/lib/blog-display";
 import type { Service } from "@/app/services/content";
 import type { Locale } from "@/lib/i18n";
+import { getCatalog } from "@/lib/catalog-server";
+import { productPath } from "@/lib/catalog";
 
 type Props = { post: BlogListItem; locale: Locale };
 
@@ -47,9 +49,13 @@ const guideServices: Partial<Record<string, Service["id"]>> = {
   [controllerGuideSlug]: "charge-controllers",
 };
 
-export function BlogHelp({ locale, slug }: { locale: Locale; slug?: string }) {
+export async function BlogHelp({ locale, slug }: { locale: Locale; slug?: string }) {
   const t = blogText[locale];
   const section = slug && guideServices[slug];
+  // The sizing guide works through a 1 kVA example with a 12 V battery.
+  const models = slug === inverterGuideSlug ? await getCatalog(locale).catch(() => []) : [];
+  const example = models.find(model => model.category === "Inverter" &&
+    model.rating.toLowerCase() === "1 kva" && model.voltage === "12 V");
   return (
     <section className="journal-help">
       <Headphones size={32} aria-hidden />
@@ -58,7 +64,11 @@ export function BlogHelp({ locale, slug }: { locale: Locale; slug?: string }) {
         <Link className="energy-button" href={`/${locale}/contact`}>
           {t.contact} <ArrowRight size={17} aria-hidden />
         </Link>
-        <Link href={`/${locale}/products`}>{t.products}</Link>
+        {example
+          ? <Link href={productPath(example.slug, locale)} title={example.name}>
+              {locale === "hi" ? "1 kVA इन्वर्टर" : "1 kVA inverter"}
+            </Link>
+          : <Link href={`/${locale}/products`}>{t.products}</Link>}
         <Link href={`/${locale}/services${section ? "#" + section : ""}`}>{t.services}</Link>
       </div>
     </section>
