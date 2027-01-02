@@ -9,6 +9,7 @@ import TestimonialSlider from "@/components/TestimonialSlider";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { withLocalePath, type Locale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n-server";
+import { articlePath, costSlug, gridSlug } from "@/lib/blog-display";
 import type { Testimonial } from "@/lib/types/testimonial";
 import "@/app/home-sections.css";
 
@@ -101,8 +102,14 @@ export default async function HomePage({ locale }: { locale: Locale }) {
   ];
 
   const faqItems = [
-    { question: t("home.faq.item1Question"), answer: t("home.faq.item1Answer") },
-    { question: t("home.faq.item2Question"), answer: t("home.faq.item2Answer") },
+    {
+      question: t("home.faq.item1Question"), answer: t("home.faq.item1Answer"),
+      link: { href: articlePath(gridSlug, locale), label: t("home.faq.compareSystems") },
+    },
+    {
+      question: t("home.faq.item2Question"), answer: t("home.faq.item2Answer"),
+      link: { href: articlePath(costSlug, locale), label: t("home.faq.installationCosts") },
+    },
     { question: t("home.faq.item3Question"), answer: t("home.faq.item3Answer") },
     { question: t("home.faq.item4Question"), answer: t("home.faq.item4Answer") },
     { question: t("home.faq.item5Question"), answer: t("home.faq.item5Answer") },

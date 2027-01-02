@@ -6,6 +6,7 @@ import { inverterHindi } from "@/lib/inverter-hindi";
 import { controllerHindi } from "@/lib/controller-hindi";
 import { controllerGuideSlug, costSlug, gridSlug, inverterGuideSlug, publicArticleMetadata, subsidySlug } from "@/lib/blog-display";
 import { gridHindi, restoreGridTable } from "@/lib/grid-hindi";
+import { guideUpdatedAt, reviseEnglishGuide } from "@/lib/guide-revisions";
 import { costHindi } from "@/lib/cost-hindi";
 import { subsidyHindi } from "@/lib/subsidy-hindi";
 import { defaultLocale, type Locale } from "@/lib/i18n";
@@ -130,7 +131,8 @@ const translations = new Map<string, typeof subsidyHindi>([
 
 function localize(post: BlogLean, locale: Locale) {
   const translation = locale === "hi" && translations.get(post.slug);
-  return translation ? { ...post, ...translation } : post;
+  if (translation) return { ...post, ...translation, updatedAt: guideUpdatedAt(post.slug, post.updatedAt) };
+  return reviseEnglishGuide(post);
 }
 
 function toBlogListItem(post: BlogLean): BlogListItem {
@@ -304,7 +306,7 @@ export async function getPublishedBlogSitemapEntries() {
 
   return items.map((item) => ({
     slug: item.slug,
-    updatedAt: item.updatedAt.toISOString(),
+    updatedAt: guideUpdatedAt(item.slug, item.updatedAt).toISOString(),
   }));
 }
 

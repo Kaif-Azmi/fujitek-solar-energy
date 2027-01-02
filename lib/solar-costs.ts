@@ -15,3 +15,10 @@ const rupees = new Intl.NumberFormat("en-IN");
 export function priceRange([low, high]: readonly [number, number]) {
   return `₹${rupees.format(low * 1000)} – ₹${rupees.format(high * 1000)}`;
 }
+
+export function installedPrices(index: 0 | 1 | 2) {
+  return "<ul>" + capacities.map(kw => {
+    const range = prices[kw][index];
+    return range ? `<li><strong>${kw} kW</strong> ${priceRange(range)}</li>` : "";
+  }).join("") + "</ul>";
+}

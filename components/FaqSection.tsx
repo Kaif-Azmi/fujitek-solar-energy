@@ -1,12 +1,8 @@
 import Link from "next/link";
 import { Button, FaqAccordion, SectionHeader } from "./ui";
+import type { FaqAccordionItem } from "./ui/faq-accordion";
 import Image from "next/image";
 import { CalendarDays, Clock3 } from "lucide-react";
-
-interface FaqItem {
-  question: string;
-  answer: string;
-}
 
 type FaqSupportCopy = {
   title: string;
@@ -18,14 +14,14 @@ type FaqSupportCopy = {
 };
 
 interface FaqSectionProps {
-  items?: FaqItem[];
+  items?: FaqAccordionItem[];
   badgeLabel?: string;
   heading?: string;
   description?: string;
   supportCopy?: FaqSupportCopy;
 }
 
-const FAQS: FaqItem[] = [
+const FAQS: FaqAccordionItem[] = [
   {
     question: "What types of inverters does Fujitek manufacture?",
     answer:

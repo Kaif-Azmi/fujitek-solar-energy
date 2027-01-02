@@ -1,24 +1,26 @@
-// Older CMS imports stripped the table tags. Leave any replacement table from the editor alone.
-export function restoreGridTable(content: string) {
-  return content.replace(/\bFeature\s+On-Grid\s+Off-Grid\s+Hybrid\s+Battery Required\s+No\s+Yes\s+Optional\s+Power Backup\s+No\s+Yes\s+Yes\s+Net Metering\s+Yes\s+No\s+Yes\s+Cost\s+Low\s+Medium\s+High\s+Best Use Case\s+City Homes\s+Remote Areas\s+Smart Energy Users\b/,
-    `<table><thead><tr><th>Feature</th><th>On-grid</th><th>Off-grid</th><th>Hybrid</th></tr></thead>
+export const gridComparisonTable = `<table><thead><tr><th>Feature</th><th>On-grid</th><th>Off-grid</th><th>Hybrid</th></tr></thead>
     <tbody>
     <tr><th>Battery</th><td>Not required</td><td>Typically yes</td><td>Depends on model</td></tr>
     <tr><th>Power cut</th><td>Usually shuts down</td><td>Depends on sun and charge</td><td>With backup equipment</td></tr>
     <tr><th>Net metering</th><td>If approved</td><td>No</td><td>If approved</td></tr>
     <tr><th>Upfront cost</th><td>Usually lower</td><td>Depends on storage</td><td>Usually higher</td></tr>
     <tr><th>Typical use</th><td>Lower bills</td><td>Remote sites</td><td>Savings and backup</td></tr>
-    </tbody></table>`);
+    </tbody></table>`;
+
+// Older CMS imports stripped the table tags. Leave any replacement table from the editor alone.
+export function restoreGridTable(content: string) {
+  return content.replace(/\bFeature\s+On-Grid\s+Off-Grid\s+Hybrid\s+Battery Required\s+No\s+Yes\s+Optional\s+Power Backup\s+No\s+Yes\s+Yes\s+Net Metering\s+Yes\s+No\s+Yes\s+Cost\s+Low\s+Medium\s+High\s+Best Use Case\s+City Homes\s+Remote Areas\s+Smart Energy Users\b/,
+    gridComparisonTable);
 }
 
 export const gridHindi = {
   title: "ऑन-ग्रिड, ऑफ-ग्रिड या हाइब्रिड सोलर इन्वर्टर कैसे चुनें?",
-  metaTitle: "ऑन-ग्रिड, ऑफ-ग्रिड और हाइब्रिड इन्वर्टर की तुलना | Fujitek Solar",
-  metaDescription: "बिजली कटने पर बैकअप, बैटरी, नेट मीटरिंग और लागत के हिसाब से घर या कारोबार के लिए सही सोलर इन्वर्टर चुनें।",
+  metaTitle: "ऑन-ग्रिड और ऑफ-ग्रिड सोलर में अंतर | हाइब्रिड कब चुनें?",
+  metaDescription: "बिजली जाने पर कौन सा सोलर सिस्टम चलेगा? घर के लिए ऑन-ग्रिड, ऑफ-ग्रिड और हाइब्रिड इन्वर्टर की तुलना करें और दो घंटे के बैकअप का हिसाब समझें।",
   excerpt: "बिजली कटने पर कौन सा सिस्टम चलेगा? बैटरी, नेट मीटरिंग और खर्च के हिसाब से तीनों विकल्प समझें।",
   tags: ["सोलर इन्वर्टर", "ऑन-ग्रिड", "ऑफ-ग्रिड", "हाइब्रिड", "बैटरी बैकअप", "नेट मीटरिंग"],
   content: `
-<p>छत पर सोलर पैनल लगवाने से पहले सोचिए कि आपके लिए क्या ज़्यादा ज़रूरी है। क्या आप बिजली का बिल घटाना चाहते हैं या बिजली जाने पर भी फ्रिज, पंखे और लाइटें चलाना चाहते हैं? दोनों कामों के लिए अलग इंतज़ाम की ज़रूरत पड़ सकती है।</p>
+<p><strong>ऑन-ग्रिड और ऑफ-ग्रिड सोलर में मुख्य अंतर बिजली के कनेक्शन का है।</strong> ऑन-ग्रिड सिस्टम बिजली कंपनी के ग्रिड से जुड़ता है। ऑफ-ग्रिड सिस्टम अपने पैनलों और आम तौर पर बैटरी पर निर्भर रहता है। अगर ग्रिड कनेक्शन भी रखना है और कटौती में कुछ उपकरण भी चलाने हैं, तो बैकअप आउटपुट वाला हाइब्रिड सिस्टम देखें।</p>
 <p>इन्वर्टर तय करता है कि पैनलों की बिजली घर, बैटरी और ग्रिड के बीच कैसे बँटेगी। आइए समझें कि तीनों तरह के सिस्टम कैसे काम करते हैं और इनकी लागत में फ़र्क क्यों होता है।</p>
 <h2>सोलर इन्वर्टर का काम क्या है?</h2>
 <p>सोलर पैनल डायरेक्ट करंट (DC) बनाते हैं। इन्वर्टर इसे अल्टरनेटिंग करंट (AC) में बदलता है। इससे घर के पंखे, एसी, फ्रिज, पानी के पंप और कारखाने के AC उपकरण चल सकते हैं। कितने उपकरण एक साथ चलेंगे, यह सिस्टम की क्षमता पर निर्भर करता है।</p>
@@ -53,7 +55,9 @@ export const gridHindi = {
 <tr><th>शुरुआती खर्च</th><td>अक्सर कम</td><td>बैटरी पर निर्भर</td><td>अक्सर अधिक</td></tr>
 <tr><th>मुख्य उपयोग</th><td>बिल घटाना</td><td>ग्रिड से स्वतंत्र बिजली</td><td>बचत और बैकअप</td></tr>
 </tbody></table>
-<h2>अपने लिए सही इन्वर्टर कैसे चुनें?</h2>
+<h2>ऑफ-ग्रिड या हाइब्रिड सोलर सिस्टम कैसे चुनें?</h2>
+<p>मान लीजिए कि शाम को दो घंटे बिजली जाती है और पंखे, लाइटें और राउटर मिलाकर 300 W लेते हैं। इन्हें चलाने के लिए <strong>300 W × 2 घंटे = 600 Wh</strong> यानी 0.6 यूनिट ऊर्जा चाहिए। बैटरी चुनते समय इन्वर्टर में होने वाली ऊर्जा की हानि और बैटरी की उपयोग योग्य क्षमता भी गिनें।</p>
+<p>हाइब्रिड सिस्टम के कोटेशन में पूछें कि कटौती में कौन से सॉकेट चलेंगे। ऑफ-ग्रिड सिस्टम के लिए पूरी रात का लोड गिनें और पूछें कि कम धूप वाले दिन बैटरी कैसे चार्ज होगी। <a href="/hi/blog/solar-system-installation-cost-in-india-2025-on-grid-off-grid-and-hybrid-complete-price-guide-1kw-to-10kw">2025 की इंस्टॉलेशन लागत</a> से तीनों विकल्पों में खर्च का फ़र्क समझें।</p>
 <ol><li>अपने इलाके में बिजली कितनी बार और कितनी देर के लिए जाती है, लिखें।</li><li>कटौती में ज़रूरी उपकरणों का लोड और बैकअप का समय निकालें।</li><li>बजट में बैटरी और रखरखाव भी शामिल करें।</li><li>लंबे समय की बचत का अनुमान अपने बिल और स्थानीय नेट मीटरिंग नियमों से लगाएँ।</li></ol>
 <p>नियमित सप्लाई वाले घर के लिए ऑन-ग्रिड से शुरुआत करें। ग्रिड न हो तो ऑफ-ग्रिड देखें। ग्रिड के साथ बैकअप चाहिए तो बैटरी और बैकअप आउटपुट वाले हाइब्रिड मॉडल की तुलना करें।</p>
 <h2>खरीदने से पहले</h2>

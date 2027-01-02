@@ -1,12 +1,14 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type FaqAccordionItem = {
   question: string;
   answer: string;
+  link?: { href: string; label: string };
 };
 
 type FaqAccordionProps = {
@@ -81,6 +83,8 @@ export default function FaqAccordion({
               <div className="overflow-hidden">
                 <p className="px-5 pb-5 text-[15px] leading-7 text-secondary">
                   {item.answer}
+                  {item.link && <> <Link href={item.link.href} tabIndex={isOpen ? 0 : -1}
+                    className="underline underline-offset-2">{item.link.label}</Link></>}
                 </p>
               </div>
             </div>

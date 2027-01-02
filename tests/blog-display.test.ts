@@ -79,10 +79,11 @@ describe("Controller guide", () => {
 });
 
 describe("Blog navigation", () => {
-  it("serves the inverter guide with distinct Hindi headings and safety checks", () => {
+  it("serves the inverter guide with distinct Hindi headings and a worked kVA example", () => {
     expect(articlePath(inverterGuideSlug, "hi")).toBe("/hi/blog/" + inverterGuideSlug);
     const { html, toc } = injectHeadingIds(sanitizeBlogHtml(inverterHindi.content));
-    expect(new Set(toc.map(item => item.id)).size).toBe(16);
+    expect(new Set(toc.map(item => item.id)).size).toBe(17);
+    expect(html).toContain("889 VA");
     expect(html).toContain("850 W");
     expect(html).toContain("765 Wh");
     expect(html).toContain("बैटरी मैनेजमेंट सिस्टम");
@@ -94,12 +95,14 @@ describe("Blog navigation", () => {
     expect(articlePath(subsidySlug)).toBe("/en/blog/pm-surya-ghar-solar-subsidy");
   });
 
-  it("keeps the Hindi guide navigable with seven questions and all four sources", () => {
+  it("keeps the Hindi guide navigable with eight questions and all four sources", () => {
     const { toc, html } = injectHeadingIds(sanitizeBlogHtml(subsidyHindi.content));
-    expect(toc.filter(item => item.level === 3)).toHaveLength(7);
-    expect(new Set(toc.map(item => item.id)).size).toBe(15);
+    expect(toc.filter(item => item.level === 3)).toHaveLength(8);
+    expect(new Set(toc.map(item => item.id)).size).toBe(17);
     expect(new Set(html.match(/href="https:[^"]+"/g)).size).toBe(4);
     expect(html).toContain("₹85,800");
+    expect(html).toContain("₹1,02,000");
+    expect(html).toContain("15 दिनों");
   });
 
 
